@@ -97,7 +97,7 @@ MOCKS = r"""
   try{navigator.vibrate=p=>{window.__vib.push(p);return true}}catch(e){}
   // Синтетический микрофон: __play('bell'|'bell2'|'hum'|'noise'|'beep3'|'quiet', громкость) играет звук в поток «микрофона»;
   // __noMic=true — отказ в доступе; камера (фонарик) — всегда отказ; __gum — сколько раз просили микрофон.
-  window.__gum=0;
+  window.__gum=0;window.__ampRd=window.__ampRd||60;   // v7: пауза перезапуска микрофона усилителя в тестах (в приложении 1500 мс)
   try{navigator.mediaDevices.getUserMedia=async c=>{
     if(c&&c.video)throw new DOMException('no camera','NotFoundError');
     if(window.__noMic)throw new DOMException('denied','NotAllowedError');

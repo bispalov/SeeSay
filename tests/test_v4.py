@@ -31,7 +31,7 @@ with sync_playwright() as p:
     # ===== 2. Граф и параметры =====
     pg = mk(b, errors=errors)
     pg.click('.tile.t-amp'); wait(pg)
-    check('off at start; headphones warning shown', 'Вимкнено' in pg.inner_text('.sst') and 'Лише з навушниками' in pg.inner_text('.amw'))
+    check('off at start; headphones warning shown', 'Вимкнено' in pg.inner_text('.sst') and ('Лише з навушниками' in pg.inner_text('.amw') or 'Навушників не видно' in pg.inner_text('.amw')))  # с v7 устройства читаются и до включения
     pg.evaluate(HP); pg.click('#ampBtn'); wait(pg, 500)
     c = pg.evaluate("__gumC.audio")
     check('microphone without echo cancel / noise suppression / auto gain (no latency demand since v6)', c == {'echoCancellation': False, 'noiseSuppression': False, 'autoGainControl': False})

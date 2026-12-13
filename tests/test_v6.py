@@ -23,7 +23,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # ===== 1. Звук до микрофона, без latency, снятие паузы =====
     pg = mk(b, errors=errors); pg.click('.tile.t-amp'); wait(pg)
-    check('unknown headphones: warning + hint under the test button', 'Лише з навушниками' in pg.inner_text('.amw') and 'Перевірити звук' in pg.inner_text('.sst .amq'))
+    check('unknown headphones: warning + hint under the test button', ('Лише з навушниками' in pg.inner_text('.amw') or 'Навушників не видно' in pg.inner_text('.amw')) and 'Перевірити звук' in pg.inner_text('.sst .amq'))
     check('no microphone choice while the phone shows no microphones', pg.locator('#ampIn').count() == 0)
     o0 = pg.evaluate("__osc.length"); pg.click('#ampTest'); wait(pg, 200)
     check('«🔈 Test sound» plays 3 tones without the microphone', pg.evaluate("__osc.length") - o0 == 3 and pg.evaluate("__gum") == 0 and not pg.evaluate("AMP.on"))
@@ -48,12 +48,12 @@ with sync_playwright() as p:
     pg = mk(b, errors=errors); pg.evaluate(BT); pg.click('.tile.t-amp'); pg.click('#ampBtn'); wait(pg, 500)
     check('«Bluetooth headset» microphone → headphones seen', pg.evaluate("AMP.hp") is True and 'Навушники підключено' in pg.inner_text('.amw') and pg.locator('.amq').count() == 0)
     opts = pg.evaluate("[...document.querySelectorAll('#ampIn option')].map(o=>o.value+'='+o.textContent)")
-    check('microphone choice: automatic + 3 (no «Default» twice), names in plain words', len(opts) == 4 and opts[0] == '=Автоматично' and any('bt=🎧 Bluetooth-навушники' in o for o in opts) and any('sp=📱 Мікрофон телефона (гучний' in o for o in opts) and any('ep=📱 Мікрофон телефона (як у дзвінку)' in o for o in opts))
+    check('microphone choice: automatic + 3 (no «Default» twice), names in plain words', len(opts) == 4 and opts[0].startswith('=Автоматично') and any('bt=🎧 Bluetooth-навушники' in o for o in opts) and any('sp=📱 Мікрофон телефона (гучний' in o for o in opts) and any('ep=📱 Мікрофон телефона (як у дзвінку)' in o for o in opts))
     check('hint: on Android the choice also changes where the sound goes', 'змінює й те, куди йде звук' in pg.inner_text('#scr') if pg.locator('#scr').count() else 'змінює й те, куди йде звук' in pg.inner_text('body'))
     g0 = pg.evaluate("__gum"); pg.select_option('#ampIn', 'bt'); wait(pg, 500)
     check('choose Bluetooth → microphone reopened with that device, saved', pg.evaluate("__gum") == g0 + 1 and pg.evaluate("__gumC.audio.deviceId.exact") == 'bt' and ST(pg)['ampIn'] == 'bt' and pg.evaluate("AMP.on"))
     pg.select_option('#ampIn', ''); wait(pg, 500)
-    check('back to automatic → no device demand', 'deviceId' not in pg.evaluate("__gumC.audio") and ST(pg)['ampIn'] == '')
+    check('back to automatic → with Bluetooth the phone microphone (v7)', pg.evaluate("__gumC.audio.deviceId.exact") == 'sp' and ST(pg)['ampIn'] == '')
     pg.evaluate(NOBT + ";__devchange()"); wait(pg, 400)
     check('Bluetooth headphones gone during work → amplifier off with a message', pg.evaluate("!AMP.on") and 'Навушники відключено' in pg.inner_text('.sst'))
     pg.context.close()
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     check('help: what to do without sound in Bluetooth headphones', 'Немає звуку в Bluetooth-навушниках' in pg.inner_text('#help'))
     for L in ('uk', 'ru', 'en'): check(f'help {L}: amplifier item has the Bluetooth paragraph', pg.evaluate(f"HELP['{L}'][HELP_KEYS.indexOf('amp')].length===4&&/Bluetooth/.test(HELP['{L}'][HELP_KEYS.indexOf('amp')][3])"))
     for L in ('ru', 'en'): check(f'{L}: all new strings present', pg.evaluate(f"['am_hpq','am_test','am_in','am_in0','am_in_n','am_inlost','am_ibt','am_iwr','am_isp','am_iep','am_diag','am_dmic','am_dlat','am_dhp','am_ddev','am_dnone'].every(k=>S['{L}'][k]&&S['{L}'][k]!==S.uk[k])"))
-    check('version 6', pg.evaluate("APP_VERSION") == 6 and "seesay-v6" in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
+    check('version ≥ 6', pg.evaluate("APP_VERSION") >= 6 and "seesay-v" in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
     pg.context.close()
 
     # ===== Шапка: название экрана помещается (шрифт уменьшается, при нехватке — перенос по словам) =====
