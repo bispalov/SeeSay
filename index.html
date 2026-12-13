@@ -13,7 +13,8 @@
 /* «Бачу і кажу» / «Вижу и говорю» / «See & Say». Тёмная тема по умолчанию: тёмный фон, светлый текст,
    выделение рамкой и цветом текста — без ярких светлых заливок под текстом (катаракта; аудит tests/audit_dark.js). */
 :root{--ink:#EEF2F5;--bg:#12181F;--card:#1E293B;--card2:#16202C;--navy:#1E3A8A;--acc:#3B82F6;--line:#334155;--hi:#F2B705;--hit:#FFE27A;--ok:#9BE7BC;--okbg:#0E2A1B;--no:#FFB4AB;--nobg:#3A1210;--mute:#A8B3BF;--kh:46px}
-[data-theme="light"]{--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--okbg:#E3F6EA;--no:#9B1C13;--nobg:#FDE7E4;--mute:#4B5866}
+[data-theme="dark"]{color-scheme:dark}
+[data-theme="light"]{color-scheme:light;--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--okbg:#E3F6EA;--no:#9B1C13;--nobg:#FDE7E4;--mute:#4B5866}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:600 20px/1.25 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
@@ -266,6 +267,12 @@ header .mic.pz{border-color:var(--mute);color:var(--mute)}
 .fqi .t{flex:1;overflow-wrap:break-word;min-width:0}.fqi .c{flex:none;font-size:15px;color:var(--mute)}.fqi .del{flex:none;min-width:52px}
 .fqadd{display:flex;gap:6px;margin:8px 0}.fqadd input{flex:1;min-width:0}.fqadd button{flex:none}
 .qs .fq{border-color:#2BB3A0}
+/* 🎧 Підсилювач */
+.amw{border:3px solid var(--hi);border-radius:14px;padding:10px;font-size:19px;color:var(--hit);margin:0 0 10px}.amw.ok{border-color:var(--ok);color:var(--ok)}
+.amps{margin:8px 0 10px}.amps button{flex:1 1 30%;min-width:0;font-size:clamp(13px,4.2vw,18px);padding:4px 3px}
+@media (max-width:340px){.amps button{font-size:12px;padding:2px}.amw{font-size:16px;padding:6px 8px}}
+@media (max-width:300px){.amps button{flex:1 1 40%}}.amps button.on{border-color:var(--hi);color:var(--hit)}
+main input[type=range]{width:100%;min-height:40px}
 /* Мастер первого запуска */
 #setup{z-index:90;justify-content:flex-start}
 #setup h2{margin:4px 0;font-size:clamp(22px,7vw,30px)}
@@ -296,7 +303,7 @@ header .mic.pz{border-color:var(--mute);color:var(--mute)}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 3;
+const APP_VERSION = 4;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -494,7 +501,7 @@ en:[
 ]};
 /* v2: 🔔 Звуки рядом — строки */
 Object.assign(S.uk,{tb_conv:'Розмова',tb_snd:'Звуки',t_snd:'Звуки поруч',d_snd:'Сигнал про дзвінок у двері, телефон, гучні звуки',
-snd_on:'● Слухаю',snd_off:'Вимкнено',snd_pause:'⏸ Пауза — йде розмова',snd_start:'▶ Почати слухати',snd_stop:'⏹ Зупинити',snd_nomic:'Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в Chrome.',
+snd_on:'● Слухаю',snd_off:'Вимкнено',snd_pause:'⏸ Пауза — мікрофон зайнятий',snd_start:'▶ Почати слухати',snd_stop:'⏹ Зупинити',snd_nomic:'Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в Chrome.',
 snd_night:'🌙 Нічний режим',snd_nightx:'Торкніться, щоб вийти',snd_level:'Гучність зараз',snd_thr:'поріг',snd_my:'🔔 Свої звуки',snd_add:'➕ Записати свій звук',
 snd_none:'Своїх звуків поки немає. Запишіть дзвінок у двері, домофон, телефон — застосунок їх упізнає.',snd_name:'Назва (наприклад: «Дзвінок у двері»)',snd_pick:'Значок',snd_next:'Далі ➔',snd_cancel:'✕ Скасувати',
 snd_recq:'Відтворіть звук — зразок {i} з 3',snd_rec:'⏺ Записати зразок',snd_wait:'Чекаю на звук… (до 10 с)',snd_got:'✔ Зразок {i} записано',snd_tmo:'Звуку не було — спробуйте ще раз.',snd_saved:'Звук «{n}» збережено.',snd_noname:'Напишіть назву звуку.',
@@ -504,7 +511,7 @@ snd_note:'Працює, лише поки застосунок відкрити�
 g_snd:'🔔 Звуки поруч',s_sndloud:'Повідомляти про гучні звуки',s_sndthr:'Поріг гучності',s_sndmin:'Мінімальна тривалість гучного звуку',s_sndpause:'Пауза після сигналу',s_sndsens:'Упізнавання своїх звуків',sens:['суворе (менше помилок)','звичайне','м’яке (впізнає частіше)'],
 s_sndvib:'Вібрація своїм ритмом для кожного звуку',s_sndtorch:'Блимати ліхтариком (де підтримується)',s_sndflash:'Яскравий спалах екрана',s_sndflashnote:'⚠️ Яскравий білий спалах — вмикайте, лише якщо він вам не заважає.',s_sndauto:'Починати слухати при запуску застосунку',s_sndwake:'Не гасити екран, поки слухаю',sec:'с'});
 Object.assign(S.ru,{tb_conv:'Разговор',tb_snd:'Звуки',t_snd:'Звуки рядом',d_snd:'Сигнал о звонке в дверь, телефоне, громких звуках',
-snd_on:'● Слушаю',snd_off:'Выключено',snd_pause:'⏸ Пауза — идёт разговор',snd_start:'▶ Начать слушать',snd_stop:'⏹ Остановить',snd_nomic:'Нет доступа к микрофону. Разрешите микрофон для этого сайта в Chrome.',
+snd_on:'● Слушаю',snd_off:'Выключено',snd_pause:'⏸ Пауза — микрофон занят',snd_start:'▶ Начать слушать',snd_stop:'⏹ Остановить',snd_nomic:'Нет доступа к микрофону. Разрешите микрофон для этого сайта в Chrome.',
 snd_night:'🌙 Ночной режим',snd_nightx:'Коснитесь, чтобы выйти',snd_level:'Громкость сейчас',snd_thr:'порог',snd_my:'🔔 Свои звуки',snd_add:'➕ Записать свой звук',
 snd_none:'Своих звуков пока нет. Запишите звонок в дверь, домофон, телефон — приложение их узнает.',snd_name:'Название (например: «Звонок в дверь»)',snd_pick:'Значок',snd_next:'Далее ➔',snd_cancel:'✕ Отмена',
 snd_recq:'Воспроизведите звук — образец {i} из 3',snd_rec:'⏺ Записать образец',snd_wait:'Жду звук… (до 10 с)',snd_got:'✔ Образец {i} записан',snd_tmo:'Звука не было — попробуйте ещё раз.',snd_saved:'Звук «{n}» сохранён.',snd_noname:'Напишите название звука.',
@@ -514,7 +521,7 @@ snd_note:'Работает, только пока приложение откр�
 g_snd:'🔔 Звуки рядом',s_sndloud:'Сообщать о громких звуках',s_sndthr:'Порог громкости',s_sndmin:'Минимальная длительность громкого звука',s_sndpause:'Пауза после сигнала',s_sndsens:'Узнавание своих звуков',sens:['строгое (меньше ошибок)','обычное','мягкое (узнаёт чаще)'],
 s_sndvib:'Вибрация своим ритмом для каждого звука',s_sndtorch:'Мигать фонариком (где поддерживается)',s_sndflash:'Яркая вспышка экрана',s_sndflashnote:'⚠️ Яркая белая вспышка — включайте, только если она вам не мешает.',s_sndauto:'Начинать слушать при запуске приложения',s_sndwake:'Не гасить экран, пока слушаю',sec:'с'});
 Object.assign(S.en,{tb_conv:'Talk',tb_snd:'Sounds',t_snd:'Sounds nearby',d_snd:'Alerts for the doorbell, phone, loud sounds',
-snd_on:'● Listening',snd_off:'Off',snd_pause:'⏸ Paused — conversation is on',snd_start:'▶ Start listening',snd_stop:'⏹ Stop',snd_nomic:'No microphone access. Allow the microphone for this site in Chrome.',
+snd_on:'● Listening',snd_off:'Off',snd_pause:'⏸ Paused — microphone busy',snd_start:'▶ Start listening',snd_stop:'⏹ Stop',snd_nomic:'No microphone access. Allow the microphone for this site in Chrome.',
 snd_night:'🌙 Night mode',snd_nightx:'Touch to leave',snd_level:'Loudness now',snd_thr:'threshold',snd_my:'🔔 My sounds',snd_add:'➕ Record my sound',
 snd_none:'No sounds of your own yet. Record the doorbell, intercom, phone — the app will recognise them.',snd_name:'Name (for example: “Doorbell”)',snd_pick:'Icon',snd_next:'Next ➔',snd_cancel:'✕ Cancel',
 snd_recq:'Play the sound — sample {i} of 3',snd_rec:'⏺ Record a sample',snd_wait:'Waiting for the sound… (up to 10 s)',snd_got:'✔ Sample {i} recorded',snd_tmo:'There was no sound — try again.',snd_saved:'Sound “{n}” saved.',snd_noname:'Type a name for the sound.',
@@ -540,30 +547,42 @@ HELP_CTX.freq=['freq','say'];
 HELP.uk.splice(HELP_KEYS.indexOf('freq'),0,['📊 Часті фрази','Застосунок сам запам’ятовує, що ви кажете вголос у «Розмові» (набране, репліки, мої фрази) і в «Сказати», і рахує, скільки разів. Плитка «📊 Часті фрази» показує їх списком: натисніть — телефон скаже фразу. Угорі — сортування «📊 За частотою» або «🔤 За назвою».','Фразу можна додати й самому (поле «Нова фраза…» і «➕ Додати»); «✏️ Змінити список» — прибрати непотрібні. Найчастіші фрази (сказані хоча б двічі) стоять на початку смуги швидких реплік у «Розмові» й «Сказати».','У ⚙️ → «Сказати й голос»: скільки фраз запам’ятовувати й показувати, сортування за замовчуванням, часті фрази в смузі реплік. Фрази зберігаються для кожної мови окремо й входять у копію даних.']);
 HELP.ru.splice(HELP_KEYS.indexOf('freq'),0,['📊 Частые фразы','Приложение само запоминает, что вы говорите вслух в «Разговоре» (набранное, реплики, мои фразы) и в «Сказать», и считает, сколько раз. Плитка «📊 Частые фразы» показывает их списком: нажмите — телефон скажет фразу. Вверху — сортировка «📊 По частоте» или «🔤 По названию».','Фразу можно добавить и самому (поле «Новая фраза…» и «➕ Добавить»); «✏️ Изменить список» — убрать ненужные. Самые частые фразы (сказанные хотя бы дважды) стоят в начале полосы быстрых реплик в «Разговоре» и «Сказать».','В ⚙️ → «Сказать и голос»: сколько фраз запоминать и показывать, сортировка по умолчанию, частые фразы в полосе реплик. Фразы хранятся для каждого языка отдельно и входят в копию данных.']);
 HELP.en.splice(HELP_KEYS.indexOf('freq'),0,['📊 Frequent phrases','The app remembers what you say aloud in “Conversation” (typed text, quick replies, my phrases) and in “Say”, and counts how often. The “📊 Frequent phrases” tile shows them as a list: tap one and the phone says it. At the top — sorting “📊 By frequency” or “🔤 By name”.','You can add a phrase yourself (the “New phrase…” field and “➕ Add”); “✏️ Edit the list” removes ones you do not need. The most frequent phrases (said at least twice) come first in the quick replies strip of “Conversation” and “Say”.','In ⚙️ → “Say and voice”: how many phrases to remember and show, the default sorting, frequent phrases in the strip. Phrases are kept per language and are in the data backup.']);
+/* v4: 🎧 Підсилювач — строки и справка */
+Object.assign(S.uk,{t_amp:'Підсилювач',d_amp:'Голос і звук у навушники гучніше',am_warn:'🎧 Лише з навушниками! Через динамік телефона буде свист.',am_hp1:'🎧 Навушники підключено',am_hp0:'⚠️ Навушників не видно — підключіть їх',am_on:'▶ Увімкнути',am_off:'⏹ Вимкнути',am_st1:'● Підсилюю',am_st0:'Вимкнено',am_voice:'🗣 Голос',am_tv:'📺 Телевізор',am_quiet:'🤫 Тихо навколо',am_vol:'Гучність',am_tre:'Високі звуки',am_ns:'Шумозаглушення браузера',am_agc:'Автопідсилення браузера',am_tm:'Вимкнути через',am_tmo:['ніколи','15 хв','30 хв','60 хв'],am_left:'Вимкнеться о {t}',am_lost:'Навушники відключено — підсилювач вимкнено.',
+am_note:'Затримка: дротові навушники — ледь помітна, Bluetooth — помітніша (звук трохи відстає від губ). Почніть із невеликої гучності; обмежувач не дає звуку стати надто гучним. Поки підсилювач увімкнено, «Звуки поруч» на паузі; «Розмова» його вимикає.'});
+Object.assign(S.ru,{t_amp:'Усилитель',d_amp:'Голос и звук в наушники громче',am_warn:'🎧 Только с наушниками! Через динамик телефона будет свист.',am_hp1:'🎧 Наушники подключены',am_hp0:'⚠️ Наушников не видно — подключите их',am_on:'▶ Включить',am_off:'⏹ Выключить',am_st1:'● Усиливаю',am_st0:'Выключено',am_voice:'🗣 Голос',am_tv:'📺 Телевизор',am_quiet:'🤫 Тихо вокруг',am_vol:'Громкость',am_tre:'Высокие звуки',am_ns:'Шумоподавление браузера',am_agc:'Автоусиление браузера',am_tm:'Выключить через',am_tmo:['никогда','15 мин','30 мин','60 мин'],am_left:'Выключится в {t}',am_lost:'Наушники отключены — усилитель выключен.',
+am_note:'Задержка: проводные наушники — едва заметна, Bluetooth — заметнее (звук немного отстаёт от губ). Начните с небольшой громкости; ограничитель не даёт звуку стать слишком громким. Пока усилитель включён, «Звуки рядом» на паузе; «Разговор» его выключает.'});
+Object.assign(S.en,{t_amp:'Amplifier',d_amp:'Voices and sounds louder in headphones',am_warn:'🎧 Headphones only! Through the phone speaker it will whistle.',am_hp1:'🎧 Headphones connected',am_hp0:'⚠️ No headphones seen — connect them',am_on:'▶ Turn on',am_off:'⏹ Turn off',am_st1:'● Amplifying',am_st0:'Off',am_voice:'🗣 Voice',am_tv:'📺 TV',am_quiet:'🤫 Quiet room',am_vol:'Volume',am_tre:'High sounds',am_ns:'Browser noise suppression',am_agc:'Browser auto gain',am_tm:'Turn off after',am_tmo:['never','15 min','30 min','60 min'],am_left:'Turns off at {t}',am_lost:'Headphones disconnected — amplifier off.',
+am_note:'Delay: wired headphones — barely noticeable, Bluetooth — more (the sound lags behind the lips a little). Start with a low volume; the limiter keeps it from getting too loud. While the amplifier is on, “Sounds nearby” pause; “Conversation” turns it off.'});
+HELP_KEYS.splice(HELP_KEYS.indexOf('snd')+1,0,'amp');
+HELP_CTX.amp=['amp'];
+HELP.uk.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Підсилювач','Телефон чує мікрофоном і подає звук у навушники гучніше та чіткіше: зрізає гул, підсилює високі звуки (їх гірше чути з віком), вирівнює тихе й гучне, а обмежувач береже слух. Режими: «🗣 Голос», «📺 Телевізор», «🤫 Тихо навколо»; повзунки «Гучність» і «Високі звуки»; шумозаглушення й автопідсилення браузера; таймер вимкнення.','Лише з навушниками — через динамік буде свист. Якщо навушники відключити, підсилювач вимкнеться сам (де телефон це повідомляє). Bluetooth додає помітну затримку. Це не слуховий апарат і не медичний прилад.']);
+HELP.ru.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Усилитель','Телефон слушает микрофоном и подаёт звук в наушники громче и чётче: срезает гул, усиливает высокие звуки (их хуже слышно с возрастом), выравнивает тихое и громкое, а ограничитель бережёт слух. Режимы: «🗣 Голос», «📺 Телевизор», «🤫 Тихо вокруг»; ползунки «Громкость» и «Высокие звуки»; шумоподавление и автоусиление браузера; таймер выключения.','Только с наушниками — через динамик будет свист. Если наушники отключить, усилитель выключится сам (где телефон это сообщает). Bluetooth добавляет заметную задержку. Это не слуховой аппарат и не медицинский прибор.']);
+HELP.en.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Amplifier','The phone listens with its microphone and plays the sound into headphones louder and clearer: it cuts rumble, boosts high sounds (harder to hear with age), evens out quiet and loud, and a limiter protects hearing. Modes: “🗣 Voice”, “📺 TV”, “🤫 Quiet room”; “Volume” and “High sounds” sliders; browser noise suppression and auto gain; a turn-off timer.','Headphones only — through the speaker it will whistle. If the headphones are unplugged, the amplifier turns off by itself (where the phone reports it). Bluetooth adds a noticeable delay. This is not a hearing aid or a medical device.']);
 /* ======================= Основа ======================= */
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 const LANGS=['uk','ru','en'],LOC={uk:'uk-UA',ru:'ru-RU',en:'en-US'},LANG_NAME={uk:'Українська',ru:'Русский',en:'English'};
-const TOOLS=['conv','snd','say','freq','yn','card','today','sos'],TOOL_E={conv:'💬',snd:'🔔',say:'🗣',freq:'📊',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
-const TOOL_C={conv:'#3B82F6',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
-const RATES=[0.6,0.75,0.9,1.1];
+const TOOLS=['conv','amp','snd','say','freq','yn','card','today','sos'],TOOL_E={conv:'💬',amp:'🎧',snd:'🔔',say:'🗣',freq:'📊',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
+const TOOL_C={conv:'#3B82F6',amp:'#F49AC2',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
+const RATES=[0.6,0.75,0.9,1.1],AMP_P_KEYS=['voice','tv','quiet'];
 const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
-  tiles:{conv:1,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
+  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
   flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
   rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
   card:{name:'',main:'',dx:'',meds:'',allergy:'',notes:'',sos:true,theme:'light'},
-  sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,
+  sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,ampPreset:'voice',ampVol:50,ampTre:30,ampNs:false,ampAgc:false,ampTimer:0,
   selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSize:1,kbSys:false};
 /* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
 const PROFILES={
-  hoh:{order:['conv','snd','today','say','freq','card','yn','sos'],tiles:{freq:1,conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
-  deaf:{order:['conv','snd','card','today','say','freq','yn','sos'],tiles:{freq:0,conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  mute:{order:['say','freq','yn','card','conv','today','snd','sos'],tiles:{freq:1,snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  both:{order:['conv','say','freq','snd','card','yn','today','sos'],tiles:{freq:1,conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  simple:{order:['today','conv','say','freq','sos','yn','card','snd'],tiles:{freq:0,snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
+  hoh:{order:['conv','amp','snd','today','say','freq','card','yn','sos'],tiles:{amp:1,freq:1,conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
+  deaf:{order:['conv','snd','card','today','say','freq','yn','sos','amp'],tiles:{amp:0,freq:0,conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  mute:{order:['say','freq','yn','card','conv','today','snd','sos','amp'],tiles:{amp:0,freq:1,snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  both:{order:['conv','say','freq','snd','card','yn','today','sos','amp'],tiles:{amp:0,freq:1,conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  simple:{order:['today','conv','say','freq','sos','yn','card','snd','amp'],tiles:{amp:0,freq:0,snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
 };
 function loadSettings(){
   const s=ld('ss.settings',{});const o=Object.assign({},DEF,s&&typeof s==='object'?s:{});
@@ -575,11 +594,13 @@ function loadSettings(){
   const st=s&&s.tiles&&typeof s.tiles==='object'?s.tiles:null;
   if(!st&&PROFILES[o.profile])o.tiles=Object.assign({},DEF.tiles,PROFILES[o.profile].tiles);   // плитки не сохранены — по варианту
   else if(st&&!('freq' in st))o.tiles.freq=['hoh','mute','both'].includes(o.profile)?1:0;
+  if(st&&!('amp' in st))o.tiles.amp=o.profile==='hoh'?1:0;   // v4: 🎧 — у «погано чую», сразу после «Розмови»
   if(!Array.isArray(o.order))o.order=TOOLS.slice();
   o.order=o.order.filter((t,i,a)=>TOOLS.includes(t)&&a.indexOf(t)===i);
-  TOOLS.forEach(t=>{if(!o.order.includes(t)){const i=t==='snd'?o.order.indexOf('conv')+1:t==='freq'?o.order.indexOf('say')+1:o.order.length;o.order.splice(i>0?i:o.order.length,0,t)}});
+  TOOLS.forEach(t=>{if(!o.order.includes(t)){const i=t==='amp'?o.order.indexOf('conv')+1:t==='snd'?Math.max(o.order.indexOf('conv'),o.order.indexOf('amp'))+1:t==='freq'?o.order.indexOf('say')+1:o.order.length;o.order.splice(i>0?i:o.order.length,0,t)}});
   ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
   if(![50,100,200,500].includes(o.freqKeep))o.freqKeep=100;if(![10,20,50,0].includes(o.freqShow))o.freqShow=20;if(!['n','a'].includes(o.freqSort))o.freqSort='n';
+  if(!AMP_P_KEYS.includes(o.ampPreset))o.ampPreset='voice';['ampVol','ampTre'].forEach(k=>{o[k]=Math.max(0,Math.min(100,+o[k]))||(o[k]===0?0:DEF[k])});if(![0,15,30,60].includes(o.ampTimer))o.ampTimer=0;
   o.sndThr=Math.max(20,Math.min(95,o.sndThr));o.sndSens=[0,1,2].includes(o.sndSens)?o.sndSens:1;
   if(!Array.isArray(o.sos))o.sos=DEF.sos;while(o.sos.length<2)o.sos.push({n:'',t:''});
   o.sos=o.sos.slice(0,2).map(c=>({n:String(c&&c.n||''),t:String(c&&c.t||'')}));
@@ -708,7 +729,7 @@ addEventListener('popstate',()=>{backArmed=false;if(appBack())armBack()});
 /* ======================= Экраны ======================= */
 let scr='home';
 const homeScr=()=>settings.home==='conv'?'conv':'home';
-const SCREENS=['home','conv','snd','say','freq','today','ev'];
+const SCREENS=['home','conv','amp','snd','say','freq','today','ev'];
 function go(s){if(scr==='conv'&&s!=='conv')cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter()}
 function screenBack(){
   if(scr==='conv'){if(CV.opt){CV.opt=false;render();return true}if(KB.conv.my){KB.conv.my=false;render();return true}}
@@ -722,7 +743,7 @@ function openTool(t){
   hint('t_'+t);
   if(t==='yn')ynOpen();else if(t==='card')cardOpen();else if(t==='sos')sosOpen();else go(t);
 }
-function rememberScreen(){if(['conv','snd','say','freq','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
+function rememberScreen(){if(['conv','amp','snd','say','freq','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
 function render(){
   document.documentElement.lang=uiL();
   document.title=uh('title');
@@ -733,7 +754,7 @@ function render(){
   $('#setBtn').setAttribute('aria-label',uh('set'));$('#helpBtn').setAttribute('aria-label',uh('help'));
   drawBottom();
   const m=$('#main');m.textContent='';m.className='sz-'+settings.size;
-  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='freq')drawFreq(m);else if(scr==='ev')drawEv(m);
+  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='amp')drawAmp(m);else if(scr==='freq')drawFreq(m);else if(scr==='ev')drawEv(m);
   rememberScreen();micDot();
 }
 function drawBottom(){
@@ -758,6 +779,7 @@ function drawHome(m){
     const b=h('button','tile t-'+t,null,()=>openTool(t));b.style.setProperty('--c',TOOL_C[t]);b.dataset.t=t;
     b.append(h('span','e',TOOL_E[t]),h('span','l',uh('t_'+t)));
     if(t==='snd'&&SND.on)b.append(h('span','d st',sndStatus()));
+    else if(t==='amp'&&AMP.on)b.append(h('span','d st',uh('am_st1')));
     else if(settings.profile!=='simple')b.append(h('span','d',uh('d_'+t)));
     g.append(b);
   });
@@ -932,7 +954,7 @@ function kbRefresh(T,fromInput){
 /* ======================= 💬 Разговор ======================= */
 const CV={on:false,paused:false,hold:false,rec:null,lines:[],interim:'',st:'',bad:false,fails:0,t0:0,top:'',opt:false};
 const SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
-function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec&&!SND.on;d.textContent=CV.rec?'● 🎤':SND.paused?'⏸ 🔔':'● 🔔';d.classList.toggle('pz',!CV.rec&&SND.paused);d.setAttribute('aria-label',CV.rec?uh('cv_on'):sndStatus())}
+function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec&&!SND.on&&!AMP.on;d.textContent=CV.rec?'● 🎤':AMP.on?'● 🎧':SND.paused?'⏸ 🔔':'● 🔔';d.classList.toggle('pz',!CV.rec&&SND.paused);d.setAttribute('aria-label',CV.rec?uh('cv_on'):sndStatus())}
 function drawConv(m){
   const c=h('div','cv'+(KB.conv.open?' kbon':''));
   // верх — для собеседника (перевёрнут)
@@ -1037,6 +1059,7 @@ function cvRun(){
   micDot();cvSubDraw();
 }
 function cvStart(){
+  if(AMP.on)ampStop();
   CV.st='';CV.bad=false;CV.fails=0;
   if(!SRC()){CV.on=false;cvStatus('cv_nosr',true);return}
   if(navigator.onLine===false){cvOffline();return}
@@ -1411,7 +1434,7 @@ async function sndStart(){
 }
 async function sndOpen(){
   if(SND.stream||SND.busy)return;
-  if(CV.on){SND.paused=true;return}
+  if(CV.on||AMP.on){SND.paused=true;return}
   SND.busy=true;
   try{
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
@@ -1429,7 +1452,7 @@ addEventListener('pointerdown',()=>{if(SND.ctx&&SND.ctx.state==='suspended')SND.
 function sndClose(){clearInterval(SND.tm);SND.tm=null;if(SND.stream)SND.stream.getTracks().forEach(t=>t.stop());if(SND.ctx)try{SND.ctx.close()}catch(_){}SND.stream=SND.ctx=SND.an=null;SND.ev=null;SND.lvl=-100}
 function sndStop(){SND.on=false;SND.paused=false;sndClose();try{localStorage.removeItem('ss.snd.on')}catch(_){}SND.rec=null;SND.test=null;sndWake();closeEl('#night');if(scr==='snd'||scr==='home')render();micDot()}
 // Микрофон один: пока идёт «Разговор», звуки на паузе, потом снова слушают
-setInterval(()=>{if(!SND.on)return;if(CV.on&&SND.stream){sndClose();SND.paused=true;if(scr==='snd')render();micDot()}else if(!CV.on&&!SND.stream&&!SND.busy){SND.paused=false;sndOpen()}},500);
+setInterval(()=>{if(!SND.on)return;const busy=CV.on||AMP.on;if(busy&&SND.stream){sndClose();SND.paused=true;if(scr==='snd')render();micDot()}else if(!busy&&!SND.stream&&!SND.busy){SND.paused=false;sndOpen()}},500);
 function sndEdges(sr,n){const e=[],lo=150,hi=Math.min(8000,sr/2-100),bw=sr/n;for(let i=0;i<=SND_N;i++)e.push(Math.max(1,Math.round(lo*Math.pow(hi/lo,i/SND_N)/bw)));return e}
 function sndBands(){
   const f=SND.fd,e=SND.edges,v=[];SND.an.getFloatFrequencyData(f);
@@ -1592,6 +1615,75 @@ function drawFreq(m){
   i.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   ad.append(i,h('button','ok fqgo',uh('fq_add'),go));m.append(ad);
   if(all.length)m.append(h('button','fqed',FQ.edit?uh('fq_done'):uh('fq_edit'),()=>{FQ.edit=!FQ.edit;render()}));
+}
+/* ======================= 🎧 Підсилювач (v4) =======================
+   Микрофон → срез низа (highpass) → полка высоких (highshelf 3 кГц) → «присутствие» голоса (peaking 2 кГц) →
+   компрессор (выравнивает тихое и громкое) → громкость → ограничитель (−6 дБ, 20:1, защита слуха) → наушники.
+   Только при открытом приложении; «Звуки поруч» на паузе, «Розмова» усилитель выключает. */
+const AMP={on:false,ctx:null,st:null,n:null,end:0,tm:null,hp:null,err:'',wl:null};
+const AMP_P={voice:{hp:250,sh:10,pk:6,thr:-35,ra:4},tv:{hp:150,sh:6,pk:3,thr:-28,ra:3},quiet:{hp:120,sh:4,pk:0,thr:-45,ra:2}};
+const ampGain=()=>Math.pow(10,(settings.ampVol-50)/50*12/20)*2;   // 0..100 → −6…+18 дБ
+async function ampStart(){
+  if(AMP.on)return;cvStopAll();AMP.on=true;AMP.err='';
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:!!settings.ampNs,autoGainControl:!!settings.ampAgc,latency:0}});
+    if(!AMP.on){st.getTracks().forEach(t=>t.stop());return}
+    const AC=window.AudioContext||window.webkitAudioContext,c=new AC({latencyHint:'interactive'});c.resume().catch(()=>{});
+    const n={src:c.createMediaStreamSource(st),hp:c.createBiquadFilter(),sh:c.createBiquadFilter(),pk:c.createBiquadFilter(),cmp:c.createDynamicsCompressor(),vol:c.createGain(),lim:c.createDynamicsCompressor(),an:c.createAnalyser()};
+    n.hp.type='highpass';n.hp.Q.value=0.7;n.sh.type='highshelf';n.sh.frequency.value=3000;n.pk.type='peaking';n.pk.frequency.value=2000;n.pk.Q.value=1;
+    n.cmp.knee.value=10;n.cmp.attack.value=0.005;n.cmp.release.value=0.25;
+    n.lim.threshold.value=-6;n.lim.knee.value=0;n.lim.ratio.value=20;n.lim.attack.value=0.001;n.lim.release.value=0.1;
+    n.src.connect(n.hp);n.hp.connect(n.sh);n.sh.connect(n.pk);n.pk.connect(n.cmp);n.cmp.connect(n.vol);n.vol.connect(n.lim);n.lim.connect(c.destination);n.lim.connect(n.an);
+    Object.assign(AMP,{ctx:c,st,n});ampSet();
+    if(settings.ampTimer)AMP.end=Date.now()+settings.ampTimer*60000;
+    clearInterval(AMP.tm);AMP.tm=setInterval(ampTick,250);
+    if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{AMP.wl=w}).catch(()=>{});
+    ampHp();
+  }catch(e){AMP.on=false;AMP.err='snd_nomic'}
+  if(scr==='amp')render();micDot();
+}
+function ampStop(msg){
+  AMP.on=false;clearInterval(AMP.tm);AMP.tm=null;AMP.end=0;
+  if(AMP.st)AMP.st.getTracks().forEach(t=>t.stop());if(AMP.ctx)try{AMP.ctx.close()}catch(_){}
+  AMP.st=AMP.ctx=AMP.n=null;if(AMP.wl){try{AMP.wl.release()}catch(_){}AMP.wl=null}
+  if(msg)AMP.err=msg;if(scr==='amp'||scr==='home')render();micDot();
+}
+// параметры пресета и ползунков — сразу, без перезапуска
+function ampSet(){
+  const n=AMP.n;if(!n)return;const p=AMP_P[settings.ampPreset]||AMP_P.voice,t=AMP.ctx.currentTime;
+  n.hp.frequency.setValueAtTime(p.hp,t);n.sh.gain.setValueAtTime(p.sh+settings.ampTre*0.12,t);n.pk.gain.setValueAtTime(p.pk,t);
+  n.cmp.threshold.setValueAtTime(p.thr,t);n.cmp.ratio.setValueAtTime(p.ra,t);n.vol.gain.setValueAtTime(ampGain(),t);
+}
+function ampTick(){
+  if(AMP.end&&Date.now()>=AMP.end){ampStop();return}
+  const b=$('#ampBar');if(b&&AMP.n){const d=new Float32Array(AMP.n.an.fftSize);AMP.n.an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;b.style.width=Math.max(0,Math.min(100,10*Math.log10(s/d.length+1e-12)+100))+'%'}
+}
+// наушники: по названиям устройств вывода (видны после разрешения микрофона); null — неизвестно
+const HP_RE=/head|earph|earbud|buds|airpods|bluetooth|bt |наушн|навушн|гарнітур|гарнитур/i;
+async function ampHp(){
+  let v=null;
+  try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audiooutput'&&x.label);if(d.length)v=d.some(x=>HP_RE.test(x.label))}catch(_){}
+  const was=AMP.hp;AMP.hp=v;
+  if(AMP.on&&was===true&&v===false){ampStop('am_lost');return}
+  if(scr==='amp')render();
+}
+try{navigator.mediaDevices.addEventListener('devicechange',ampHp)}catch(_){}
+function drawAmp(m){
+  m.append(h('p','amw'+(AMP.hp===true?' ok':''),AMP.hp===true?uh('am_hp1'):AMP.hp===false?uh('am_hp0'):uh('am_warn')));
+  const st=h('div','sst'+(AMP.on?' on':''));st.append(h('div','ss1',AMP.on?uh('am_st1'):uh('am_st0')));
+  if(AMP.err)st.append(h('p','note bad',uh(AMP.err)));
+  if(AMP.on&&AMP.end){const e=new Date(AMP.end);st.append(h('p','note',uh('am_left').replace('{t}',pad2(e.getHours())+':'+pad2(e.getMinutes()))))}
+  const b=h('button',AMP.on?'snoff':'ok snon',AMP.on?uh('am_off'):uh('am_on'),()=>{AMP.on?ampStop():ampStart()});b.id='ampBtn';st.append(b);m.append(st);
+  const mt=h('div','meter');const tr=h('div','track');const bar=h('div','bar');bar.id='ampBar';tr.append(bar);mt.append(tr);m.append(mt);
+  const ps=h('div','row amps');['voice','tv','quiet'].forEach(k=>{const x=h('button','ap-'+k+(settings.ampPreset===k?' on':''),uh('am_'+k),()=>{settings.ampPreset=k;saveSettings();ampSet();render()});x.setAttribute('aria-pressed',settings.ampPreset===k);ps.append(x)});m.append(ps);
+  const sl=(id,k,lab)=>{const l=h('label','fl');const t=h('span',null,uh(lab)+': '+settings[k]);const r=h('input');r.type='range';r.id=id;r.min=0;r.max=100;r.step=1;r.value=settings[k];
+    r.addEventListener('input',()=>{settings[k]=+r.value;t.textContent=uh(lab)+': '+r.value;saveSettings();ampSet()});l.append(t,r);m.append(l)};
+  sl('ampVol','ampVol','am_vol');sl('ampTre','ampTre','am_tre');
+  const ck=(id,k,lab)=>{const l=h('label','fc');const c=h('input');c.type='checkbox';c.id=id;c.checked=!!settings[k];c.addEventListener('change',()=>{settings[k]=c.checked;saveSettings();if(AMP.on){ampStop();ampStart()}});l.append(c,h('span',null,uh(lab)));m.append(l)};
+  ck('ampNs','ampNs','am_ns');ck('ampAgc','ampAgc','am_agc');
+  const l=h('label','fl');const s=h('select');s.id='ampTimer';[0,15,30,60].forEach((v,i)=>{const o=h('option',null,uh('am_tmo')[i]);o.value=v;s.append(o)});s.value=String(settings.ampTimer);
+  s.addEventListener('change',()=>{settings.ampTimer=+s.value;saveSettings();AMP.end=AMP.on&&settings.ampTimer?Date.now()+settings.ampTimer*60000:0;render()});l.append(h('span',null,uh('am_tm')),s);m.append(l);
+  m.append(h('p','note',uh('am_note')));
 }
 /* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (Govorim v72, MyVoice v4) ======================= */
 const SG=['main','home','conv','snd','say','sos','card','touch','data','about'];
@@ -1848,12 +1940,12 @@ function brwCheck(){
 $('#homeBtn').addEventListener('click',()=>go(homeScr()));
 $('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'||scr==='freq'?'say':scr==='snd'?'snd':null));
 $('#helpBtn').addEventListener('click',helpOpen);
-$('#micDot').addEventListener('click',()=>{const t=CV.rec?'conv':'snd';if(scr!==t)go(t)});
+$('#micDot').addEventListener('click',()=>{const t=CV.rec?'conv':AMP.on?'amp':'snd';if(scr!==t)go(t)});
 function startScreen(open,fresh){
   let s=homeScr();
   const ls=ld('ss.lastScr',null);
   if(!fresh&&settings.resume&&ls&&SCREENS.includes(ls.v)&&ls.v!=='ev')s=ls.v;
-  if(['conv','snd','say','freq','today'].includes(open))s=open;
+  if(['conv','amp','snd','say','freq','today'].includes(open))s=open;
   scr=s;KB.conv.open=!!settings.cvKb;render();
   if(open==='sos')sosOpen();else if(open==='card')cardOpen();else if(open==='yn')ynOpen();
   if(scr==='conv')cvEnter();

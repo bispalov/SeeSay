@@ -101,12 +101,14 @@ MOCKS = r"""
   try{navigator.mediaDevices.getUserMedia=async c=>{
     if(c&&c.video)throw new DOMException('no camera','NotFoundError');
     if(window.__noMic)throw new DOMException('denied','NotAllowedError');
-    window.__gum++;
+    window.__gum++;window.__gumC=c;
     if(!window.__micAC){const ac=new AudioContext();window.__micAC=ac;window.__micDst=ac.createMediaStreamDestination()}
     try{window.__micAC.resume().catch(()=>{})}catch(e){}
     return window.__micDst.stream;
   }}catch(e){}
   try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async t=>{window.__wl=(window.__wl||0)+1;return {release(){window.__wlRel=(window.__wlRel||0)+1},addEventListener(){}}}}})}catch(e){}
+  // устройства вывода: __devs (по умолчанию динамик); смена — __devs=[…] и __devchange()
+  try{navigator.mediaDevices.enumerateDevices=async()=>(window.__devs||[{kind:'audiooutput',label:'Speaker',deviceId:'s'}]).map(d=>Object.assign({deviceId:'x',groupId:'g'},d));window.__devchange=()=>navigator.mediaDevices.dispatchEvent(new Event('devicechange'))}catch(e){}
   window.__play=(kind,vol=0.6)=>{
     const ac=window.__micAC;if(!ac)return 0;const t=ac.currentTime+0.05,dst=window.__micDst;
     const tone=(f,t0,d,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.01);g.gain.setValueAtTime(vol,t0+d-0.02);g.gain.linearRampToValueAtTime(0,t0+d);o.connect(g);g.connect(dst);o.start(t0);o.stop(t0+d+0.02)};

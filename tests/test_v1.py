@@ -34,7 +34,7 @@ with sync_playwright() as p:
     pg.evaluate("history.back()"); wait(pg, 250)
     check('Back on step 1 keeps the wizard', pg.locator('#setup').count() == 1)
     pg.context.close()
-    EXP = {'hoh': (['conv', 'snd', 'today', 'say', 'freq', 'card'], 'listen'), 'deaf': (['conv', 'snd', 'card', 'today'], 'listen'), 'mute': (['say', 'freq', 'yn', 'card', 'conv'], 'none'),
+    EXP = {'hoh': (['conv', 'amp', 'snd', 'today', 'say', 'freq', 'card'], 'listen'), 'deaf': (['conv', 'snd', 'card', 'today'], 'listen'), 'mute': (['say', 'freq', 'yn', 'card', 'conv'], 'none'),
            'both': (['conv', 'say', 'freq', 'snd', 'card'], 'write'), 'simple': (['today', 'conv', 'say', 'sos'], 'listen')}
     for pf, (tiles, lis) in EXP.items():
         for hm in ('tools', 'conv'):
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__dayNow=new Date(2026,11,13,9,40).getTime();window.__dayNowSet=Date.now();render()")
     check('Today strip: «📅 Неділя, 13 грудня · ранок»', pg.inner_text('#todayStrip') == '📅 Неділя, 13 грудня · ранок')
     check('bar: Help, Yes/No, Repeat', pg.evaluate("[...document.querySelectorAll('#bar button')].map(b=>b.className).join()") == 'sos,yno,rep')
-    check('no Amplifier tile yet (stage 3)', pg.locator('.tile.t-amp').count() == 0)
+    check('Amplifier tile for «hard of hearing» (v4)', pg.locator('.tile.t-amp').count() == 1)
     pg.click('.qs .q', timeout=500) if pg.locator('.qs .q').count() else None
     pg.click('.tile.t-say'); wait(pg); pg.click('.qs .q >> nth=2'); wait(pg); pg.click('#said .done'); pg.click('#homeBtn'); wait(pg)
     pg.evaluate("window.__spoken=[]"); pg.click('#bar .rep'); wait(pg)
@@ -334,7 +334,7 @@ with sync_playwright() as p:
     pg.context.close()
     pg = mk(b, settings={'selMode': 'dwell', 'dwellMs': 800}, errors=errors)
     pg.click('.tile.t-say'); wait(pg); check('dwell mode: short tap ignored', pg.locator('.saykb').count() == 0)
-    bb = pg.locator('.tile.t-today').bounding_box(); pg.mouse.move(bb['x'] + 20, bb['y'] + 20); pg.mouse.move(bb['x'] + 24, bb['y'] + 22); wait(pg, 1100)
+    pg.locator('.tile.t-today').scroll_into_view_if_needed(); wait(pg, 300); bb = pg.locator('.tile.t-today').bounding_box(); pg.mouse.move(bb['x'] + 20, bb['y'] + 20); pg.mouse.move(bb['x'] + 24, bb['y'] + 22); wait(pg, 1100)
     check('dwell mode: resting opens', pg.locator('.dcard').count() == 1)
     pg.context.close()
 
@@ -358,12 +358,12 @@ with sync_playwright() as p:
     for L in ('uk', 'ru', 'en'):
         check(f'help {L}: items = HELP_KEYS', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length"))
     pg.click('#helpBtn'); wait(pg)
-    check('help on home: all items closed', pg.locator('#help details.hi').count() == 20 and pg.locator('#help details.hi[open]').count() == 0)
-    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 20)
+    check('help on home: all items closed', pg.locator('#help details.hi').count() == 21 and pg.locator('#help details.hi[open]').count() == 0)
+    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 21)
     pg.evaluate("history.back()"); wait(pg, 250); check('Back closes help', pg.locator('#help').count() == 0)
     pg.click('.tile.t-conv'); pg.click('#helpBtn'); wait(pg)
     check('help in Conversation: its 4 items open + «All help»', pg.locator('#help details.hi[open]').count() == 4 and pg.locator('#help .hall').count() == 1)
-    pg.click('#help .hall'); check('«All help» → 20', pg.locator('#help details.hi').count() == 20)
+    pg.click('#help .hall'); check('«All help» → 21', pg.locator('#help details.hi').count() == 21)
     pg.context.close()
 
     # ===== 11. Браузер =====
