@@ -252,7 +252,7 @@ with sync_playwright() as p:
 
     # ===== 7. Карточка и PDF =====
     pg = mk(b, settings={'card': {'name': 'Іван', 'meds': 'Аспірин', 'sos': True, 'theme': 'light'}, 'sos': [{'n': 'Оля', 't': '+380501112233'}, {'n': '', 't': ''}]}, errors=errors)
-    pg.click('.tile.t-card'); wait(pg)
+    pg.click('.tile.t-card'); wait(pg); pg.click('.cdl0'); wait(pg)
     t = pg.inner_text('#card')
     check('card: main text of «hard of hearing»', pg.inner_text('#card .cdmain') == 'Я погано чую. Говоріть повільно й дивіться на мене.')
     check('card: «speak slowly» line, write button, fields, phones', 'Говоріть повільно, дивіться на мене' in t and pg.locator('#card .wrb').count() == 1 and 'Іван' in t and 'Аспірин' in t and pg.locator('#card a.cdtel').count() == 1)
@@ -358,12 +358,12 @@ with sync_playwright() as p:
     for L in ('uk', 'ru', 'en'):
         check(f'help {L}: items = HELP_KEYS', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length"))
     pg.click('#helpBtn'); wait(pg)
-    check('help on home: all items closed', pg.locator('#help details.hi').count() == 21 and pg.locator('#help details.hi[open]').count() == 0)
-    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 21)
+    check('help on home: all items closed', pg.locator('#help details.hi').count() == 22 and pg.locator('#help details.hi[open]').count() == 0)
+    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 22)
     pg.evaluate("history.back()"); wait(pg, 250); check('Back closes help', pg.locator('#help').count() == 0)
     pg.click('.tile.t-conv'); pg.click('#helpBtn'); wait(pg)
     check('help in Conversation: its 4 items open + «All help»', pg.locator('#help details.hi[open]').count() == 4 and pg.locator('#help .hall').count() == 1)
-    pg.click('#help .hall'); check('«All help» → 21', pg.locator('#help details.hi').count() == 21)
+    pg.click('#help .hall'); check('«All help» → 22', pg.locator('#help details.hi').count() == 22)
     pg.context.close()
 
     # ===== 11. Браузер =====
@@ -374,7 +374,7 @@ with sync_playwright() as p:
     pg.context.close()
     ctx = b.new_context(viewport={'width': 360, 'height': 640}, user_agent=UA_FF, service_workers='block'); local_only(ctx)
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.add_init_script(ff_init + "try{const vs=[{lang:'uk-UA',name:'uk',voiceURI:'uk'}];speechSynthesis.getVoices=()=>vs}catch(e){};if(!sessionStorage.__i){localStorage.setItem('ss.lang','uk');localStorage.setItem('ss.settings',JSON.stringify({profile:'hoh'}))}sessionStorage.__i=1")
+    pg.add_init_script(ff_init + "try{const vs=[{lang:'uk-UA',name:'uk',voiceURI:'uk'}];speechSynthesis.getVoices=()=>vs}catch(e){};if(!sessionStorage.__i){localStorage.setItem('ss.lang','uk');localStorage.setItem('ss.settings',JSON.stringify({profile:'hoh'}));localStorage.setItem('ss.tour.seen',JSON.stringify({home:1,conv:1}))}sessionStorage.__i=1")
     pg.goto(URL); wait(pg, 700)
     check('Firefox: browser window with recognition item and Chrome button', pg.locator('#brw li').count() == 1 and 'субтитрів' in pg.inner_text('#brw') and 'package=com.android.chrome' in (pg.get_attribute('#brw a.go', 'href') or ''))
     pg.click('#brw .ok'); wait(pg)

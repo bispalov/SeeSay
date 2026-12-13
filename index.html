@@ -28,8 +28,12 @@ button.prs{transform:scale(.95);filter:brightness(1.25)}
 .holding::after{content:"";position:absolute;left:0;bottom:0;height:7px;width:100%;background:var(--hi);transform-origin:left;animation:hold var(--hold,500ms) linear forwards}
 @keyframes hold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* Шапка */
-header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--navy);color:#fff;flex:none}
-header h1{flex:1;min-width:0;margin:0;font-size:clamp(14px,5.4vw,24px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}
+header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:linear-gradient(180deg,#22408F,var(--navy));color:#fff;flex:none;border-bottom:3px solid #F2B705}
+header h1{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;font-size:clamp(14px,5.4vw,24px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}
+/* Заголовок приложения на главном экране: логотип + название шрифтом с засечками, жёлто-голубой переход */
+header h1 .logo{width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px);flex:none;border-radius:9px;box-shadow:0 0 0 2px rgba(242,183,5,.7)}
+header h1 .apt{font:800 clamp(19px,7vw,32px)/1.1 Georgia,'Noto Serif','Times New Roman',serif;letter-spacing:.4px;background:linear-gradient(90deg,#FFE27A,#BFE3FF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;overflow-wrap:break-word}
+header h1 .te{flex:none}header h1 .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;min-width:52px;font-size:24px;padding:4px 8px}
 header .mic{min-width:0;padding:4px 8px;font-size:15px;border-color:var(--ok);color:var(--ok);background:transparent;min-height:40px;border-radius:20px}
 main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:contain;position:relative}
@@ -273,6 +277,19 @@ header .mic.pz{border-color:var(--mute);color:var(--mute)}
 @media (max-width:340px){.amps button{font-size:12px;padding:2px}.amw{font-size:16px;padding:6px 8px}}
 @media (max-width:300px){.amps button{flex:1 1 40%}}.amps button.on{border-color:var(--hi);color:var(--hit)}
 main input[type=range]{width:100%;min-height:40px}
+/* 🪪 Картки и 🎓 навчання */
+.cdl{display:flex;flex-direction:column;gap:6px}.cdi{text-align:left;font-size:clamp(17px,5vw,21px);width:100%}.cdem{width:100%;border-color:#E5484D;font-size:20px}
+.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(96px,28vw)),1fr));gap:8px}.cdsc{display:flex;flex-direction:column;align-items:center;font-size:clamp(13px,3.9vw,19px);min-height:84px;overflow-wrap:break-word;hyphens:auto;padding:6px 2px}.cdsc .e{font-size:32px}
+.cdbk{margin-bottom:6px}
+#scard{z-index:58}.scw{flex:1;display:flex;flex-direction:column;gap:8px;border:3px solid var(--hi);border-radius:18px;padding:10px;min-height:0}.scw.flip{transform:rotate(180deg)}
+.sct{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.15;color:var(--hit)}
+.scr button{flex:1 1 0;min-width:0;min-height:64px;font-size:clamp(14px,4.4vw,24px);padding:4px 3px;overflow-wrap:break-word}.scr .sn{border-color:#E5484D;color:var(--no)}
+.sca{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-size:clamp(26px,8vw,44px);min-height:56px}.sca .note{font-size:16px}.sca.y{border-color:#3FB950;color:var(--ok)}.sca.n{border-color:#E5484D;color:var(--no)}
+.scc button{flex:1 1 0;font-size:22px}
+#tourHole{position:fixed;z-index:96;border:4px solid #F2B705;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
+#tourBox{position:fixed;z-index:97;left:50%;transform:translateX(-50%);width:min(94vw,520px);background:#151C24;color:#EEF2F5;border:3px solid #F2B705;border-radius:16px;padding:10px}
+#tourBox .tq{font-size:clamp(17px,5vw,21px);margin:4px 0 8px}#tourBox .tn{font-size:14px;color:#A8B3BF}#tourBox button{flex:1 1 0;min-width:0;color:#EEF2F5;background:#1E293B;font-size:clamp(14px,4.4vw,19px);padding:4px 6px}
+.htour{width:100%;border-color:var(--hi);color:var(--hit);margin:6px 0}
 /* Мастер первого запуска */
 #setup{z-index:90;justify-content:flex-start}
 #setup h2{margin:4px 0;font-size:clamp(22px,7vw,30px)}
@@ -292,7 +309,7 @@ main input[type=range]{width:100%;min-height:40px}
 .brwp p{font-size:16px;font-weight:500}
 .brwp a,.brwp button{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;font-size:19px;text-decoration:none;color:#EEF2F5;background:#1E293B;border:2px solid #9BE7BC;margin-top:8px;width:100%}
 .toast{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99;background:#151C24;color:#EEF2F5;border:2px solid #F2B705;border-radius:14px;padding:10px;font-size:17px;text-align:center}
-@media (max-width:340px){.nar{display:none}header button{min-width:44px;min-height:44px;font-size:20px;padding:2px 4px}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kbsay{min-width:64px}}
+@media (max-width:340px){.nar{display:none}header button{min-width:44px;min-height:44px;font-size:20px;padding:2px 4px}header h1{white-space:nowrap;overflow:hidden}header h1 .tt{white-space:nowrap}header h1 .te{display:none}header h1 .apt{white-space:normal}.kbsay{min-width:64px}}
 @media (min-width:700px){main{padding:14px 20px}.tile{min-height:150px}}
 </style>
 </head>
@@ -303,7 +320,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 4;
+const APP_VERSION = 5;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -559,6 +576,75 @@ HELP_CTX.amp=['amp'];
 HELP.uk.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Підсилювач','Телефон чує мікрофоном і подає звук у навушники гучніше та чіткіше: зрізає гул, підсилює високі звуки (їх гірше чути з віком), вирівнює тихе й гучне, а обмежувач береже слух. Режими: «🗣 Голос», «📺 Телевізор», «🤫 Тихо навколо»; повзунки «Гучність» і «Високі звуки»; шумозаглушення й автопідсилення браузера; таймер вимкнення.','Лише з навушниками — через динамік буде свист. Якщо навушники відключити, підсилювач вимкнеться сам (де телефон це повідомляє). Bluetooth додає помітну затримку. Це не слуховий апарат і не медичний прилад.']);
 HELP.ru.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Усилитель','Телефон слушает микрофоном и подаёт звук в наушники громче и чётче: срезает гул, усиливает высокие звуки (их хуже слышно с возрастом), выравнивает тихое и громкое, а ограничитель бережёт слух. Режимы: «🗣 Голос», «📺 Телевизор», «🤫 Тихо вокруг»; ползунки «Громкость» и «Высокие звуки»; шумоподавление и автоусиление браузера; таймер выключения.','Только с наушниками — через динамик будет свист. Если наушники отключить, усилитель выключится сам (где телефон это сообщает). Bluetooth добавляет заметную задержку. Это не слуховой аппарат и не медицинский прибор.']);
 HELP.en.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Amplifier','The phone listens with its microphone and plays the sound into headphones louder and clearer: it cuts rumble, boosts high sounds (harder to hear with age), evens out quiet and loud, and a limiter protects hearing. Modes: “🗣 Voice”, “📺 TV”, “🤫 Quiet room”; “Volume” and “High sounds” sliders; browser noise suppression and auto gain; a turn-off timer.','Headphones only — through the speaker it will whistle. If the headphones are unplugged, the amplifier turns off by itself (where the phone reports it). Bluetooth adds a noticeable delay. This is not a hearing aid or a medical device.']);
+/* v5: картки для незнайомих, імпорт, навчання — строки */
+const SCN={pharm:'💊',taxi:'🚕',shop:'🛒',doc:'🩺',bus:'🚌',post:'📮'};
+Object.assign(S.uk,{t_card:'Картки',d_card:'Показати незнайомим: я не чую, аптека, таксі, лікар…',c_mute:'Я не можу говорити, але все розумію',
+cd_em:'🪪 Екстрена картка',cd_std:'Короткі картки',cd_scn:'Сценарії',cd_my:'Мої картки',cd_back:'← Усі картки',cd_ph:'Текст своєї картки…',cd_add:'➕ Додати',cd_none:'Своїх карток поки немає.',
+cd_yes:'✔ Так',cd_no:'✖ Ні',cd_wr:'✍️ Напишіть',cd_ans:'Відповідь:',cd_hint:'Покажіть екран. Співрозмовник відповідає кнопками.',
+scn_pharm:'Аптека',scn_taxi:'Таксі',scn_shop:'Магазин',scn_doc:'Лікар',scn_bus:'Транспорт',scn_post:'Пошта',
+sc_pharm:['Мені потрібні ці ліки (покажу рецепт)','Чи є це без рецепта?','Скільки це коштує?','Напишіть, будь ласка, як приймати'],
+sc_taxi:['Відвезіть мене за цією адресою','Скільки коштуватиме поїздка?','Зупиніться тут, будь ласка','Зачекайте мене кілька хвилин, будь ласка'],
+sc_shop:['Де це знайти?','Скільки це коштує?','Можна оплатити карткою?','Мені потрібен пакет'],
+sc_doc:['Я погано чую — пишіть, будь ласка','Мені болить тут','Напишіть діагноз і що робити','Коли наступний прийом?'],
+sc_bus:['Чи їде цей транспорт сюди? (покажу адресу)','Покажіть мені, коли виходити, будь ласка','Де купити квиток?','Мені потрібне місце, щоб сісти'],
+sc_post:['Мені потрібно отримати посилку (покажу номер)','Я хочу відправити посилку','Напишіть, скільки коштує','Де розписатися?'],
+s_imp:'📥 Взяти з «Мій голос» / «Говоримо разом»',s_impnote:'Мої фрази, номери близьких і поля екстреної картки — з цих застосунків на тому ж сайті й у цьому ж браузері. Заповнене тут не перезаписується.',imp_res:'Взято: фраз — {p}, контактів — {c}, полів картки — {f}.',imp_none:'Нічого нового не знайдено.',
+tr_offer:'Показати, як тут користуватися?',tr_yes:'▶ Так, показати',tr_no:'Не зараз',tr_next:'Далі ➔',tr_done:'Готово ✔',tr_end:'✕ Завершити',tr_help:'🎓 Навчання',s_tour:'Пропонувати навчання на новому екрані',s_tourre:'🔄 Почати навчання знову',tr_reset:'Навчання знову запропонується на кожному екрані.',
+tr:{home:['Сьогоднішній день. Натисніть — календар і події.','Інструменти. Натисніть плитку, щоб відкрити.','Унизу завжди: допомога, так або ні, повтор.','Налаштування.','Довідка й навчання.'],
+conv:['Верх — для співрозмовника навпроти. Тут ваша відповідь великими літерами.','Тут текстом те, що каже співрозмовник.','Натисніть, щоб телефон слухав.','Швидкі відповіді: натисніть — телефон скаже.','Написати відповідь або вибрати свою фразу.'],
+snd:['Почати слухати звуки навколо.','Гучність зараз. Жовта риска — поріг.','Запишіть свій дзвінок чи домофон — застосунок їх упізнає.'],
+amp:['Лише з навушниками!','Увімкнути підсилення.','Режими: голос, телевізор, тихо навколо.','Гучність.'],
+say:['Готові репліки: натисніть — телефон скаже.','Тут набрана фраза.','Сказати вголос.','Стерти, зберегти, мої фрази.','Літери.'],
+freq:['Сортування: за частотою або за назвою.','Ваші часті фрази: натисніть — телефон скаже.','Додайте свою фразу.'],
+today:['Який сьогодні день.','Послухати вголос.','Календар: сьогодні в жовтій рамці.','Ваші події.'],
+cards:['Екстрена картка: ім’я, ліки, номери близьких.','Короткі картки для незнайомих.','Сценарії: аптека, таксі, лікар…','Ваші власні картки.']}});
+Object.assign(S.ru,{t_card:'Карточки',d_card:'Показать незнакомым: я не слышу, аптека, такси, врач…',c_mute:'Я не могу говорить, но всё понимаю',
+cd_em:'🪪 Экстренная карточка',cd_std:'Короткие карточки',cd_scn:'Сценарии',cd_my:'Мои карточки',cd_back:'← Все карточки',cd_ph:'Текст своей карточки…',cd_add:'➕ Добавить',cd_none:'Своих карточек пока нет.',
+cd_yes:'✔ Да',cd_no:'✖ Нет',cd_wr:'✍️ Напишите',cd_ans:'Ответ:',cd_hint:'Покажите экран. Собеседник отвечает кнопками.',
+scn_pharm:'Аптека',scn_taxi:'Такси',scn_shop:'Магазин',scn_doc:'Врач',scn_bus:'Транспорт',scn_post:'Почта',
+sc_pharm:['Мне нужны эти лекарства (покажу рецепт)','Это есть без рецепта?','Сколько это стоит?','Напишите, пожалуйста, как принимать'],
+sc_taxi:['Отвезите меня по этому адресу','Сколько будет стоить поездка?','Остановитесь здесь, пожалуйста','Подождите меня несколько минут, пожалуйста'],
+sc_shop:['Где это найти?','Сколько это стоит?','Можно оплатить картой?','Мне нужен пакет'],
+sc_doc:['Я плохо слышу — пишите, пожалуйста','Мне больно здесь','Напишите диагноз и что делать','Когда следующий приём?'],
+sc_bus:['Идёт ли этот транспорт сюда? (покажу адрес)','Покажите мне, когда выходить, пожалуйста','Где купить билет?','Мне нужно место, чтобы сесть'],
+sc_post:['Мне нужно получить посылку (покажу номер)','Я хочу отправить посылку','Напишите, сколько стоит','Где расписаться?'],
+s_imp:'📥 Взять из «Мой голос» / «Говорим вместе»',s_impnote:'Мои фразы, номера близких и поля экстренной карточки — из этих приложений на том же сайте и в этом же браузере. Заполненное здесь не перезаписывается.',imp_res:'Взято: фраз — {p}, контактов — {c}, полей карточки — {f}.',imp_none:'Ничего нового не найдено.',
+tr_offer:'Показать, как здесь пользоваться?',tr_yes:'▶ Да, показать',tr_no:'Не сейчас',tr_next:'Дальше ➔',tr_done:'Готово ✔',tr_end:'✕ Завершить',tr_help:'🎓 Обучение',s_tour:'Предлагать обучение на новом экране',s_tourre:'🔄 Начать обучение заново',tr_reset:'Обучение снова предложится на каждом экране.',
+tr:{home:['Сегодняшний день. Нажмите — календарь и события.','Инструменты. Нажмите плитку, чтобы открыть.','Внизу всегда: помощь, да или нет, повтор.','Настройки.','Справка и обучение.'],
+conv:['Верх — для собеседника напротив. Здесь ваш ответ крупными буквами.','Здесь текстом то, что говорит собеседник.','Нажмите, чтобы телефон слушал.','Быстрые ответы: нажмите — телефон скажет.','Написать ответ или выбрать свою фразу.'],
+snd:['Начать слушать звуки вокруг.','Громкость сейчас. Жёлтая черта — порог.','Запишите свой звонок или домофон — приложение их узнает.'],
+amp:['Только с наушниками!','Включить усиление.','Режимы: голос, телевизор, тихо вокруг.','Громкость.'],
+say:['Готовые реплики: нажмите — телефон скажет.','Здесь набранная фраза.','Сказать вслух.','Стереть, сохранить, мои фразы.','Буквы.'],
+freq:['Сортировка: по частоте или по названию.','Ваши частые фразы: нажмите — телефон скажет.','Добавьте свою фразу.'],
+today:['Какой сегодня день.','Послушать вслух.','Календарь: сегодня в жёлтой рамке.','Ваши события.'],
+cards:['Экстренная карточка: имя, лекарства, номера близких.','Короткие карточки для незнакомых.','Сценарии: аптека, такси, врач…','Ваши собственные карточки.']}});
+Object.assign(S.en,{t_card:'Cards',d_card:'Show to strangers: I can’t hear, pharmacy, taxi, doctor…',c_mute:'I can’t speak, but I understand everything',
+cd_em:'🪪 Emergency card',cd_std:'Short cards',cd_scn:'Situations',cd_my:'My cards',cd_back:'← All cards',cd_ph:'Text of your card…',cd_add:'➕ Add',cd_none:'No cards of your own yet.',
+cd_yes:'✔ Yes',cd_no:'✖ No',cd_wr:'✍️ Write',cd_ans:'Answer:',cd_hint:'Show the screen. The other person answers with the buttons.',
+scn_pharm:'Pharmacy',scn_taxi:'Taxi',scn_shop:'Shop',scn_doc:'Doctor',scn_bus:'Transport',scn_post:'Post office',
+sc_pharm:['I need this medicine (I will show the prescription)','Is this available without a prescription?','How much is it?','Please write down how to take it'],
+sc_taxi:['Please take me to this address','How much will the ride cost?','Please stop here','Please wait for me a few minutes'],
+sc_shop:['Where can I find this?','How much is it?','Can I pay by card?','I need a bag'],
+sc_doc:['I am hard of hearing — please write','It hurts here','Please write the diagnosis and what to do','When is the next appointment?'],
+sc_bus:['Does this go here? (I will show the address)','Please show me when to get off','Where can I buy a ticket?','I need a seat'],
+sc_post:['I need to collect a parcel (I will show the number)','I want to send a parcel','Please write the price','Where do I sign?'],
+s_imp:'📥 Take from “My Voice” / “Let’s talk together”',s_impnote:'My phrases, numbers of loved ones and emergency card fields — from these apps on the same site and in this browser. What is filled in here is not overwritten.',imp_res:'Taken: phrases — {p}, contacts — {c}, card fields — {f}.',imp_none:'Nothing new found.',
+tr_offer:'Show how to use this screen?',tr_yes:'▶ Yes, show me',tr_no:'Not now',tr_next:'Next ➔',tr_done:'Done ✔',tr_end:'✕ Finish',tr_help:'🎓 Tutorial',s_tour:'Offer a tutorial on a new screen',s_tourre:'🔄 Start the tutorial again',tr_reset:'The tutorial will be offered on every screen again.',
+tr:{home:['Today. Tap — calendar and events.','Tools. Tap a tile to open it.','Always at the bottom: help, yes or no, repeat.','Settings.','Help and tutorial.'],
+conv:['The top is for the person opposite. Your reply shows here in big letters.','Here is what the other person says, as text.','Tap so the phone listens.','Quick replies: tap — the phone says it.','Type a reply or pick your phrase.'],
+snd:['Start listening to sounds around.','Loudness now. The yellow line is the threshold.','Record your doorbell or intercom — the app will recognise them.'],
+amp:['Headphones only!','Turn the amplifier on.','Modes: voice, TV, quiet room.','Volume.'],
+say:['Ready replies: tap — the phone says it.','Your typed phrase is here.','Say it aloud.','Delete, save, my phrases.','Letters.'],
+freq:['Sorting: by frequency or by name.','Your frequent phrases: tap — the phone says it.','Add your own phrase.'],
+today:['What day it is today.','Listen aloud.','Calendar: today in a yellow frame.','Your events.'],
+cards:['Emergency card: name, medicines, numbers of loved ones.','Short cards for strangers.','Situations: pharmacy, taxi, doctor…','Your own cards.']}});
+HELP.uk[HELP_KEYS.indexOf('card')]=['🪪 Картки','Плитка «Картки»: 🪪 екстрена картка (ім’я, здоров’я, ліки, номери; «💾 Зберегти PDF»), короткі картки («Я не чую — напишіть тут», «Говоріть повільно…», «Я не можу говорити…»), сценарії (аптека, таксі, магазин, лікар, транспорт, пошта — кілька готових прохань) і мої картки (додайте свій текст; «✏️» — прибрати).','Картка відкривається на весь екран: великий текст для співрозмовника, «⟳» повертає його до того, хто навпроти, а він відповідає кнопками «Так / Ні / Напишіть» — відповідь великими літерами внизу для вас. «🔊» прочитає картку вголос. Екстрену картку заповнюють у ⚙️ → «Картка»; за замовчуванням вона світла.'];
+HELP.ru[HELP_KEYS.indexOf('card')]=['🪪 Карточки','Плитка «Карточки»: 🪪 экстренная карточка (имя, здоровье, лекарства, номера; «💾 Сохранить PDF»), короткие карточки («Я не слышу — напишите здесь», «Говорите медленно…», «Я не могу говорить…»), сценарии (аптека, такси, магазин, врач, транспорт, почта — несколько готовых просьб) и мои карточки (добавьте свой текст; «✏️» — убрать).','Карточка открывается на весь экран: крупный текст для собеседника, «⟳» поворачивает его к тому, кто напротив, а он отвечает кнопками «Да / Нет / Напишите» — ответ крупно внизу для вас. «🔊» прочитает карточку вслух. Экстренную карточку заполняют в ⚙️ → «Карточка»; по умолчанию она светлая.'];
+HELP.en[HELP_KEYS.indexOf('card')]=['🪪 Cards','The “Cards” tile: 🪪 emergency card (name, health, medicines, numbers; “💾 Save PDF”), short cards (“I can’t hear — write here”, “Speak slowly…”, “I can’t speak…”), situations (pharmacy, taxi, shop, doctor, transport, post office — a few ready requests) and my cards (add your own text; “✏️” — remove).','A card opens full screen: big text for the other person, “⟳” turns it to someone opposite, and they answer with “Yes / No / Write” — the answer shows big at the bottom for you. “🔊” reads the card aloud. Fill in the emergency card in ⚙️ → “Card”; by default it is light.'];
+HELP_KEYS.splice(1,0,'tour');HELP_CTX.cards=['card','tour'];
+HELP.uk.splice(1,0,['🎓 Навчання','На кожному новому екрані застосунок пропонує показати, що де натискати: жовта рамка підсвічує кнопку, пояснення звучить уголос. «Далі» — наступний крок, «✕ Завершити» або «Назад» — вийти. Повторити — кнопка «🎓 Навчання» вгорі довідки; почати знову на всіх екранах — ⚙️ → «Основне».']);
+HELP.ru.splice(1,0,['🎓 Обучение','На каждом новом экране приложение предлагает показать, что где нажимать: жёлтая рамка подсвечивает кнопку, пояснение звучит вслух. «Дальше» — следующий шаг, «✕ Завершить» или «Назад» — выйти. Повторить — кнопка «🎓 Обучение» вверху справки; начать заново на всех экранах — ⚙️ → «Основное».']);
+HELP.en.splice(1,0,['🎓 Tutorial','On every new screen the app offers to show what to press: a yellow frame highlights the button and the explanation is spoken. “Next” — the next step, “✕ Finish” or Back — leave. Repeat — the “🎓 Tutorial” button at the top of help; start again on all screens — ⚙️ → “General”.']);
 /* ======================= Основа ======================= */
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -575,7 +661,7 @@ const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
   card:{name:'',main:'',dx:'',meds:'',allergy:'',notes:'',sos:true,theme:'light'},
   sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,ampPreset:'voice',ampVol:50,ampTre:30,ampNs:false,ampAgc:false,ampTimer:0,
-  selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSize:1,kbSys:false};
+  tourOffer:true,selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSize:1,kbSys:false};
 /* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
 const PROFILES={
   hoh:{order:['conv','amp','snd','today','say','freq','card','yn','sos'],tiles:{amp:1,freq:1,conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
@@ -710,6 +796,8 @@ let backArmed=false;
 function armBack(){if(backArmed)return;try{history.pushState({ss:1},'');backArmed=true}catch(_){}}
 function closeEl(sel){const d=$(sel);if(d){d.remove();return true}return false}
 function appBack(){
+  if(tourEnd())return true;
+  if(closeEl('#scard'))return true;
   if($('#brw')){brwRemember();closeEl('#brw');return true}
   if(closeEl('#alert'))return true;
   if(closeEl('#night'))return true;
@@ -729,33 +817,38 @@ addEventListener('popstate',()=>{backArmed=false;if(appBack())armBack()});
 /* ======================= Экраны ======================= */
 let scr='home';
 const homeScr=()=>settings.home==='conv'?'conv':'home';
-const SCREENS=['home','conv','amp','snd','say','freq','today','ev'];
-function go(s){if(scr==='conv'&&s!=='conv')cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter()}
+const SCREENS=['home','conv','amp','snd','say','freq','today','ev','cards'];
+function go(s){tourEnd();if(scr==='conv'&&s!=='conv')cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter()}
 function screenBack(){
   if(scr==='conv'){if(CV.opt){CV.opt=false;render();return true}if(KB.conv.my){KB.conv.my=false;render();return true}}
   if(scr==='say'&&KB.say.my){KB.say.my=false;render();return true}
   if(scr==='ev'){go('today');return true}
+  if(scr==='cards'&&(CD.scn||CD.edit)){CD.scn=null;CD.edit=false;render();return true}
   if(scr==='freq'&&FQ.edit){FQ.edit=false;render();return true}
   if(scr!==homeScr()){go(homeScr());return true}
   return false;
 }
 function openTool(t){
   hint('t_'+t);
-  if(t==='yn')ynOpen();else if(t==='card')cardOpen();else if(t==='sos')sosOpen();else go(t);
+  if(t==='yn')ynOpen();else if(t==='card'){CD.scn=null;go('cards')}else if(t==='sos')sosOpen();else go(t);
 }
-function rememberScreen(){if(['conv','amp','snd','say','freq','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
+function rememberScreen(){if(['conv','amp','snd','say','freq','today','cards'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
 function render(){
   document.documentElement.lang=uiL();
   document.title=uh('title');
   const simple=settings.profile==='simple';
   document.body.classList.toggle('simple',simple);
-  $('#ttl').textContent=scr==='home'?uh('title'):scr==='ev'?uh('ev_title').replace(/^📝 /,''):uh('t_'+scr);
+  const tl=$('#ttl');tl.textContent='';
+  if(scr==='home'){const lg=h('img','logo');lg.src='icon-192.png';lg.alt='';tl.append(lg,h('span','apt',uh('title')))}
+  else{const k=scr==='cards'?'card':scr==='ev'?'today':scr;tl.append(h('span','te',scr==='ev'?'📝':TOOL_E[k]||''),h('span','tt',scr==='ev'?uh('ev_title').replace(/^📝 /,''):uh('t_'+k)))}
   $('#homeBtn').hidden=scr===homeScr();$('#homeBtn').setAttribute('aria-label',uh('home'));
   $('#setBtn').setAttribute('aria-label',uh('set'));$('#helpBtn').setAttribute('aria-label',uh('help'));
   drawBottom();
   const m=$('#main');m.textContent='';m.className='sz-'+settings.size;
-  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='amp')drawAmp(m);else if(scr==='freq')drawFreq(m);else if(scr==='ev')drawEv(m);
+  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='amp')drawAmp(m);else if(scr==='cards')drawCards(m);else if(scr==='freq')drawFreq(m);else if(scr==='ev')drawEv(m);
   rememberScreen();micDot();
+  if(TOUR&&!TOUR.offer&&TOUR.s!==scr)tourEnd();
+  tourSchedule();
 }
 function drawBottom(){
   const bar=$('#bar'),tabs=$('#tabs');bar.textContent='';tabs.textContent='';
@@ -1685,13 +1778,122 @@ function drawAmp(m){
   s.addEventListener('change',()=>{settings.ampTimer=+s.value;saveSettings();AMP.end=AMP.on&&settings.ampTimer?Date.now()+settings.ampTimer*60000:0;render()});l.append(h('span',null,uh('am_tm')),s);m.append(l);
   m.append(h('p','note',uh('am_note')));
 }
+/* ======================= 🪪 Картки для незнайомих (v5) ======================= */
+const CD={scn:null,edit:false};
+const cdKey=()=>'ss.cards.'+lang;
+function cdMine(){const a=ld(cdKey(),[]);return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[]}
+function drawCards(m){
+  if(CD.scn){
+    m.append(h('button','cdbk',uh('cd_back'),()=>{CD.scn=null;render()}),h('h3','sh',SCN[CD.scn]+' '+u('scn_'+CD.scn)));
+    const l=h('div','cdl');u('sc_'+CD.scn).forEach(t=>l.append(h('button','cdi',t,()=>scardOpen(t))));m.append(l);return;
+  }
+  m.append(h('button','cdem cdl0',uh('cd_em'),()=>cardOpen()));
+  m.append(h('h3','sh',uh('cd_std')));const s=h('div','cdl cstd');[u('c_deaf').replace(/^✍️ /,''),u('c_slow'),u('c_mute')].forEach(t=>s.append(h('button','cdi',t,()=>scardOpen(t))));m.append(s);
+  m.append(h('h3','sh',uh('cd_scn')));const g=h('div','cdg cscn');Object.keys(SCN).forEach(k=>{const b=h('button','cdsc sc-'+k,null,()=>{CD.scn=k;render()});b.append(h('span','e',SCN[k]),h('span',null,u('scn_'+k)));g.append(b)});m.append(g);
+  m.append(h('h3','sh',uh('cd_my')));const my=h('div','cdl cmy');const a=cdMine();
+  if(!a.length)my.append(h('p','note',uh('cd_none')));
+  a.forEach((t,i)=>{const r=h('div','fqi');r.append(h('button','cdi p',t,()=>{if(!CD.edit)scardOpen(t)}));if(CD.edit)r.append(h('button','del','✖',()=>{const b=cdMine();b.splice(i,1);sv(cdKey(),b);render()}));my.append(r)});
+  const ad=h('div','fqadd');const i=h('input');i.type='text';i.id='cdIn';i.maxLength=200;i.placeholder=uh('cd_ph');i.setAttribute('aria-label',uh('cd_ph'));
+  const go=()=>{const t=i.value.replace(/\s+/g,' ').trim();if(!t)return;const b=cdMine();if(!b.includes(t))b.push(t);sv(cdKey(),b.slice(0,100));render()};
+  i.addEventListener('keydown',e=>{if(e.key==='Enter')go()});ad.append(i,h('button','ok cdgo',uh('cd_add'),go));my.append(ad);
+  if(a.length)my.append(h('button','fqed',CD.edit?uh('fq_done'):uh('fq_edit'),()=>{CD.edit=!CD.edit;render()}));
+  m.append(my);
+}
+// Картка на весь екран: верх (поворачивается) — текст і кнопки відповіді для співрозмовника; низ — відповідь для мене
+function scardOpen(t){
+  closeEl('#scard');const d=h('div','ov');d.id='scard';d.setAttribute('role','dialog');
+  const w=h('div','scw'+(settings.flip?' flip':''));const tx=h('div','sct',t);
+  const r=h('div','row scr'),ans=h('div','sca');
+  const set=(k,lb)=>{ans.textContent='';ans.append(h('span','note',uh('cd_ans')+' '),h('b',null,lb));ans.className='sca on '+k;try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}};
+  r.append(h('button','ok sy',u('cd_yes'),()=>set('y',u('yes'))),h('button','sn',u('cd_no'),()=>set('n',u('no'))),h('button','sw',u('cd_wr'),()=>{closeEl('#scard');writeOpen()}));
+  w.append(tx,r);ans.append(h('span','note',uh('cd_hint')));
+  const c=h('div','row scc');c.append(h('button','flp','⟳',()=>{w.classList.toggle('flip')}),h('button','rd','🔊',()=>speak(t)),h('button','x','✕',()=>closeEl('#scard')));
+  c.children[0].setAttribute('aria-label',uh('bs_flip'));c.children[1].setAttribute('aria-label',uh('c_read'));c.children[2].setAttribute('aria-label',uh('close'));
+  d.append(w,ans,c);document.body.append(d);freqAdd(t);
+  let lo=16,hi=Math.max(40,Math.min(innerWidth,innerHeight)*0.16);   // крупно, но чтобы поместились кнопки
+  for(let k=0;k<12;k++){const mm=(lo+hi)/2;tx.style.fontSize=mm+'px';if(tx.scrollHeight>tx.clientHeight+1||tx.scrollWidth>tx.clientWidth+1)hi=mm;else lo=mm}
+  tx.style.fontSize=Math.floor(lo)+'px';
+}
+
+/* ======================= 📥 Взяти з «Мій голос» / «Говоримо разом» (той самий сайт) ======================= */
+function importOther(){
+  let p=0,c=0,f=0;
+  LANGS.forEach(l=>{
+    let a;try{a=JSON.parse(localStorage.getItem('mv.myph.'+l)||'[]')}catch(_){a=[]}
+    if(!Array.isArray(a))return;const k='ss.myph.'+l,mine=ld(k,[]);const cur=Array.isArray(mine)?mine:[];const low=new Set(cur.map(x=>String(x).toLowerCase()));
+    a.forEach(x=>{if(typeof x==='string'&&x.trim()&&!low.has(x.trim().toLowerCase())){cur.push(x.trim());low.add(x.trim().toLowerCase());p++}});sv(k,cur.slice(0,300));
+  });
+  ['mv.settings','aac.settings'].forEach(key=>{
+    let o;try{o=JSON.parse(localStorage.getItem(key)||'null')}catch(_){o=null}if(!o||typeof o!=='object')return;
+    (Array.isArray(o.sos)?o.sos:[]).forEach(x=>{const t=String(x&&x.t||'').replace(/[^\d+*#]/g,'');if(!t||settings.sos.some(y=>y.t===t))return;const e=settings.sos.find(y=>!y.t);if(e){e.t=t;e.n=String(x.n||'').trim();c++}});
+    if(settings.msg==='off'&&['wa','sms','share'].includes(o.msg)&&settings.sos.some(y=>y.t))settings.msg=o.msg;
+    if(o.card&&typeof o.card==='object')['name','dx','meds','allergy','notes'].forEach(k=>{const v=String(o.card[k]||'').trim();if(v&&!String(settings.card[k]||'').trim()){settings.card[k]=v;f++}});
+  });
+  saveSettings();
+  toast(p||c||f?uh('imp_res').replace('{p}',p).replace('{c}',c).replace('{f}',f):uh('imp_none'),5000);
+  settDraw(true);
+}
+
+/* ======================= 🎓 Навчання по кроках (як Govorim v67–68, спрощено) =======================
+   Кроки: [селектор, номер тексту в S.<меню>.tr[екран]]; невидимі елементи пропускаються. Рамка #tourHole (затемнення
+   довкола), вікно #tourBox; положення перераховується щокадру; натискання поза вікном гасяться; текст звучить мовою меню. */
+const TOUR_S={home:[['#todayStrip',0],['.tg',1],['#bar,#tabs',2],['#setBtn',3],['#helpBtn',4]],
+  conv:[['#cvTop',0],['#cvSub',1],['#cvLis',2],['.qs',3],['.cvr',4]],snd:[['#sndBtn',0],['.meter',1],['.sadd',2]],
+  amp:[['.amw',0],['#ampBtn',1],['.amps',2],['#ampVol',3]],say:[['.qs',0],['.kbf',1],['.kbsay',2],['.kbact',3],['.kb',4]],
+  freq:[['.fqsort',0],['.fql',1],['.fqadd',2]],today:[['.dcard',0],['.listen',1],['.dcal',2],['.evb',3]],cards:[['.cdl0',0],['.cstd',1],['.cscn',2],['.cmy',3]]};
+let TOUR=null,tourT=null;
+const tvis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.closest('[hidden]')};
+const tScr=()=>scr==='cards'&&CD.scn?null:TOUR_S[scr]?scr:null;
+function tourSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(speechClean(t));m.lang=LOC[uiL()];const v=getVoices().find(x=>voiceOk(x,uiL()));try{if(v)m.voice=v}catch(_){}m.rate=RATES[settings.rate];speechSynthesis.speak(m)}catch(_){}}
+function tourUI(){closeEl('#tourHole');closeEl('#tourBox');const ho=h('div');ho.id='tourHole';const bx=h('div');bx.id='tourBox';bx.setAttribute('role','dialog');document.body.append(ho,bx);return bx}
+function tourOffer(s){
+  const bx=tourUI();TOUR={s,offer:1};$('#tourHole').hidden=true;
+  bx.append(h('p','tq','🎓 '+uh('tr_offer')));const r=h('div','row');
+  r.append(h('button','tno',uh('tr_no'),()=>{tourSeen(s);tourEnd()}),h('button','ok tyes',uh('tr_yes'),()=>{tourSeen(s);tourStart(s)}));bx.append(r);tourPlace();
+}
+function tourSeen(s){const o=ld('ss.tour.seen',{});const x=o&&typeof o==='object'?o:{};x[s]=1;sv('ss.tour.seen',x)}
+function tourStart(s){
+  const st=(TOUR_S[s]||[]).map(([q,i])=>[[...document.querySelectorAll(q)].find(tvis),i]).filter(x=>x[0]);
+  tourEnd();if(!st.length)return;TOUR={s,st,i:0};tourUI();tourStep();
+  const f=()=>{if(!TOUR)return;tourPlace();TOUR.raf=requestAnimationFrame(f)};TOUR.raf=requestAnimationFrame(f);
+}
+function tourStep(){
+  const T=TOUR,[e,i]=T.st[T.i],bx=$('#tourBox'),txt=uh('tr')[T.s][i];bx.textContent='';
+  bx.append(h('div','tn','🎓 '+(T.i+1)+' / '+T.st.length),h('p','tq',txt));
+  const r=h('div','row');r.append(h('button','tend',uh('tr_end'),tourEnd),h('button','ok tnext',T.i<T.st.length-1?uh('tr_next'):uh('tr_done'),()=>{if(T.i<T.st.length-1){T.i++;tourStep()}else tourEnd()}));bx.append(r);
+  try{e.scrollIntoView({block:'center',inline:'nearest'})}catch(_){}
+  tourSay(txt);tourPlace();
+}
+function tourPlace(){
+  const T=TOUR,bx=$('#tourBox'),ho=$('#tourHole');if(!T||!bx)return;
+  const W=innerWidth,H=innerHeight,bh=bx.offsetHeight,g=8;
+  if(T.offer){bx.style.top=Math.max(g,(H-bh)/2)+'px';return}
+  const e=T.st[T.i][0];if(!e.isConnected){tourEnd();return}
+  const r=e.getBoundingClientRect(),t=Math.max(0,r.top-6),b=Math.min(H,r.bottom+6);
+  Object.assign(ho.style,{left:Math.max(0,r.left-6)+'px',top:t+'px',width:Math.min(W,r.right+6)-Math.max(0,r.left-6)+'px',height:Math.max(0,b-t)+'px'});
+  // места нет ни под, ни над элементом, но вместе они помещаются — один раз прокрутить элемент к верху экрана
+  if(H-b<bh+g&&t<bh+g&&r.height+bh+3*g<=H&&T.adj!==T.i){T.adj=T.i;const hb=$('header').getBoundingClientRect().bottom;const sc=e.closest('main,.ov,.cvb');if(sc){sc.scrollTop+=r.top-hb-6;return}}
+  let y;if(H-b>=bh+g)y=b+g;else if(t>=bh+g)y=t-bh-g;else y=H-bh-g;   // под элементом, над ним, иначе внизу экрана
+  bx.style.top=Math.max(g,Math.min(H-bh-g,y))+'px';
+}
+function tourEnd(){if(TOUR&&TOUR.raf)cancelAnimationFrame(TOUR.raf);const had=!!TOUR;TOUR=null;closeEl('#tourHole');closeEl('#tourBox');if(had)try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}return had}
+addEventListener('click',e=>{if(TOUR&&!e.target.closest('#tourBox')){e.stopPropagation();e.preventDefault()}},true);
+addEventListener('pointerdown',e=>{if(TOUR&&!e.target.closest('#tourBox'))e.stopPropagation()},true);
+// Предложение — в спокойный момент после входа на экран (нет окон, мастера, окна браузера)
+function tourSchedule(){
+  clearTimeout(tourT);if(!settings.tourOffer)return;
+  tourT=setTimeout(()=>{
+    const s=tScr();if(!s||TOUR||document.hidden||$('.ov,.modal,#setup,#brw'))return;
+    const o=ld('ss.tour.seen',{});if(o&&o[s])return;tourOffer(s);
+  },700);
+}
 /* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (Govorim v72, MyVoice v4) ======================= */
 const SG=['main','home','conv','snd','say','sos','card','touch','data','about'];
 let settG='main';
 const yesNo=v=>v?uh('on'):uh('off');
 function settSum(g){
   const s=settings;
-  if(g==='main')return (s.profile?uh('pf_'+s.profile):'—')+' · '+LANG_NAME[lang];
+  if(g==='main')return (s.profile?uh('pf_'+s.profile):'—')+' · '+LANG_NAME[lang]+(s.tourOffer?' · 🎓':'');
   if(g==='home')return TOOLS.filter(t=>s.tiles[t]).map(t=>TOOL_E[t]).join(' ')+' · '+uh('sz_'+s.size).replace(/ \(.*$/,'');
   if(g==='conv')return '⟳ '+yesNo(s.flip)+' · '+({listen:'🎤',write:'✍️',none:'—'})[s.cvStart]+' · 🕘 '+(+s.hist?s.hist:uh('off'));
   if(g==='snd')return (s.sndLoud?'🔊 '+s.sndThr:'—')+' · 🔔 '+SND.list.length;
@@ -1734,6 +1936,8 @@ const SB={
       settings.profile=v;if(confirm(uh('pf_apply')))profileApply(v);changed(true);render()});
     F.sel(b,'setHome',uh('s_home'),[['tools',uh('hm_tools')],['conv',uh('hm_conv')]],()=>settings.home,v=>{settings.home=v;changed();scr=homeScr();render()});
     F.sel(b,'setTheme',uh('s_theme'),[['dark',uh('th_dark')],['light',uh('th_light')]],()=>settings.theme,v=>{settings.theme=v;changed();applyTheme()});
+    F.chk(b,'setTourOffer',uh('s_tour'),()=>settings.tourOffer,v=>{settings.tourOffer=v;changed()});
+    F.btn(b,'tourReset',uh('s_tourre'),()=>{try{localStorage.removeItem('ss.tour.seen')}catch(_){}toast(uh('tr_reset'))});
     F.btn(b,'setupAgain',uh('s_setup'),()=>{closeSett();setupOpen()});
   },
   home(b){
@@ -1810,6 +2014,7 @@ const SB={
     const fi=h('input');fi.type='file';fi.accept='.json,application/json';fi.id='bFile';fi.hidden=true;fi.addEventListener('change',()=>{if(fi.files[0])backupLoad(fi.files[0]);fi.value=''});
     b.append(fi);F.btn(b,'bLoad',uh('b_load'),()=>fi.click());
     b.append(h('p','fn',uh('b_note')));
+    F.btn(b,'bImp',uh('s_imp'),importOther);b.append(h('p','fn',uh('s_impnote')));
   },
   about(b){const x=h('div');x.id='aboutBox';b.append(x);aboutRender(x)}
 };
@@ -1868,6 +2073,7 @@ function drawHelp(ctx){
   closeEl('#help');const d=h('div','modal');d.id='help';d.setAttribute('role','dialog');
   const L=HELP[uiL()],keys=ctx?HELP_CTX[ctx]:HELP_KEYS;
   const hd=h('div','mh');hd.append(h('h2',null,ctx?uh('hlp_t')+': '+uh('t_'+(ctx==='ev'?'today':ctx)):uh('hlp_t')),h('button','x',uh('close'),closeHelp));d.append(hd);
+  const ts=tScr();if(ts)d.append(h('button','htour',uh('tr_help')+': '+(ts==='home'?uh('title'):ts==='cards'?uh('t_card'):uh('t_'+ts)),()=>{closeHelp();tourStart(ts)}));
   if(!ctx){d.append(h('p','note',uh('hlp_toc')));const ex=h('button','hexp',uh('hlp_exp'),()=>{const all=[...d.querySelectorAll('details.hi')];const op=!all.every(x=>x.open);all.forEach(x=>x.open=op);ex.textContent=op?uh('hlp_col'):uh('hlp_exp')});d.append(ex)}
   keys.forEach(k=>{const it=L[HELP_KEYS.indexOf(k)];if(!it)return;const det=h('details','hi');det.dataset.k=k;if(ctx)det.open=true;det.append(h('summary',null,it[0]));it.slice(1).forEach(p=>det.append(h('p',null,p)));d.append(det)});
   if(ctx)d.append(h('button','hall',uh('hlp_all'),()=>drawHelp(null)));
@@ -1945,7 +2151,7 @@ function startScreen(open,fresh){
   let s=homeScr();
   const ls=ld('ss.lastScr',null);
   if(!fresh&&settings.resume&&ls&&SCREENS.includes(ls.v)&&ls.v!=='ev')s=ls.v;
-  if(['conv','amp','snd','say','freq','today'].includes(open))s=open;
+  if(['conv','amp','snd','say','freq','today','cards'].includes(open))s=open;
   scr=s;KB.conv.open=!!settings.cvKb;render();
   if(open==='sos')sosOpen();else if(open==='card')cardOpen();else if(open==='yn')ynOpen();
   if(scr==='conv')cvEnter();

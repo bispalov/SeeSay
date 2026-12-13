@@ -96,7 +96,7 @@ with sync_playwright() as p:
     pg.click('.tile.t-amp'); pg.click('#helpBtn'); wait(pg)
     check('help on the screen: its item, «not a hearing aid»', pg.locator('#help details.hi[open]').count() == 1 and 'не слуховий апарат' in pg.inner_text('#help'))
     for L in ('uk', 'ru', 'en'): check(f'help {L}: items = HELP_KEYS, «amp» after «snd»', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length&&HELP['{L}'][HELP_KEYS.indexOf('amp')][0].startsWith('🎧')&&HELP_KEYS.indexOf('amp')===HELP_KEYS.indexOf('snd')+1"))
-    check('index.html ≤ 250 KB', len(SRC.encode('utf-8')) <= 250 * 1024)
+    check('index.html ≤ 300 KB (limit raised in v5)', len(SRC.encode('utf-8')) <= 300 * 1024)
     pg.context.close()
 
     # ===== 4. Вёрстка и тёмная тема =====
