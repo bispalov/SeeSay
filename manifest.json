@@ -1,0 +1,24 @@
+{
+  "id": "/SeeSay/",
+  "name": "Бачу і кажу",
+  "short_name": "Бачу і кажу",
+  "description": "Мультитул для людей, які погано чують або не можуть говорити: мовлення текстом, сказати, допомога, картка",
+  "lang": "uk",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12181F",
+  "theme_color": "#12181F",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Розмова", "short_name": "Розмова", "url": "./index.html?open=conv", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Сказати", "short_name": "Сказати", "url": "./index.html?open=say", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Допомога", "short_name": "Допомога", "url": "./index.html?open=sos", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Картка", "short_name": "Картка", "url": "./index.html?open=card", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

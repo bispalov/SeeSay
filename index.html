@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12181F">
+<meta name="color-scheme" content="dark light">
+<title>Бачу і кажу</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* «Бачу і кажу» / «Вижу и говорю» / «See & Say». Тёмная тема по умолчанию: тёмный фон, светлый текст,
+   выделение рамкой и цветом текста — без ярких светлых заливок под текстом (катаракта; аудит tests/audit_dark.js). */
+:root{--ink:#EEF2F5;--bg:#12181F;--card:#1E293B;--card2:#16202C;--navy:#1E3A8A;--acc:#3B82F6;--line:#334155;--hi:#F2B705;--hit:#FFE27A;--ok:#9BE7BC;--okbg:#0E2A1B;--no:#FFB4AB;--nobg:#3A1210;--mute:#A8B3BF;--kh:46px}
+[data-theme="light"]{--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--okbg:#E3F6EA;--no:#9B1C13;--nobg:#FDE7E4;--mute:#4B5866}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:600 20px/1.25 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation;background:var(--card);border-radius:14px;min-height:52px;padding:6px 10px;border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button.prs{transform:scale(.95);filter:brightness(1.25)}
+:focus-visible{outline:4px solid var(--hi);outline-offset:2px}
+[hidden]{display:none!important}
+.holding{position:relative;overflow:hidden}
+.holding::after{content:"";position:absolute;left:0;bottom:0;height:7px;width:100%;background:var(--hi);transform-origin:left;animation:hold var(--hold,500ms) linear forwards}
+@keyframes hold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Шапка */
+header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--navy);color:#fff;flex:none}
+header h1{flex:1;min-width:0;margin:0;font-size:clamp(14px,5.4vw,24px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}
+header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;min-width:52px;font-size:24px;padding:4px 8px}
+header .mic{min-width:0;padding:4px 8px;font-size:15px;border-color:var(--ok);color:var(--ok);background:transparent;min-height:40px;border-radius:20px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:contain;position:relative}
+.note{font-size:16px;font-weight:500;color:var(--mute);margin:6px 2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+/* Нижняя панель (вид «Инструменты») и вкладки (вид «Сразу разговор») */
+#bar,#tabs{display:flex;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card2);border-top:2px solid var(--line);flex:none}
+#bar button,#tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:clamp(12px,3.4vw,15px);line-height:1.1;overflow-wrap:break-word;hyphens:auto}
+#bar .ic,#tabs .ic{font-size:26px;line-height:1}
+#bar .sos{border-color:#E5484D;color:var(--no)}
+#tabs button.on{border-color:var(--hi);color:var(--hit)}
+/* Главный экран */
+.today{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-bottom:10px;border-color:var(--hi);color:var(--hit);font-size:clamp(16px,4.6vw,21px)}
+.tg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(118px,31vw)),1fr))}
+.sz-s .tg{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(76px,20vw)),1fr))}
+.sz-l .tg{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(118px,40vw)),1fr))}
+.sz-xl .tg{grid-template-columns:1fr}
+.tile{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;padding:10px 6px;border:3px solid var(--c,var(--line));text-align:center;hyphens:auto;overflow-wrap:anywhere}
+.sz-l .tile{min-height:170px}.sz-xl .tile{min-height:120px;flex-direction:row;justify-content:flex-start;text-align:left;gap:14px}
+.tile .e{font-size:clamp(30px,26cqi,56px);line-height:1}
+.tile .l{font-size:clamp(15px,12cqi,24px)}
+.tile .d{font-size:clamp(12px,8cqi,15px);font-weight:500;color:var(--mute)}
+.sz-s .tile .e{font-size:clamp(24px,30cqi,44px)}.sz-s .tile .l{font-size:clamp(12px,13cqi,18px)}.sz-s .tile .d{display:none}
+.sz-l .tile .e{font-size:clamp(40px,30cqi,76px)}.sz-l .tile .l{font-size:clamp(17px,13cqi,30px)}
+.sz-xl .tile .e{font-size:clamp(44px,16cqi,84px)}.sz-xl .tile .l{font-size:clamp(22px,9cqi,36px)}
+.simple .tile .d{display:none}
+/* 💬 Разговор */
+main.convm{overflow:hidden;display:flex;flex-direction:column;padding-bottom:4px}
+.cv{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.cvb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
+.cvb>*{flex:none}
+#cvTop{flex:none;border:3px solid var(--acc);border-radius:16px;padding:8px;background:var(--card2);display:flex;flex-direction:column;gap:6px;min-height:110px;max-height:34vh}
+#cvTop.flip{transform:rotate(180deg)}
+.kbon #cvTop{max-height:22vh;min-height:86px}
+.cvtt{flex:1;overflow-y:auto;overscroll-behavior:contain;font-size:var(--tf,34px);line-height:1.15;overflow-wrap:break-word;color:var(--ink)}
+.cvtt.ph{color:var(--mute);font-weight:500}
+.cvtr{display:flex;gap:6px}
+.cvtr button{min-height:44px;font-size:16px;padding:2px 8px}
+.cvtr .wr{flex:1;min-width:0;border-color:var(--hi);color:var(--hit);line-height:1.1}
+.cvtr .ta,.cvtr .tb{flex:none;min-width:44px;padding:2px 4px}
+#cvSub{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--card);min-height:120px;max-height:30vh;overflow-y:auto;overscroll-behavior:contain;font-size:var(--sf,28px);line-height:1.2;overflow-wrap:break-word}
+.kbon #cvSub{max-height:18vh;min-height:76px}
+.cvkb .kb{--kh:clamp(34px,5.8vh,52px)}
+#cvSub .im{opacity:.55}
+#cvSub .wr{color:var(--hit)}
+#cvSub .st{display:block;font-size:17px;font-weight:500;color:var(--mute);margin-top:6px}
+#cvSub .st.bad{color:var(--no)}
+.cvc{display:flex;gap:6px;flex-wrap:wrap}
+.cvc button{flex:1 1 0;min-width:52px;font-size:16px;padding:4px 6px}
+.cvc .lis{flex:2 1 0;border-color:var(--ok);color:var(--ok)}
+.cvc .me{flex:2 1 0;font-size:15px;line-height:1.1}
+@media (max-width:420px){.cvc{row-gap:6px}.cvc.two .lis,.cvc.two .me{flex:1 1 calc(50% - 3px)}}
+@media (max-height:520px){#cvTop{min-height:90px;max-height:26vh}#cvSub{min-height:90px;max-height:26vh}}
+@media (max-height:440px){#cvTop,.kbon #cvTop{min-height:72px;max-height:22vh}#cvSub{min-height:72px;max-height:22vh}}
+.cvc .lis.on{background:var(--okbg)}
+.cvc .me.on{border-color:var(--hi);color:var(--hit)}
+.qs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+.qs button{flex:none;max-width:70vw;font-size:17px;white-space:normal;text-align:left}
+.cvr{display:flex;gap:6px}
+.cvr button{flex:1 1 0;font-size:17px}
+.cvopts{display:flex;gap:6px;flex-wrap:wrap}
+.cvopts button{flex:1 1 40%;font-size:16px}
+/* ⌨️ Клавиатура (общая для «Сказать» и ответа в «Разговоре») */
+.kbw{display:flex;flex-direction:column;gap:6px}
+.kbtop{display:flex;gap:6px;align-items:stretch;position:sticky;top:-10px;z-index:2;background:var(--bg);padding-top:4px}
+.kbf{flex:1;min-width:0;min-height:56px;max-height:30vh;overflow-y:auto;overscroll-behavior:contain;border:3px solid var(--acc);border-radius:14px;padding:8px 10px;background:var(--card);font-size:clamp(19px,6.4vw,24px);line-height:1.2;overflow-wrap:break-word;white-space:pre-wrap}
+.kbf .ph{color:var(--mute);font-weight:500;font-size:clamp(15px,4.6vw,20px)}
+.kbf .caret{display:inline-block;width:3px;height:1.05em;vertical-align:-0.15em;background:var(--hi);animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+textarea.kbf{resize:none;user-select:text;font-weight:600}
+.kbsay{flex:none;min-width:84px;max-width:42%;border-color:var(--ok);color:var(--ok);font-size:clamp(15px,4.6vw,18px)}
+.kbsug{display:flex;gap:6px}
+.kbsug button{flex:1 1 0;min-width:0;min-height:48px;font-size:18px;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--acc)}
+.kbact{display:flex;gap:6px}
+.kbact button{flex:1 1 0;min-width:0;min-height:44px;font-size:15px;padding:2px 4px;line-height:1.1}
+.kbact .ic{font-size:20px}
+@media (max-width:420px){.kbact .w{display:none}}
+.kbopts{display:flex;gap:6px;flex-wrap:wrap}
+.kbopts button{flex:1 1 40%;min-height:44px;font-size:15px}
+.kb{display:flex;flex-direction:column;gap:5px}
+.kbr{display:flex;gap:4px}
+.kbr button{flex:1 1 0;min-width:0;min-height:var(--kh);height:var(--kh);padding:0;border-radius:10px;font-size:clamp(17px,5.4vw,24px);border-width:1px}
+.kb.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
+.kb.grid>button{min-height:var(--kh);height:var(--kh);padding:0;border-radius:10px;font-size:clamp(17px,5.4vw,24px);border-width:1px}
+.kb.small{--kh:38px}
+.kbr .wide{flex:3 1 0;font-size:15px}.kbr .mid{flex:1.4 1 0;font-size:15px}
+.kbmy{display:flex;flex-direction:column;gap:6px}
+.kbmy .it{display:flex;gap:6px}
+.kbmy .it .p{flex:1;text-align:left;font-size:19px}
+.kbmy .it .x{flex:none;min-width:52px}
+/* 🗣 Сказать */
+.l1{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(96px,28vw)),1fr));margin-bottom:10px}
+.l1 button{container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;border:3px solid var(--c)}
+.l1 .e{font-size:clamp(30px,30cqi,52px)}.l1 .l{font-size:clamp(14px,13cqi,22px)}
+/* Окна поверх экрана */
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:12px;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+.ov>*{flex-shrink:0}
+.said{font-size:var(--sz,40px);line-height:1.15;flex:1;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:break-word;border:3px solid var(--acc);border-radius:18px;padding:12px;min-height:30vh}
+.ov .row button{min-height:56px}
+.ok{border-color:var(--ok);color:var(--ok)}
+.send{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+#bigShow{z-index:70;padding:10px}
+#bigShow .bt{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden;overflow-wrap:normal;word-break:normal}
+#bigShow.flip .bt{transform:rotate(180deg)}
+/* ✋ Да / Нет */
+#yn{z-index:55;padding:8px}
+.yntabs{display:flex;gap:6px}
+.yntabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:clamp(11px,3.6vw,16px);padding:4px 2px;overflow-wrap:anywhere;line-height:1.1}
+.yntabs button.on{border-color:var(--hi);color:var(--hit)}
+.yntabs .ic{font-size:24px}
+.ynbody{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+.ynb{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;font-size:clamp(34px,11vw,72px);border-width:5px;min-height:90px}
+.ynb .ic{font-size:1em}
+.ynb.yes{border-color:#3FB950;color:var(--ok)}
+.ynb.no{border-color:#E5484D;color:var(--no)}
+.ynb.dk{border-color:var(--line);font-size:clamp(26px,8vw,48px);flex:.6}
+.ynb.lit{outline:6px solid var(--hi);outline-offset:-10px}
+.ynlab{font-size:17px;color:var(--mute);text-align:center}
+.scale{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(64px,17vw)),1fr));gap:8px}
+.scb{display:flex;flex-direction:column;align-items:center;border:4px solid var(--c);min-height:80px;font-size:28px}
+.scb .f{font-size:26px}.scb.lit{outline:5px solid var(--hi);outline-offset:-9px}
+/* 🆘 Помощь: тёмно-красный экран, мигает рамка (без белых вспышек) */
+#sos{z-index:60;background:#3A0B08;color:#fff;align-items:stretch;text-align:center}
+#sos.pulse{animation:sosp 1.2s ease-in-out infinite}
+@keyframes sosp{0%,100%{box-shadow:inset 0 0 0 6px #E5484D}50%{box-shadow:inset 0 0 0 22px #E5484D}}
+#sos .big{font-size:clamp(34px,10vw,64px);line-height:1.1}
+#sos .call,#sos .cdb{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;background:#1A0705;color:#fff;border:3px solid #fff;text-decoration:none;font-size:22px;padding:6px}
+#sos .send{background:#0E2A1B;color:#fff;border:3px solid #9BE7BC}
+#sos .pl{background:#1A0705;color:#FFE27A;border-color:#F2B705}
+#sos .msgt{font-size:18px;font-weight:500;background:#1A0705;border:2px solid #E5484D;border-radius:12px;padding:8px;overflow-wrap:anywhere}
+[data-theme="light"] #sos{background:#B3261E}
+[data-theme="light"] #sos .call,[data-theme="light"] #sos .cdb,[data-theme="light"] #sos .send,[data-theme="light"] #sos .pl,[data-theme="light"] #sos .msgt{background:#fff;color:#14202B;border-color:#fff}
+/* 🪪 Карточка — по умолчанию всегда светлая (читают врач и прохожие) */
+#card{z-index:57;background:#fff;color:#111}
+#card.app{background:var(--bg);color:var(--ink)}
+#card .cdh{font-size:24px;color:#B3261E}
+#card.app .cdh{color:#F2655F}
+#card .cdmain{font-size:clamp(28px,8.5vw,44px);line-height:1.15}
+#card .cdx{font-size:clamp(22px,6.6vw,32px);line-height:1.15;border-top:3px solid currentColor;padding-top:8px}
+#card .cdl{font-size:16px;font-weight:500;opacity:.75}
+#card .cdv{font-size:22px}
+#card a.cdtel{display:block;color:inherit;font-size:22px;margin:4px 0}
+#card button{background:transparent;color:inherit;border-color:currentColor}
+#card .wrb{border-width:4px;font-size:22px}
+.cdnote{font-size:16px;font-weight:500}
+/* ✍️ Напишите здесь */
+#write{z-index:65}
+#write .wt{font-size:clamp(24px,7vw,38px);color:var(--hit);text-align:center}
+#write textarea{flex:1;min-height:30vh;border:3px solid var(--hi);border-radius:16px;padding:10px;background:var(--card);font-size:var(--wf,34px);line-height:1.2;resize:none;user-select:text}
+#write.flip{transform:rotate(180deg)}
+/* 📅 Сегодня */
+.dcard{border:3px solid var(--hi);border-radius:18px;padding:12px;text-align:center;margin-bottom:10px}
+.dwd{font-size:clamp(34px,13vw,72px);line-height:1.05;color:var(--hit);white-space:nowrap;overflow:hidden}
+.ddt{font-size:clamp(22px,7vw,34px);margin-top:4px}
+.dps{font-size:clamp(17px,5vw,24px);margin-top:6px;font-weight:500}
+.dev{font-size:19px;margin-top:8px;color:var(--ok)}
+.dcal{border:2px solid var(--line);border-radius:14px;padding:8px;margin:10px 0}
+.dcal .h{text-align:center;font-size:20px;margin-bottom:6px}
+.dcal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dcal .g>div{padding:5px 0;border-radius:8px;font-size:clamp(14px,4.4vw,20px);border:2px solid transparent}
+.dcal .w{color:var(--mute);font-size:clamp(12px,3.6vw,16px)!important}
+.dcal .w.now{color:var(--hit);text-decoration:underline}
+.dcal .we{color:#F49AC2}
+.dcal .today{border-color:var(--hi)!important;color:var(--hit)}
+.dcal .ev{position:relative}
+.dcal .ev::after{content:"";position:absolute;left:50%;bottom:1px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#5AB8F0}
+.evf{display:flex;flex-direction:column;gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.evf label{font-size:16px;font-weight:500;color:var(--mute)}
+.evi{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0;font-size:18px}
+.evi .t{flex:1;overflow-wrap:anywhere}
+.evi.past{opacity:.75}
+/* Поля ввода — как в Govorim v76 (номер — как имя, в тёмной теме без белого фона) */
+input:not([type]),input[type=text],input[type=tel],input[type=date],input[type=time],input[type=number],textarea,select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:19px;user-select:text}
+input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--acc)}
+/* Окна настроек и справки */
+.modal{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 40px}
+.mh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:2}
+.mh h2{flex:1 1 60%;margin:0;font-size:24px}
+.mh .x{flex:0 0 auto}
+.sg{border:2px solid var(--line);border-radius:14px;margin:8px 0}
+.sgh{width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:12px;background:transparent;gap:2px}
+.sgh .s{font-size:15px;font-weight:500;color:var(--mute)}
+.sg.open{border-color:var(--acc)}
+.sgb{padding:4px 10px 12px;display:flex;flex-direction:column;gap:10px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:17px}
+.fc{display:flex;gap:10px;align-items:center;font-size:17px}
+.fn{font-size:15px;font-weight:500;color:var(--mute)}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
+#aboutBox a{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;margin:6px 0}
+details.hi{border:2px solid var(--line);border-radius:14px;margin:8px 0}
+details.hi>summary{min-height:52px;padding:12px;list-style:none;cursor:pointer;font-size:19px}
+details.hi>summary::before{content:"▶ "}
+details.hi[open]>summary::before{content:"▼ "}
+details.hi p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.35;user-select:text}
+/* Мастер первого запуска */
+#setup{z-index:90;justify-content:flex-start}
+#setup h2{margin:4px 0;font-size:clamp(22px,7vw,30px)}
+#setup .opt{display:flex;align-items:center;gap:12px;text-align:left;font-size:clamp(18px,5.4vw,23px);min-height:64px}
+#setup .opt .e{font-size:30px;flex:none}
+#setup .step{font-size:15px;color:var(--mute)}
+/* Плашка встроенного браузера и окно проверки браузера */
+.iab{background:#2A2205;color:#FFE27A;border-bottom:3px solid #F2B705;padding:6px 10px;font-size:16px;flex:none}
+.iab .top{display:flex;gap:8px;align-items:flex-start}.iab p{margin:0;flex:1}
+.iab .row a,.iab .row button{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:2px solid #F2B705;color:#FFE27A;background:transparent;text-decoration:none;font-size:16px}
+.iab .x{min-height:40px;min-width:44px;background:transparent;color:#FFE27A;border-color:#F2B705}
+#brw{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+.brwp{background:#151C24;color:#EEF2F5;border:3px solid #F2B705;border-radius:18px;padding:12px;max-height:94vh;overflow-y:auto;overscroll-behavior:contain;width:min(560px,100%)}
+.brwp h2{margin:0 0 8px;font-size:22px;color:#FFE27A}
+.brwp ul{padding:0;margin:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.brwp li{border:2px solid #F2B705;border-radius:12px;padding:8px;font-size:18px}
+.brwp p{font-size:16px;font-weight:500}
+.brwp a,.brwp button{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;font-size:19px;text-decoration:none;color:#EEF2F5;background:#1E293B;border:2px solid #9BE7BC;margin-top:8px;width:100%}
+.toast{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99;background:#151C24;color:#EEF2F5;border:2px solid #F2B705;border-radius:14px;padding:10px;font-size:17px;text-align:center}
+@media (max-width:340px){.nar{display:none}header button{min-width:44px;min-height:44px;font-size:20px;padding:2px 4px}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kbsay{min-width:64px}}
+@media (min-width:700px){main{padding:14px 20px}.tile{min-height:150px}}
+</style>
+</head>
+<body>
+<header><button id="homeBtn" aria-label="🏠">🏠</button><h1 id="ttl"></h1><button class="mic" id="micDot" hidden></button><button id="setBtn">⚙️</button><button id="helpBtn">❓</button></header>
+<main id="main"></main>
+<nav id="bar"></nav>
+<nav id="tabs" hidden></nav>
+<script>
+'use strict';
+const APP_VERSION = 1;
+const APP_AUTHOR_GH = 'bispalov';
+/* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
+   Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
+const S={
+uk:{title:'Бачу і кажу',
+t_conv:'Розмова',t_say:'Сказати',t_yn:'Так / Ні',t_card:'Картка',t_today:'Сьогодні',t_sos:'Допомога',t_more:'Ще',rep:'Повтор',
+d_conv:'Мовлення співрозмовника текстом і ваша відповідь',d_say:'Фрази, написати й сказати вголос',d_yn:'Великі «так», «ні», біль 0–10',d_card:'Показати незнайомим: я не чую / не говорю',d_today:'День тижня, дата, мої події',d_sos:'Червоний екран, дзвінок і повідомлення близьким',
+set:'Налаштування',help:'Довідка',close:'Закрити',back:'Назад',home:'Головний екран',
+cv_listen:'🎤 Слухати',cv_stop:'⏹ Стоп',cv_me:'🗣 Я говорю',cv_again:'▶ Слухати знову',cv_wait:'Говоріть — тут з’явиться текст.',cv_on:'● Слухаю…',cv_paused:'⏸ Мікрофон на паузі — ви говорите.',cv_off:'Натисніть «🎤 Слухати», щоб бачити мовлення співрозмовника текстом.',
+cv_net:'Немає інтернету: розпізнавання мовлення не працює. Співрозмовник може написати текст на телефоні.',cv_noperm:'Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в Chrome (значок ліворуч від адреси → Дозволи).',cv_nosr:'У цьому браузері розпізнавання мовлення не працює. Відкрийте застосунок у Chrome.',cv_stopped:'Розпізнавання часто переривається — натисніть «🎤 Слухати» ще раз.',
+cv_type:'⌨️ Писати',cv_kbhide:'⌨️ Сховати',cv_my:'⭐ Мої фрази',cv_full:'👁 На весь екран',cv_clip:'📋 Скопійоване',cv_clear:'🗑 Очистити',cv_share:'📤 Поділитися',cv_more:'⋯',cv_hist:'🕘 Історія',cv_nohist:'Історії поки немає.',cv_histoff:'Історія розмови не зберігається (⚙️ → «Розмова»).',cv_shared:'Текст скопійовано.',cv_aplus:'A+',cv_amin:'A−',cv_flip:'⟳',
+cv_top:'Тут буде моя відповідь',wr_btn:'✍️ Напишіть тут',wr_t:'Напишіть тут, будь ласка',wr_done:'✔ Готово',wr_ph:'Текст…',them:'Співрозмовник',me:'Я',
+clip_empty:'Скопійованого тексту немає. У месенджері натисніть на повідомлення й виберіть «Копіювати».',clip_err:'Немає доступу до скопійованого тексту. Дозвольте сайту доступ до буфера обміну (значок ліворуч від адреси в Chrome → Дозволи).',
+q_conv:['Повторіть, будь ласка','Говоріть повільніше','Напишіть, будь ласка','Не розумію','Так','Ні','Дякую','Зачекайте, будь ласка'],
+q_say:['Так','Ні','Дякую','Добре','Зачекайте, будь ласка','Мені потрібна допомога','Я погано чую','Повторіть, будь ласка'],
+sy_say:'🔊 Сказати',sy_save:'⭐ Зберегти',sy_my:'📃 Мої фрази',sy_delw:'⌫ Слово',sy_undo:'↶ Повернути',sy_clear:'🗑',sy_more:'⋯',sy_abc:'АБВ',sy_qw:'ЙЦУКЕН',sy_small:'🔡 Дрібніше',sy_big:'🔠 Крупніше',sy_sys:'📱 Клавіатура телефона',sy_app:'⌨️ Клавіатура застосунку',sy_space:'пробіл',sy_ph:'Наберіть текст…',sy_nomy:'Тут будуть ваші фрази: наберіть текст і натисніть «⭐ Зберегти».',sy_saved:'Фразу збережено.',sy_letters:'⌨️ Літери',sy_edit:'✏️ Змінити список',sy_editdone:'✔ Готово',sy_write:'⌨️ Писати',
+sd_rep:'🔊 Повтор',sd_slow:'🐢 Повільно',sd_done:'Готово',sd_show:'👁 Показати',bs_flip:'⟳ Перевернути',bs_close:'✕ Закрити',
+yes:'Так',no:'Ні',dk:'Не знаю',yn_t_yn:'Так / Ні',yn_t_pain:'Біль',yn_t_well:'Самопочуття',yn_pain_lo:'0 — не болить',yn_pain_hi:'10 — найсильніший біль',yn_well_lo:'0 — дуже погано',yn_well_hi:'10 — чудово',yn_pain_say:'Мій біль — {n} з 10',yn_well_say:'Моє самопочуття — {n} з 10',
+helpTxt:'МЕНІ ПОТРІБНА ДОПОМОГА',helpSay:'Допоможіть! Мені потрібна допомога!',sos_call:'Подзвонити',sos_cancel:'✕ Скасувати',sos_place:'📍 Додати місце',sos_placing:'Визначаю місце…',sos_placed:'📍 Місце додано до повідомлення',sos_noplace:'Не вдалося визначити місце (немає дозволу або сигналу).',sos_where:'Я тут:',sos_nobody:'Номери близьких не задано: ⚙️ → «Близькі».',sos_card:'🪪 Картка',msg_send:'Надіслати…',
+c_title:'Екстрена картка',c_main_hoh:'Я погано чую. Говоріть повільно й дивіться на мене.',c_main_deaf:'Я не чую. Напишіть, будь ласка, на моєму телефоні.',c_main_mute:'Я не можу говорити, але все розумію.',c_main_both:'Я не чую й не можу говорити, але все розумію. Напишіть, будь ласка.',c_main_simple:'Мені важко говорити й чути. Говоріть повільно й просто.',
+c_deaf:'✍️ Я не чую — напишіть тут',c_slow:'Говоріть повільно, дивіться на мене',c_name:'Ім’я',c_dx:'Важливо про здоров’я',c_meds:'Ліки',c_allergy:'Алергія',c_contacts:'Зателефонуйте моїм близьким',c_notes:'Нотатки',c_read:'🔊 Прочитати вголос',c_pdf:'💾 Зберегти PDF',c_fill:'Заповніть картку: ⚙️ → «Картка».',pdf_saved:'PDF збережено (папка «Завантаження»).',pdf_err:'Не вдалося зберегти PDF.',pr_cut:'Для гаманця: виріжте й складіть навпіл',
+g_main:'⚙️ Основне',g_home:'▦ Головний екран',g_conv:'💬 Розмова',g_say:'🗣 Сказати й голос',g_sos:'👥 Близькі: дзвінок і повідомлення',g_card:'🪪 Картка',g_touch:'✋ Керування й натискання',g_data:'💾 Дані',g_about:'ℹ️ Про застосунок',
+s_lang:'Мова фраз і озвучення',s_ui:'Мова меню й довідки',s_uiauto:'як мова фраз',s_profile:'Що вам важче?',s_home:'Що відкривати при запуску',s_theme:'Тема',th_dark:'Темна',th_light:'Світла',s_setup:'🔄 Пройти перший запуск знову',pf_apply:'Підставити початкові значення для цього варіанта (плитки, розмова, розмір)?',
+s_tiles:'Плитки на головному екрані',s_size:'Розмір плиток',sz_s:'Маленький (3–4 в ряд)',sz_m:'Звичайний (по дві в ряд)',sz_l:'Крупний (по дві, вищі)',sz_xl:'Дуже крупний (по одній)',s_strip:'Смуга «📅 Сьогодні» на головному екрані',s_resume:'При запуску відкривати екран, на якому закінчили',
+s_flip:'Верх екрана перевернутий для співрозмовника навпроти',s_autolis:'Вмикати мікрофон при вході в «Розмову»',s_mebtn:'Кнопка «🗣 Я говорю» (якщо відповідаєте голосом)',s_cvkb:'Клавіатура відповіді відкрита одразу',s_subsize:'Розмір субтитрів',s_hist:'Історія розмови',h_0:'не зберігати',h_50:'50 останніх',h_200:'200 останніх',s_clipauto:'Показувати скопійований текст, коли повертаєтеся в застосунок',size_n:['дрібний','середній','крупний','дуже крупний','величезний'],
+s_rate:'Швидкість мовлення',rt:['повільно','трохи повільніше','звичайно','швидко'],s_voice:'Голос',s_vauto:'автоматично',s_test:'🔊 Перевірити голос',s_test_t:'Добрий день! Так звучить мій голос.',s_autobig:'Одразу показувати сказане на весь екран',s_vhint:'Підказки голосом (називати кнопку при натисканні)',
+s_sosn:'Ім’я',s_sost:'Номер (з кодом країни для WhatsApp: +380…)',s_contact:'Близька людина',s_msg:'Повідомлення близьким',msg_off:'вимкнено',msg_wa:'WhatsApp',msg_sms:'SMS',msg_share:'вибрати застосунок (меню «Поділитися»)',msg_wa_bad:'⚠️ Для WhatsApp потрібен номер із кодом країни (+380…).',s_sossound:'Сигнал «Допомога» ще й звуком (за замовчуванням — вібрація й рамка)',
+s_cname:'Ім’я',s_cmain:'Головний текст картки (порожньо — за вашим варіантом)',s_cdx:'Важливо про здоров’я',s_cmeds:'Ліки',s_callergy:'Алергія',s_cnotes:'Нотатки',s_csos:'Показувати номери близьких',s_ctheme:'Вигляд картки',ct_light:'Завжди світла (краще для лікаря й на сонці)',ct_app:'Як тема застосунку',s_cshow:'🪪 Показати картку',
+s_sel:'Як натискати',sel_tap:'Звичайним дотиком',sel_hold:'Утриманням (пів секунди)',sel_dwell:'Затримкою пальця на кнопці',s_dwell:'Затримка',s_vib:'Вібрація при натисканні',s_tap:'Звук при натисканні кнопок',tap_0:'вимкнено',tap_1:'тихий',tap_2:'гучний',s_tapnote:'Коротке низьке клацання — його легше почути при зниженому слуху. Поки ввімкнено мікрофон, клацання немає.',
+b_save:'💾 Зберегти копію даних',b_load:'📂 Завантажити копію даних',b_loaded:'Копію завантажено.',b_bad:'Це не копія даних «Бачу і кажу».',b_note:'Копія — файл JSON з усіма налаштуваннями, фразами, подіями й історією. Нею ж можна перенести дані на інший телефон.',
+ab_ver:'Версія застосунку',ab_desc:'Мультитул на кожен день для людей, які погано чують або не можуть говорити: мовлення співрозмовника текстом, швидко сказати й показати, допомога, картка, «Сьогодні».',ab_f:'Безкоштовно, без реклами й реєстрації. Працює без інтернету; субтитрам розмови потрібна мережа (як у Chrome). Дані — лише на телефоні; застосунок не записує голос.',ab_author:'👤 Автор: @{a}',ab_src:'📄 Вихідний код і інструкції',ab_lic:'Ліцензія MIT. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора.',ab_brw:'Цей браузер:',ab_sr:'розпізнавання мовлення',ab_tts:'озвучення',ab_part:'з обмеженнями',
+iab_t:'Відкрито всередині Facebook або іншого застосунку: ваших налаштувань і фраз тут не видно.',iab_ios:'Відкрито всередині Facebook або іншого застосунку. Меню ⋯ → «Відкрити в браузері».',iab_open:'Відкрити в Chrome',iab_copy:'Копіювати посилання',iab_copied:'Посилання скопійовано',iab_x:'Сховати',
+brw_t:'У цьому браузері частина функцій не працює',brw_sr:'🎤 Розпізнавання мовлення не працює: субтитрів у «Розмові» тут не буде. Співрозмовник може написати текст, решта працює.',brw_srp:'🎤 Розпізнавання мовлення в цьому браузері працює з обмеженнями: може не ввімкнутися або перериватися.',brw_tts:'🔊 Озвучення не працює: застосунок не зможе вимовляти фрази.',brw_voice:'🔊 На телефоні немає голосу для мови «{l}»: фрази можуть звучати з акцентом або не прозвучати. Голос встановлюється в налаштуваннях телефона («Перетворення тексту на мовлення»).',brw_note:'Усе працює в Chrome. Дані в кожному браузері свої — перенести їх можна копією даних: ⚙️ → «Дані» → «💾 Зберегти копію даних».',brw_ok:'Зрозуміло',
+su_lang:'Мова / Язык / Language',su_q:'Що вам важче?',su_home:'Що показувати при запуску?',su_note:'Усе це можна змінити потім: ⚙️ → «Основне».',su_back:'← Назад',su_step:'Крок {i} з 3',
+pf_hoh:'Погано чую',pf_deaf:'Не чую, але говорю',pf_mute:'Чую, але не можу говорити',pf_both:'Не чую й не говорю',pf_simple:'Простий вигляд для близької людини',
+hm_tools:'▦ Інструменти',hm_conv:'💬 Одразу розмова',hm_tools_d:'плитки: розмова, сказати, картка, сьогодні…',hm_conv_d:'одразу субтитри, інструменти — вкладками внизу',
+hlp_t:'❓ Довідка',hlp_toc:'Натисніть на пункт, щоб розгорнути.',hlp_exp:'▼ Розгорнути всі пункти',hlp_col:'▲ Згорнути всі пункти',hlp_all:'📖 Уся довідка',
+ev_title:'📝 Мої події',ev_btn:'📝 Мої події',ev_note:'Додайте те, що важливо пам’ятати: приїзди, лікар, дні народження, щоденні справи. Вони з’являться на картці «Сьогодні» й у календарі.',ev_text:'Що (наприклад: «Син приїде», «Лікар»)',ev_kind:'Коли',ev_date:'Дата',ev_wday:'День тижня',ev_time:'Час (якщо важливо)',ev_add:'➕ Додати',ev_none:'Подій поки немає.',ev_past:'минуло',ev_del:'Видалити подію?',ev_bad:'Напишіть, що за подія, і виберіть дату.',ev_back:'📅 До картки «Сьогодні»',
+k_once:'певного дня',k_week:'щотижня',k_year:'щороку (день народження)',k_day:'щодня',every:'щодня',everyW:'щотижня:',everyY:'щороку:',listen:'🔊 Послухати',
+copied:'Скопійовано.',saved:'Збережено.',on:'увімк.',off:'вимк.'},
+ru:{title:'Вижу и говорю',
+t_conv:'Разговор',t_say:'Сказать',t_yn:'Да / Нет',t_card:'Карточка',t_today:'Сегодня',t_sos:'Помощь',t_more:'Ещё',rep:'Повтор',
+d_conv:'Речь собеседника текстом и ваш ответ',d_say:'Фразы, написать и сказать вслух',d_yn:'Крупно: «да», «нет», боль 0–10',d_card:'Показать незнакомым: я не слышу / не говорю',d_today:'День недели, дата, мои события',d_sos:'Красный экран, звонок и сообщение близким',
+set:'Настройки',help:'Справка',close:'Закрыть',back:'Назад',home:'Главный экран',
+cv_listen:'🎤 Слушать',cv_stop:'⏹ Стоп',cv_me:'🗣 Я говорю',cv_again:'▶ Слушать снова',cv_wait:'Говорите — здесь появится текст.',cv_on:'● Слушаю…',cv_paused:'⏸ Микрофон на паузе — вы говорите.',cv_off:'Нажмите «🎤 Слушать», чтобы видеть речь собеседника текстом.',
+cv_net:'Нет интернета: распознавание речи не работает. Собеседник может написать текст на телефоне.',cv_noperm:'Нет доступа к микрофону. Разрешите микрофон для этого сайта в Chrome (значок слева от адреса → Разрешения).',cv_nosr:'В этом браузере распознавание речи не работает. Откройте приложение в Chrome.',cv_stopped:'Распознавание часто прерывается — нажмите «🎤 Слушать» ещё раз.',
+cv_type:'⌨️ Писать',cv_kbhide:'⌨️ Скрыть',cv_my:'⭐ Мои фразы',cv_full:'👁 На весь экран',cv_clip:'📋 Скопированное',cv_clear:'🗑 Очистить',cv_share:'📤 Поделиться',cv_more:'⋯',cv_hist:'🕘 История',cv_nohist:'Истории пока нет.',cv_histoff:'История разговора не сохраняется (⚙️ → «Разговор»).',cv_shared:'Текст скопирован.',cv_aplus:'A+',cv_amin:'A−',cv_flip:'⟳',
+cv_top:'Здесь будет мой ответ',wr_btn:'✍️ Напишите здесь',wr_t:'Напишите здесь, пожалуйста',wr_done:'✔ Готово',wr_ph:'Текст…',them:'Собеседник',me:'Я',
+clip_empty:'Скопированного текста нет. В мессенджере нажмите на сообщение и выберите «Копировать».',clip_err:'Нет доступа к скопированному тексту. Разрешите сайту доступ к буферу обмена (значок слева от адреса в Chrome → Разрешения).',
+q_conv:['Повторите, пожалуйста','Говорите медленнее','Напишите, пожалуйста','Не понимаю','Да','Нет','Спасибо','Подождите, пожалуйста'],
+q_say:['Да','Нет','Спасибо','Хорошо','Подождите, пожалуйста','Мне нужна помощь','Я плохо слышу','Повторите, пожалуйста'],
+sy_say:'🔊 Сказать',sy_save:'⭐ Сохранить',sy_my:'📃 Мои фразы',sy_delw:'⌫ Слово',sy_undo:'↶ Вернуть',sy_clear:'🗑',sy_more:'⋯',sy_abc:'АБВ',sy_qw:'ЙЦУКЕН',sy_small:'🔡 Мельче',sy_big:'🔠 Крупнее',sy_sys:'📱 Клавиатура телефона',sy_app:'⌨️ Клавиатура приложения',sy_space:'пробел',sy_ph:'Наберите текст…',sy_nomy:'Здесь будут ваши фразы: наберите текст и нажмите «⭐ Сохранить».',sy_saved:'Фраза сохранена.',sy_letters:'⌨️ Буквы',sy_edit:'✏️ Изменить список',sy_editdone:'✔ Готово',sy_write:'⌨️ Писать',
+sd_rep:'🔊 Повтор',sd_slow:'🐢 Медленно',sd_done:'Готово',sd_show:'👁 Показать',bs_flip:'⟳ Перевернуть',bs_close:'✕ Закрыть',
+yes:'Да',no:'Нет',dk:'Не знаю',yn_t_yn:'Да / Нет',yn_t_pain:'Боль',yn_t_well:'Самочувствие',yn_pain_lo:'0 — не болит',yn_pain_hi:'10 — сильнейшая боль',yn_well_lo:'0 — очень плохо',yn_well_hi:'10 — отлично',yn_pain_say:'Моя боль — {n} из 10',yn_well_say:'Моё самочувствие — {n} из 10',
+helpTxt:'МНЕ НУЖНА ПОМОЩЬ',helpSay:'Помогите! Мне нужна помощь!',sos_call:'Позвонить',sos_cancel:'✕ Отмена',sos_place:'📍 Добавить место',sos_placing:'Определяю место…',sos_placed:'📍 Место добавлено в сообщение',sos_noplace:'Не удалось определить место (нет разрешения или сигнала).',sos_where:'Я здесь:',sos_nobody:'Номера близких не заданы: ⚙️ → «Близкие».',sos_card:'🪪 Карточка',msg_send:'Отправить…',
+c_title:'Экстренная карточка',c_main_hoh:'Я плохо слышу. Говорите медленно и смотрите на меня.',c_main_deaf:'Я не слышу. Напишите, пожалуйста, на моём телефоне.',c_main_mute:'Я не могу говорить, но всё понимаю.',c_main_both:'Я не слышу и не могу говорить, но всё понимаю. Напишите, пожалуйста.',c_main_simple:'Мне трудно говорить и слышать. Говорите медленно и просто.',
+c_deaf:'✍️ Я не слышу — напишите здесь',c_slow:'Говорите медленно, смотрите на меня',c_name:'Имя',c_dx:'Важно о здоровье',c_meds:'Лекарства',c_allergy:'Аллергия',c_contacts:'Позвоните моим близким',c_notes:'Заметки',c_read:'🔊 Прочитать вслух',c_pdf:'💾 Сохранить PDF',c_fill:'Заполните карточку: ⚙️ → «Карточка».',pdf_saved:'PDF сохранён (папка «Загрузки»).',pdf_err:'Не удалось сохранить PDF.',pr_cut:'Для кошелька: вырежьте и сложите пополам',
+g_main:'⚙️ Основное',g_home:'▦ Главный экран',g_conv:'💬 Разговор',g_say:'🗣 Сказать и голос',g_sos:'👥 Близкие: звонок и сообщение',g_card:'🪪 Карточка',g_touch:'✋ Управление и нажатия',g_data:'💾 Данные',g_about:'ℹ️ О приложении',
+s_lang:'Язык фраз и озвучки',s_ui:'Язык меню и справки',s_uiauto:'как язык фраз',s_profile:'Что вам труднее?',s_home:'Что открывать при запуске',s_theme:'Тема',th_dark:'Тёмная',th_light:'Светлая',s_setup:'🔄 Пройти первый запуск заново',pf_apply:'Подставить начальные значения для этого варианта (плитки, разговор, размер)?',
+s_tiles:'Плитки на главном экране',s_size:'Размер плиток',sz_s:'Маленький (3–4 в ряд)',sz_m:'Обычный (по две в ряд)',sz_l:'Крупный (по две, выше)',sz_xl:'Очень крупный (по одной)',s_strip:'Полоса «📅 Сегодня» на главном экране',s_resume:'При запуске открывать экран, на котором закончили',
+s_flip:'Верх экрана перевёрнут для собеседника напротив',s_autolis:'Включать микрофон при входе в «Разговор»',s_mebtn:'Кнопка «🗣 Я говорю» (если отвечаете голосом)',s_cvkb:'Клавиатура ответа открыта сразу',s_subsize:'Размер субтитров',s_hist:'История разговора',h_0:'не хранить',h_50:'50 последних',h_200:'200 последних',s_clipauto:'Показывать скопированный текст, когда возвращаетесь в приложение',size_n:['мелкий','средний','крупный','очень крупный','огромный'],
+s_rate:'Скорость речи',rt:['медленно','чуть медленнее','обычно','быстро'],s_voice:'Голос',s_vauto:'автоматически',s_test:'🔊 Проверить голос',s_test_t:'Добрый день! Так звучит мой голос.',s_autobig:'Сразу показывать сказанное на весь экран',s_vhint:'Подсказки голосом (называть кнопку при нажатии)',
+s_sosn:'Имя',s_sost:'Номер (с кодом страны для WhatsApp: +380…)',s_contact:'Близкий человек',s_msg:'Сообщение близким',msg_off:'выключено',msg_wa:'WhatsApp',msg_sms:'SMS',msg_share:'выбрать приложение (меню «Поделиться»)',msg_wa_bad:'⚠️ Для WhatsApp нужен номер с кодом страны (+380…).',s_sossound:'Сигнал «Помощь» ещё и звуком (по умолчанию — вибрация и рамка)',
+s_cname:'Имя',s_cmain:'Главный текст карточки (пусто — по вашему варианту)',s_cdx:'Важно о здоровье',s_cmeds:'Лекарства',s_callergy:'Аллергия',s_cnotes:'Заметки',s_csos:'Показывать номера близких',s_ctheme:'Вид карточки',ct_light:'Всегда светлая (лучше для врача и на солнце)',ct_app:'Как тема приложения',s_cshow:'🪪 Показать карточку',
+s_sel:'Как нажимать',sel_tap:'Обычным касанием',sel_hold:'Удержанием (полсекунды)',sel_dwell:'Задержкой пальца на кнопке',s_dwell:'Задержка',s_vib:'Вибрация при нажатии',s_tap:'Звук при нажатии кнопок',tap_0:'выключен',tap_1:'тихий',tap_2:'громкий',s_tapnote:'Короткий низкий щелчок — его легче расслышать при сниженном слухе. Пока включён микрофон, щелчка нет.',
+b_save:'💾 Сохранить копию данных',b_load:'📂 Загрузить копию данных',b_loaded:'Копия загружена.',b_bad:'Это не копия данных «Вижу и говорю».',b_note:'Копия — файл JSON со всеми настройками, фразами, событиями и историей. Ею же можно перенести данные на другой телефон.',
+ab_ver:'Версия приложения',ab_desc:'Мультитул на каждый день для людей, которые плохо слышат или не могут говорить: речь собеседника текстом, быстро сказать и показать, помощь, карточка, «Сегодня».',ab_f:'Бесплатно, без рекламы и регистрации. Работает без интернета; субтитрам разговора нужна сеть (как в Chrome). Данные — только на телефоне; приложение не записывает голос.',ab_author:'👤 Автор: @{a}',ab_src:'📄 Исходный код и инструкции',ab_lic:'Лицензия MIT. Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.',ab_brw:'Этот браузер:',ab_sr:'распознавание речи',ab_tts:'озвучка',ab_part:'с ограничениями',
+iab_t:'Открыто внутри Facebook или другого приложения: ваших настроек и фраз здесь не видно.',iab_ios:'Открыто внутри Facebook или другого приложения. Меню ⋯ → «Открыть в браузере».',iab_open:'Открыть в Chrome',iab_copy:'Копировать ссылку',iab_copied:'Ссылка скопирована',iab_x:'Скрыть',
+brw_t:'В этом браузере часть функций не работает',brw_sr:'🎤 Распознавание речи не работает: субтитров в «Разговоре» здесь не будет. Собеседник может написать текст, остальное работает.',brw_srp:'🎤 Распознавание речи в этом браузере работает с ограничениями: может не включиться или прерываться.',brw_tts:'🔊 Озвучка не работает: приложение не сможет произносить фразы.',brw_voice:'🔊 На телефоне нет голоса для языка «{l}»: фразы могут звучать с акцентом или не прозвучать. Голос устанавливается в настройках телефона («Преобразование текста в речь»).',brw_note:'Всё работает в Chrome. Данные в каждом браузере свои — перенести их можно копией данных: ⚙️ → «Данные» → «💾 Сохранить копию данных».',brw_ok:'Понятно',
+su_lang:'Мова / Язык / Language',su_q:'Что вам труднее?',su_home:'Что показывать при запуске?',su_note:'Всё это можно изменить потом: ⚙️ → «Основное».',su_back:'← Назад',su_step:'Шаг {i} из 3',
+pf_hoh:'Плохо слышу',pf_deaf:'Не слышу, но говорю',pf_mute:'Слышу, но не могу говорить',pf_both:'Не слышу и не говорю',pf_simple:'Простой вид для близкого',
+hm_tools:'▦ Инструменты',hm_conv:'💬 Сразу разговор',hm_tools_d:'плитки: разговор, сказать, карточка, сегодня…',hm_conv_d:'сразу субтитры, инструменты — вкладками внизу',
+hlp_t:'❓ Справка',hlp_toc:'Нажмите на пункт, чтобы раскрыть.',hlp_exp:'▼ Раскрыть все пункты',hlp_col:'▲ Свернуть все пункты',hlp_all:'📖 Вся справка',
+ev_title:'📝 Мои события',ev_btn:'📝 Мои события',ev_note:'Добавьте то, что важно помнить: приезды, врач, дни рождения, ежедневные дела. Они появятся на карточке «Сегодня» и в календаре.',ev_text:'Что (например: «Сын приедет», «Врач»)',ev_kind:'Когда',ev_date:'Дата',ev_wday:'День недели',ev_time:'Время (если важно)',ev_add:'➕ Добавить',ev_none:'Событий пока нет.',ev_past:'прошло',ev_del:'Удалить событие?',ev_bad:'Напишите, что за событие, и выберите дату.',ev_back:'📅 К карточке «Сегодня»',
+k_once:'в определённый день',k_week:'каждую неделю',k_year:'каждый год (день рождения)',k_day:'каждый день',every:'каждый день',everyW:'каждую неделю:',everyY:'каждый год:',listen:'🔊 Послушать',
+copied:'Скопировано.',saved:'Сохранено.',on:'вкл.',off:'выкл.'},
+en:{title:'See & Say',
+t_conv:'Conversation',t_say:'Say',t_yn:'Yes / No',t_card:'Card',t_today:'Today',t_sos:'Help',t_more:'More',rep:'Repeat',
+d_conv:'The other person’s speech as text, and your reply',d_say:'Phrases, type and speak aloud',d_yn:'Big “yes”, “no”, pain 0–10',d_card:'Show to strangers: I can’t hear / speak',d_today:'Day of the week, date, my events',d_sos:'Red screen, call and message loved ones',
+set:'Settings',help:'Help',close:'Close',back:'Back',home:'Home screen',
+cv_listen:'🎤 Listen',cv_stop:'⏹ Stop',cv_me:'🗣 I’m speaking',cv_again:'▶ Listen again',cv_wait:'Speak — the text will appear here.',cv_on:'● Listening…',cv_paused:'⏸ Microphone paused — you are speaking.',cv_off:'Press “🎤 Listen” to see the other person’s speech as text.',
+cv_net:'No internet: speech recognition does not work. The other person can type the text on the phone.',cv_noperm:'No microphone access. Allow the microphone for this site in Chrome (icon left of the address → Permissions).',cv_nosr:'Speech recognition does not work in this browser. Open the app in Chrome.',cv_stopped:'Recognition keeps stopping — press “🎤 Listen” again.',
+cv_type:'⌨️ Type',cv_kbhide:'⌨️ Hide',cv_my:'⭐ My phrases',cv_full:'👁 Full screen',cv_clip:'📋 Copied text',cv_clear:'🗑 Clear',cv_share:'📤 Share',cv_more:'⋯',cv_hist:'🕘 History',cv_nohist:'No history yet.',cv_histoff:'Conversation history is not kept (⚙️ → “Conversation”).',cv_shared:'Text copied.',cv_aplus:'A+',cv_amin:'A−',cv_flip:'⟳',
+cv_top:'My reply will appear here',wr_btn:'✍️ Write here',wr_t:'Please write here',wr_done:'✔ Done',wr_ph:'Text…',them:'Other person',me:'Me',
+clip_empty:'No copied text. In the messenger, tap the message and choose Copy.',clip_err:'No access to the copied text. Allow clipboard access for this site (icon left of the address in Chrome → Permissions).',
+q_conv:['Please repeat','Please speak more slowly','Please write it down','I don’t understand','Yes','No','Thank you','Please wait'],
+q_say:['Yes','No','Thank you','OK','Please wait','I need help','I am hard of hearing','Please repeat'],
+sy_say:'🔊 Say',sy_save:'⭐ Save',sy_my:'📃 My phrases',sy_delw:'⌫ Word',sy_undo:'↶ Undo',sy_clear:'🗑',sy_more:'⋯',sy_abc:'ABC',sy_qw:'QWERTY',sy_small:'🔡 Smaller',sy_big:'🔠 Larger',sy_sys:'📱 Phone keyboard',sy_app:'⌨️ App keyboard',sy_space:'space',sy_ph:'Type here…',sy_nomy:'Your phrases will be here: type a text and press “⭐ Save”.',sy_saved:'Phrase saved.',sy_letters:'⌨️ Letters',sy_edit:'✏️ Edit the list',sy_editdone:'✔ Done',sy_write:'⌨️ Type',
+sd_rep:'🔊 Repeat',sd_slow:'🐢 Slowly',sd_done:'Done',sd_show:'👁 Show',bs_flip:'⟳ Turn over',bs_close:'✕ Close',
+yes:'Yes',no:'No',dk:'I don’t know',yn_t_yn:'Yes / No',yn_t_pain:'Pain',yn_t_well:'Wellbeing',yn_pain_lo:'0 — no pain',yn_pain_hi:'10 — worst pain',yn_well_lo:'0 — very bad',yn_well_hi:'10 — great',yn_pain_say:'My pain is {n} out of 10',yn_well_say:'I feel {n} out of 10',
+helpTxt:'I NEED HELP',helpSay:'Help! I need help!',sos_call:'Call',sos_cancel:'✕ Cancel',sos_place:'📍 Add location',sos_placing:'Finding the location…',sos_placed:'📍 Location added to the message',sos_noplace:'Could not get the location (no permission or signal).',sos_where:'I am here:',sos_nobody:'No numbers of loved ones yet: ⚙️ → “Loved ones”.',sos_card:'🪪 Card',msg_send:'Send…',
+c_title:'Emergency card',c_main_hoh:'I am hard of hearing. Please speak slowly and look at me.',c_main_deaf:'I can’t hear. Please write on my phone.',c_main_mute:'I can’t speak, but I understand everything.',c_main_both:'I can’t hear or speak, but I understand everything. Please write.',c_main_simple:'Speaking and hearing are hard for me. Please speak slowly and simply.',
+c_deaf:'✍️ I can’t hear — write here',c_slow:'Speak slowly, look at me',c_name:'Name',c_dx:'Important about my health',c_meds:'Medicines',c_allergy:'Allergy',c_contacts:'Please call my loved ones',c_notes:'Notes',c_read:'🔊 Read aloud',c_pdf:'💾 Save PDF',c_fill:'Fill in the card: ⚙️ → “Card”.',pdf_saved:'PDF saved (Downloads folder).',pdf_err:'Could not save the PDF.',pr_cut:'For a wallet: cut out and fold in half',
+g_main:'⚙️ General',g_home:'▦ Home screen',g_conv:'💬 Conversation',g_say:'🗣 Say and voice',g_sos:'👥 Loved ones: call and message',g_card:'🪪 Card',g_touch:'✋ Control and taps',g_data:'💾 Data',g_about:'ℹ️ About',
+s_lang:'Language of phrases and speech',s_ui:'Language of menus and help',s_uiauto:'same as phrases',s_profile:'What is harder for you?',s_home:'What to open at start',s_theme:'Theme',th_dark:'Dark',th_light:'Light',s_setup:'🔄 Go through the first start again',pf_apply:'Apply the starting values for this option (tiles, conversation, size)?',
+s_tiles:'Tiles on the home screen',s_size:'Tile size',sz_s:'Small (3–4 per row)',sz_m:'Normal (two per row)',sz_l:'Large (two, taller)',sz_xl:'Very large (one per row)',s_strip:'“📅 Today” strip on the home screen',s_resume:'At start, open the screen where you stopped',
+s_flip:'Top of the screen turned over for the person opposite',s_autolis:'Turn the microphone on when opening “Conversation”',s_mebtn:'“🗣 I’m speaking” button (if you reply by voice)',s_cvkb:'Reply keyboard open at once',s_subsize:'Caption size',s_hist:'Conversation history',h_0:'do not keep',h_50:'last 50',h_200:'last 200',s_clipauto:'Show copied text when you come back to the app',size_n:['small','medium','large','very large','huge'],
+s_rate:'Speech rate',rt:['slow','a bit slower','normal','fast'],s_voice:'Voice',s_vauto:'automatic',s_test:'🔊 Test the voice',s_test_t:'Hello! This is how my voice sounds.',s_autobig:'Show what was said full screen at once',s_vhint:'Voice hints (say the button name when pressed)',
+s_sosn:'Name',s_sost:'Number (with country code for WhatsApp: +380…)',s_contact:'Loved one',s_msg:'Message to loved ones',msg_off:'off',msg_wa:'WhatsApp',msg_sms:'SMS',msg_share:'choose an app (Share menu)',msg_wa_bad:'⚠️ WhatsApp needs a number with the country code (+380…).',s_sossound:'“Help” signal with sound too (by default — vibration and frame)',
+s_cname:'Name',s_cmain:'Main text of the card (empty — by your option)',s_cdx:'Important about my health',s_cmeds:'Medicines',s_callergy:'Allergy',s_cnotes:'Notes',s_csos:'Show numbers of loved ones',s_ctheme:'Card look',ct_light:'Always light (better for a doctor and in the sun)',ct_app:'Like the app theme',s_cshow:'🪪 Show the card',
+s_sel:'How to press',sel_tap:'Normal tap',sel_hold:'Hold (half a second)',sel_dwell:'Rest the finger on the button',s_dwell:'Delay',s_vib:'Vibration on press',s_tap:'Sound when buttons are pressed',tap_0:'off',tap_1:'quiet',tap_2:'loud',s_tapnote:'A short low click — easier to hear with reduced hearing. No click while the microphone is on.',
+b_save:'💾 Save a data backup',b_load:'📂 Load a data backup',b_loaded:'Backup loaded.',b_bad:'This is not a “See & Say” data backup.',b_note:'The backup is a JSON file with all settings, phrases, events and history. It also moves the data to another phone.',
+ab_ver:'App version',ab_desc:'An everyday multitool for people who are hard of hearing or cannot speak: the other person’s speech as text, quick say and show, help, card, “Today”.',ab_f:'Free, no ads, no sign-up. Works offline; conversation captions need the network (as in Chrome). Data stays on the phone; the app does not record the voice.',ab_author:'👤 Author: @{a}',ab_src:'📄 Source code and instructions',ab_lic:'MIT licence. The code was written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.',ab_brw:'This browser:',ab_sr:'speech recognition',ab_tts:'speech output',ab_part:'limited',
+iab_t:'Opened inside Facebook or another app: your settings and phrases are not visible here.',iab_ios:'Opened inside Facebook or another app. Menu ⋯ → “Open in browser”.',iab_open:'Open in Chrome',iab_copy:'Copy link',iab_copied:'Link copied',iab_x:'Hide',
+brw_t:'Some features do not work in this browser',brw_sr:'🎤 Speech recognition does not work: there will be no captions in “Conversation”. The other person can type; everything else works.',brw_srp:'🎤 Speech recognition works with limitations in this browser: it may not start or may stop.',brw_tts:'🔊 Speech output does not work: the app cannot speak phrases.',brw_voice:'🔊 The phone has no voice for “{l}”: phrases may sound with an accent or not be spoken. Install a voice in the phone settings (“Text-to-speech”).',brw_note:'Everything works in Chrome. Each browser keeps its own data — move it with a data backup: ⚙️ → “Data” → “💾 Save a data backup”.',brw_ok:'OK',
+su_lang:'Мова / Язык / Language',su_q:'What is harder for you?',su_home:'What to show at start?',su_note:'You can change all this later: ⚙️ → “General”.',su_back:'← Back',su_step:'Step {i} of 3',
+pf_hoh:'I am hard of hearing',pf_deaf:'I can’t hear, but I speak',pf_mute:'I hear, but I can’t speak',pf_both:'I can’t hear or speak',pf_simple:'Simple view for a loved one',
+hm_tools:'▦ Tools',hm_conv:'💬 Conversation at once',hm_tools_d:'tiles: conversation, say, card, today…',hm_conv_d:'captions at once, tools as tabs below',
+hlp_t:'❓ Help',hlp_toc:'Tap an item to open it.',hlp_exp:'▼ Open all items',hlp_col:'▲ Close all items',hlp_all:'📖 All help',
+ev_title:'📝 My events',ev_btn:'📝 My events',ev_note:'Add what is important to remember: visits, doctor, birthdays, daily routines. They appear on the “Today” card and in the calendar.',ev_text:'What (for example: “Son is coming”, “Doctor”)',ev_kind:'When',ev_date:'Date',ev_wday:'Day of the week',ev_time:'Time (if it matters)',ev_add:'➕ Add',ev_none:'No events yet.',ev_past:'passed',ev_del:'Delete the event?',ev_bad:'Type what the event is and choose a date.',ev_back:'📅 Back to “Today”',
+k_once:'on a certain day',k_week:'every week',k_year:'every year (birthday)',k_day:'every day',every:'every day',everyW:'every week:',everyY:'every year:',listen:'🔊 Listen',
+copied:'Copied.',saved:'Saved.',on:'on',off:'off'}
+};
+/* 📅 Сегодня — тексты из SpeechRehab v94 (модуль dd), только карточка, календарь и события */
+const DAY={
+uk:{wd:['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'],wdS:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],mon:['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'],monG:['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'],parts:{morning:'ранок',day:'день',evening:'вечір',night:'ніч'},seasons:{winter:'зима',spring:'весна',summer:'літо',autumn:'осінь'},say:'Сьогодні {w}, {d} {y} року.',sayPart:'Зараз {p}. {S}.',evToday:'Сьогодні:',evTomor:'Завтра:',at:' о '},
+ru:{wd:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],wdS:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],mon:['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],monG:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],parts:{morning:'утро',day:'день',evening:'вечер',night:'ночь'},seasons:{winter:'зима',spring:'весна',summer:'лето',autumn:'осень'},say:'Сегодня {w}, {d} {y} года.',sayPart:'Сейчас {p}. {S}.',evToday:'Сегодня:',evTomor:'Завтра:',at:' в '},
+en:{wd:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wdS:['Su','Mo','Tu','We','Th','Fr','Sa'],mon:['January','February','March','April','May','June','July','August','September','October','November','December'],monG:['January','February','March','April','May','June','July','August','September','October','November','December'],parts:{morning:'morning',day:'afternoon',evening:'evening',night:'night'},seasons:{winter:'winter',spring:'spring',summer:'summer',autumn:'autumn'},say:'Today is {w}, {d}, {y}.',sayPart:'It is {p} now. {S}.',evToday:'Today:',evTomor:'Tomorrow:',at:' at '}
+};
+/* Плитки-картинки L1 из Govorim (для простого вида «Сказать») */
+const L1=[
+ ['#2B6CB0','💧','Вода|Вода|Water','Я хочу пити|Я хочу пить|I want to drink'],
+ ['#C27C0E','🍽️','Їжа|Еда|Food','Я хочу їсти|Я хочу есть|I want to eat'],
+ ['#0F8B8D','🚽','Туалет|Туалет|Toilet','Мені потрібно в туалет|Мне нужно в туалет|I need the toilet'],
+ ['#B3261E','🤕','Болить|Больно|Pain','Мені боляче|Мне больно|I am in pain'],
+ ['#8A6D00','🛏️','Лягти|Лечь|Lie down','Я хочу лягти|Я хочу лечь|I want to lie down'],
+ ['#B83280','🥶','Холодно|Холодно|Cold','Мені холодно|Мне холодно|I am cold'],
+ ['#C27C0E','🥵','Жарко|Жарко|Hot','Мені гаряче|Мне жарко|I am hot'],
+ ['#6B46C1','🤢','Погано|Плохо|Unwell','Мені погано|Мне плохо|I feel unwell'],
+ ['#4A5568','🤷','Не знаю|Не знаю|Don’t know','Я не знаю|Я не знаю|I don’t know']
+];
+/* Справка: пункты в одном порядке на всех языках; HELP_KEYS — их имена (как в Govorim v66). Новый пункт — во все три языка и в HELP_KEYS. */
+const HELP_KEYS=['about','start','home','conv','write','clip','say','yn','sos','card','today','sett','touch','resume','backup','browser','install','iab'];
+const HELP_CTX={conv:['conv','write','clip','browser'],say:['say','yn'],today:['today'],ev:['today']};
+const HELP={
+uk:[
+['ℹ️ Що це за застосунок','«Бачу і кажу» — набір простих інструментів на кожен день для тих, хто погано чує або не може говорити. Кожен інструмент відкривається одним натисканням і робить одну справу.','Працює без інтернету, крім субтитрів розмови (розпізнаванню мовлення в Chrome потрібна мережа). Дані зберігаються лише на цьому телефоні.'],
+['🚀 Перший запуск і варіант','При першому запуску застосунок питає мову, що вам важче («Погано чую», «Не чую, але говорю», «Чую, але не можу говорити», «Не чую й не говорю», «Простий вигляд для близької людини») і що відкривати при запуску.','Варіант задає лише початкові значення: які плитки показати, чи вмикати мікрофон у розмові, розмір. Усе змінюється в ⚙️ → «Основне» й інших групах. Пройти питання ще раз — кнопка «🔄 Пройти перший запуск знову».'],
+['▦ Головний екран','Вигляд «Інструменти»: смуга «📅 Сьогодні» (натисніть — картка дня), плитки інструментів і внизу постійна панель: 🆘 Допомога, ✋ Так / Ні, 🔁 Повтор (повторює останнє сказане).','Вигляд «Одразу розмова»: при запуску відкривається «Розмова», а інструменти — вкладками внизу; «▦ Ще» показує всі плитки.','Які плитки показувати і їхній розмір — ⚙️ → «Головний екран». Кнопка 🏠 вгорі повертає на головний екран.'],
+['💬 Розмова','Екран поділено: нижня частина — ваша. Натисніть «🎤 Слухати»: мовлення співрозмовника з’являється текстом; поки фраза не закінчена, текст блідіший. Розпізнавання саме вмикається знову після паузи. A−/A+ змінюють розмір тексту.','Верхня частина — для співрозмовника навпроти, вона перевернута (вимикається в ⚙️ → «Розмова»). Там великими літерами ваша відповідь: швидкі репліки, «⭐ Мої фрази» або набраний текст. «🔊 Сказати» вимовляє відповідь уголос і показує її нагорі.','Якщо відповідаєте голосом, натисніть «🗣 Я говорю» — мікрофон стане на паузу, щоб не записати вас; потім «▶ Слухати знову». Поки телефон говорить, мікрофон теж на паузі.','«👁 На весь екран» показує відповідь на весь екран (можна перевернути). «⋯»: очистити, історія розмови, «📤 Поділитися» текстом розмови. Історія зберігається, якщо ввімкнена в налаштуваннях.'],
+['✍️ Напишіть тут','Кнопка «✍️ Напишіть тут» (у верхній частині для співрозмовника, на картці й у «⋯») відкриває велике поле: співрозмовник пише своєю клавіатурою на вашому телефоні, «✔ Готово» — і текст потрапляє в розмову.','Без інтернету розпізнавання мовлення не працює — застосунок скаже про це й одразу відкриє «Напишіть тут».'],
+['📋 Відповідь із месенджера','Скопіюйте повідомлення в WhatsApp чи Telegram («Копіювати»), поверніться сюди й натисніть «📋 Скопійоване» в «⋯» розмови — текст з’явиться великими літерами. Можна ввімкнути автопоказ у ⚙️ → «Розмова»: застосунок покаже новий скопійований текст, коли ви повернетеся (Chrome може спитати дозвіл).'],
+['🗣 Сказати','Угорі — смуга швидких реплік: натисніть, і телефон скаже фразу. «📃 Мої фрази» — ваш список; «⭐ Зберегти» додає набраний текст.','«⌨️ Писати»: поле, підказки слів (з ваших фраз і словника; застосунок вчиться на сказаному), клавіатура АБВ або ЙЦУКЕН («⋯»), «📱 Клавіатура телефона». «🔊 Сказати» відкриває вікно «Сказано»: повтор, повільно, A−/A+, «👁 Показати» на весь екран і кнопки ✉️ надіслати близьким (якщо налаштовано). Набране зберігається, навіть якщо застосунок перезапуститься.','У простому вигляді вгорі — плитки-картинки: вода, їжа, туалет, болить…'],
+['✋ Так / Ні','Великі кнопки «Так», «Ні», «Не знаю» на весь екран і шкали 0–10 для болю й самопочуття: натисніть — телефон скаже, напр., «Мій біль — 7 з 10». Закрити — ✕ або «Назад».'],
+['🆘 Допомога','Червоний екран «Мені потрібна допомога» з рамкою, що пульсує, і вібрацією. Звук сигналу вмикається в ⚙️ → «Близькі». Кнопки «📞 Подзвонити» і «✉️ WhatsApp/SMS» — тим, кого ви вказали в «Близьких».','«📍 Додати місце» (з дозволу) додає до повідомлення посилання на карту з вашим місцем. Сигнал зупиняють «Скасувати» і «Назад»; дзвінок і повідомлення теж його глушать.'],
+['🪪 Картка','Покажіть незнайомим: великий головний текст (за вашим варіантом або свій), «Говоріть повільно, дивіться на мене», кнопка «✍️ Я не чую — напишіть тут», ім’я, важливе про здоров’я, ліки, алергія, номери близьких.','Заповнити — ⚙️ → «Картка». За замовчуванням картка завжди світла: її легше прочитати лікарю й на сонці. «💾 Зберегти PDF» — аркуш A4 з карткою й половинками для гаманця (папка «Завантаження»).'],
+['📅 Сьогодні','Картка дня: день тижня великими літерами, дата, частина доби й пора року, годинник, події на сьогодні й завтра, календар місяця (сьогодні в жовтій рамці, дні з подіями — з крапкою). «🔊 Послухати» прочитає все вголос.','«📝 Мої події»: що, коли (певного дня, щотижня, щороку, щодня) і час. Смуга «Сьогодні» є й на головному екрані.'],
+['⚙️ Налаштування','Групи розгортаються по одній; під назвою згорнутої групи — коротко, що вибрано. Усе зберігається одразу, кнопка «Закрити» лише закриває вікно.','Групи: Основне (мови, варіант, що відкривати, тема), Головний екран, Розмова, Сказати й голос, Близькі, Картка, Керування й натискання, Дані, Про застосунок.'],
+['✋ Як натискати','Звичайним дотиком, утриманням (кнопка спрацює, якщо потримати пів секунди — захист від випадкових дотиків) або затримкою пальця на кнопці (поклали палець — смужка заповнюється — кнопка спрацює). Вікна налаштувань і довідки завжди працюють звичайним дотиком.','Вібрація і звук натискання (тихе або гучне низьке клацання) підтверджують, що натискання прийняте.'],
+['↩ Запуск з останнього екрана','Увімкнено за замовчуванням: застосунок відкривається там, де ви закінчили («Розмова», «Сказати», «Сьогодні»). Мікрофон сам не вмикається, якщо це не задано в «Розмові». Набраний текст теж зберігається.'],
+['💾 Копія даних','⚙️ → «Дані» → «💾 Зберегти копію даних» — файл з усіма налаштуваннями, фразами, подіями й історією. «📂 Завантажити копію даних» повертає їх (на цьому або іншому телефоні).','Застосунки «Говоримо разом», «Мій голос», «Знову слова» й «Бачу і кажу» на одному сайті ділять сховище: очищення даних сайту в Chrome видаляє дані всіх — спочатку збережіть копію в кожному.'],
+['🌐 Браузери: що де працює','Розпізнавання мовлення (субтитри розмови) повністю працює в Chrome (на Android зазвичай потрібен інтернет); у Samsung Internet — з обмеженнями; у Firefox, Opera, Edge на телефоні — ні. Озвучення працює майже всюди, голос береться з телефона. Якщо щось не працює, при першому відкритті застосунок про це скаже.'],
+['📲 Встановлення','Відкрийте сторінку в Chrome → меню ⋮ → «Додати на головний екран» / «Встановити застосунок». Довге натискання на значок показує ярлики: Розмова, Сказати, Допомога, Картка.','Якщо Chrome не пропонує встановити знову: налаштування Chrome → «Налаштування сайтів» → «Усі сайти» → bispalov.github.io → «Очистити й скинути» (спочатку копія даних в усіх застосунках сайту).'],
+['🔗 Відкрито всередині Facebook','Посилання з Facebook, Instagram, Messenger відкриваються у вбудованому браузері з окремим сховищем — там ваших даних не видно. Жовта смуга вгорі пропонує «Відкрити в Chrome».']
+],
+ru:[
+['ℹ️ Что это за приложение','«Вижу и говорю» — набор простых инструментов на каждый день для тех, кто плохо слышит или не может говорить. Каждый инструмент открывается одним нажатием и делает одно дело.','Работает без интернета, кроме субтитров разговора (распознаванию речи в Chrome нужна сеть). Данные хранятся только на этом телефоне.'],
+['🚀 Первый запуск и вариант','При первом запуске приложение спрашивает язык, что вам труднее («Плохо слышу», «Не слышу, но говорю», «Слышу, но не могу говорить», «Не слышу и не говорю», «Простой вид для близкого») и что открывать при запуске.','Вариант задаёт только начальные значения: какие плитки показать, включать ли микрофон в разговоре, размер. Всё меняется в ⚙️ → «Основное» и других группах. Пройти вопросы ещё раз — кнопка «🔄 Пройти первый запуск заново».'],
+['▦ Главный экран','Вид «Инструменты»: полоса «📅 Сегодня» (нажмите — карточка дня), плитки инструментов и внизу постоянная панель: 🆘 Помощь, ✋ Да / Нет, 🔁 Повтор (повторяет последнее сказанное).','Вид «Сразу разговор»: при запуске открывается «Разговор», а инструменты — вкладками внизу; «▦ Ещё» показывает все плитки.','Какие плитки показывать и их размер — ⚙️ → «Главный экран». Кнопка 🏠 вверху возвращает на главный экран.'],
+['💬 Разговор','Экран разделён: нижняя часть — ваша. Нажмите «🎤 Слушать»: речь собеседника появляется текстом; пока фраза не закончена, текст бледнее. Распознавание само включается снова после паузы. A−/A+ меняют размер текста.','Верхняя часть — для собеседника напротив, она перевёрнута (выключается в ⚙️ → «Разговор»). Там крупно ваш ответ: быстрые реплики, «⭐ Мои фразы» или набранный текст. «🔊 Сказать» произносит ответ вслух и показывает его наверху.','Если отвечаете голосом, нажмите «🗣 Я говорю» — микрофон встанет на паузу, чтобы не записать вас; потом «▶ Слушать снова». Пока телефон говорит, микрофон тоже на паузе.','«👁 На весь экран» показывает ответ на весь экран (можно перевернуть). «⋯»: очистить, история разговора, «📤 Поделиться» текстом разговора. История хранится, если включена в настройках.'],
+['✍️ Напишите здесь','Кнопка «✍️ Напишите здесь» (в верхней части для собеседника, на карточке и в «⋯») открывает большое поле: собеседник пишет своей клавиатурой на вашем телефоне, «✔ Готово» — и текст попадает в разговор.','Без интернета распознавание речи не работает — приложение скажет об этом и сразу откроет «Напишите здесь».'],
+['📋 Ответ из мессенджера','Скопируйте сообщение в WhatsApp или Telegram («Копировать»), вернитесь сюда и нажмите «📋 Скопированное» в «⋯» разговора — текст появится крупно. Можно включить автопоказ в ⚙️ → «Разговор»: приложение покажет новый скопированный текст, когда вы вернётесь (Chrome может спросить разрешение).'],
+['🗣 Сказать','Вверху — полоса быстрых реплик: нажмите, и телефон скажет фразу. «📃 Мои фразы» — ваш список; «⭐ Сохранить» добавляет набранный текст.','«⌨️ Писать»: поле, подсказки слов (из ваших фраз и словаря; приложение учится на сказанном), клавиатура АБВ или ЙЦУКЕН («⋯»), «📱 Клавиатура телефона». «🔊 Сказать» открывает окно «Сказано»: повтор, медленно, A−/A+, «👁 Показать» на весь экран и кнопки ✉️ отправить близким (если настроено). Набранное сохраняется, даже если приложение перезапустится.','В простом виде вверху — плитки-картинки: вода, еда, туалет, больно…'],
+['✋ Да / Нет','Крупные кнопки «Да», «Нет», «Не знаю» на весь экран и шкалы 0–10 для боли и самочувствия: нажмите — телефон скажет, например, «Моя боль — 7 из 10». Закрыть — ✕ или «Назад».'],
+['🆘 Помощь','Красный экран «Мне нужна помощь» с пульсирующей рамкой и вибрацией. Звук сигнала включается в ⚙️ → «Близкие». Кнопки «📞 Позвонить» и «✉️ WhatsApp/SMS» — тем, кого вы указали в «Близких».','«📍 Добавить место» (по разрешению) добавляет в сообщение ссылку на карту с вашим местом. Сигнал останавливают «Отмена» и «Назад»; звонок и сообщение тоже его глушат.'],
+['🪪 Карточка','Покажите незнакомым: крупный главный текст (по вашему варианту или свой), «Говорите медленно, смотрите на меня», кнопка «✍️ Я не слышу — напишите здесь», имя, важное о здоровье, лекарства, аллергия, номера близких.','Заполнить — ⚙️ → «Карточка». По умолчанию карточка всегда светлая: её легче прочитать врачу и на солнце. «💾 Сохранить PDF» — лист A4 с карточкой и половинками для кошелька (папка «Загрузки»).'],
+['📅 Сегодня','Карточка дня: день недели крупно, дата, часть суток и время года, часы, события на сегодня и завтра, календарь месяца (сегодня в жёлтой рамке, дни с событиями — с точкой). «🔊 Послушать» прочитает всё вслух.','«📝 Мои события»: что, когда (в определённый день, каждую неделю, каждый год, каждый день) и время. Полоса «Сегодня» есть и на главном экране.'],
+['⚙️ Настройки','Группы раскрываются по одной; под названием свёрнутой группы — коротко, что выбрано. Всё сохраняется сразу, кнопка «Закрыть» только закрывает окно.','Группы: Основное (языки, вариант, что открывать, тема), Главный экран, Разговор, Сказать и голос, Близкие, Карточка, Управление и нажатия, Данные, О приложении.'],
+['✋ Как нажимать','Обычным касанием, удержанием (кнопка сработает, если подержать полсекунды — защита от случайных касаний) или задержкой пальца на кнопке (положили палец — полоска заполняется — кнопка сработает). Окна настроек и справки всегда работают обычным касанием.','Вибрация и звук нажатия (тихий или громкий низкий щелчок) подтверждают, что нажатие принято.'],
+['↩ Запуск с последнего экрана','Включено по умолчанию: приложение открывается там, где вы закончили («Разговор», «Сказать», «Сегодня»). Микрофон сам не включается, если это не задано в «Разговоре». Набранный текст тоже сохраняется.'],
+['💾 Копия данных','⚙️ → «Данные» → «💾 Сохранить копию данных» — файл со всеми настройками, фразами, событиями и историей. «📂 Загрузить копию данных» возвращает их (на этом или другом телефоне).','Приложения «Говорим вместе», «Мой голос», «Снова слова» и «Вижу и говорю» на одном сайте делят хранилище: очистка данных сайта в Chrome удаляет данные всех — сначала сохраните копию в каждом.'],
+['🌐 Браузеры: что где работает','Распознавание речи (субтитры разговора) полностью работает в Chrome (на Android обычно нужен интернет); в Samsung Internet — с ограничениями; в Firefox, Opera, Edge на телефоне — нет. Озвучка работает почти везде, голос берётся из телефона. Если что-то не работает, при первом открытии приложение об этом скажет.'],
+['📲 Установка','Откройте страницу в Chrome → меню ⋮ → «Добавить на главный экран» / «Установить приложение». Долгое нажатие на значок показывает ярлыки: Разговор, Сказать, Помощь, Карточка.','Если Chrome не предлагает установить снова: настройки Chrome → «Настройки сайтов» → «Все сайты» → bispalov.github.io → «Очистить и сбросить» (сначала копия данных во всех приложениях сайта).'],
+['🔗 Открыто внутри Facebook','Ссылки из Facebook, Instagram, Messenger открываются во встроенном браузере с отдельным хранилищем — там ваших данных не видно. Жёлтая полоса вверху предлагает «Открыть в Chrome».']
+],
+en:[
+['ℹ️ What this app is','“See & Say” is a set of simple everyday tools for people who are hard of hearing or cannot speak. Each tool opens with one tap and does one job.','It works offline, except conversation captions (speech recognition in Chrome needs the network). Data is kept only on this phone.'],
+['🚀 First start and your option','At the first start the app asks for the language, what is harder for you (“hard of hearing”, “can’t hear, but speak”, “hear, but can’t speak”, “can’t hear or speak”, “simple view for a loved one”) and what to open at start.','The option only sets starting values: which tiles to show, whether to turn the microphone on in a conversation, sizes. Everything can be changed in ⚙️ → “General” and other groups. To answer again — “🔄 Go through the first start again”.'],
+['▦ Home screen','“Tools” view: the “📅 Today” strip (tap — the day card), tool tiles and a fixed bar at the bottom: 🆘 Help, ✋ Yes / No, 🔁 Repeat (repeats what was said last).','“Conversation at once” view: the app opens “Conversation”, other tools are tabs at the bottom; “▦ More” shows all tiles.','Which tiles to show and their size — ⚙️ → “Home screen”. The 🏠 button at the top returns home.'],
+['💬 Conversation','The screen is split: the lower part is yours. Press “🎤 Listen”: the other person’s speech appears as text; until a sentence ends the text is paler. Recognition restarts by itself after a pause. A−/A+ change the text size.','The upper part is for the person opposite and is turned over (switch off in ⚙️ → “Conversation”). It shows your reply in big letters: quick replies, “⭐ My phrases” or typed text. “🔊 Say” speaks the reply and shows it at the top.','If you reply by voice, press “🗣 I’m speaking” — the microphone pauses so it does not catch you; then “▶ Listen again”. While the phone speaks, the microphone is paused too.','“👁 Full screen” shows the reply full screen (it can be turned over). “⋯”: clear, conversation history, “📤 Share” the conversation text. History is kept if switched on in the settings.'],
+['✍️ Write here','“✍️ Write here” (in the upper part for the other person, on the card and in “⋯”) opens a big field: the other person types with their keyboard on your phone, “✔ Done” — and the text goes into the conversation.','Without internet speech recognition does not work — the app says so and opens “Write here” at once.'],
+['📋 A reply from a messenger','Copy a message in WhatsApp or Telegram (“Copy”), come back here and press “📋 Copied text” in the conversation “⋯” — the text appears in big letters. Auto-show can be switched on in ⚙️ → “Conversation”: the app shows new copied text when you come back (Chrome may ask for permission).'],
+['🗣 Say','At the top — a strip of quick replies: tap and the phone says the phrase. “📃 My phrases” — your list; “⭐ Save” adds the typed text.','“⌨️ Type”: a field, word suggestions (from your phrases and a dictionary; the app learns from what you say), ABC or QWERTY keyboard (“⋯”), “📱 Phone keyboard”. “🔊 Say” opens the “Said” window: repeat, slowly, A−/A+, “👁 Show” full screen and ✉️ buttons to send to loved ones (if set up). Typed text is kept even if the app restarts.','In the simple view the top has picture tiles: water, food, toilet, pain…'],
+['✋ Yes / No','Big “Yes”, “No”, “I don’t know” buttons full screen and 0–10 scales for pain and wellbeing: tap — the phone says, for example, “My pain is 7 out of 10”. Close — ✕ or Back.'],
+['🆘 Help','A red “I need help” screen with a pulsing frame and vibration. Sound is switched on in ⚙️ → “Loved ones”. “📞 Call” and “✉️ WhatsApp/SMS” buttons go to the people set in “Loved ones”.','“📍 Add location” (with permission) adds a map link with your location to the message. The signal is stopped by “Cancel” and Back; a call or message also silences it.'],
+['🪪 Card','Show it to strangers: a big main text (by your option or your own), “Speak slowly, look at me”, the “✍️ I can’t hear — write here” button, name, health notes, medicines, allergy, numbers of loved ones.','Fill it in — ⚙️ → “Card”. By default the card is always light: easier for a doctor to read and in the sun. “💾 Save PDF” — an A4 sheet with the card and halves for a wallet (Downloads folder).'],
+['📅 Today','The day card: the day of the week in big letters, date, part of the day and season, clock, events today and tomorrow, the month calendar (today in a yellow frame, days with events have a dot). “🔊 Listen” reads it all aloud.','“📝 My events”: what, when (on a certain day, every week, every year, every day) and time. The “Today” strip is on the home screen too.'],
+['⚙️ Settings','Groups open one at a time; a closed group shows a short summary. Everything is saved at once; “Close” only closes the window.','Groups: General (languages, option, what to open, theme), Home screen, Conversation, Say and voice, Loved ones, Card, Control and taps, Data, About.'],
+['✋ How to press','Normal tap, hold (the button works after half a second — protection from accidental touches) or rest the finger on the button (a bar fills up — the button works). Settings and help always work with a normal tap.','Vibration and a press sound (a quiet or loud low click) confirm that the press was accepted.'],
+['↩ Start on the last screen','On by default: the app opens where you stopped (“Conversation”, “Say”, “Today”). The microphone does not turn on by itself unless set in “Conversation”. Typed text is kept too.'],
+['💾 Data backup','⚙️ → “Data” → “💾 Save a data backup” — a file with all settings, phrases, events and history. “📂 Load a data backup” brings them back (on this or another phone).','The apps “Let’s talk together”, “My Voice”, “Words Again” and “See & Say” on one site share storage: clearing site data in Chrome deletes the data of all — save a backup in each first.'],
+['🌐 Browsers: what works where','Speech recognition (conversation captions) fully works in Chrome (on Android it usually needs the internet); in Samsung Internet — with limitations; in Firefox, Opera, Edge on a phone — no. Speech output works almost everywhere; the voice comes from the phone. If something does not work, the app says so at the first start.'],
+['📲 Installing','Open the page in Chrome → menu ⋮ → “Add to Home screen” / “Install app”. A long press on the icon shows shortcuts: Conversation, Say, Help, Card.','If Chrome does not offer to install again: Chrome settings → “Site settings” → “All sites” → bispalov.github.io → “Clear & reset” (back up the data of all apps on the site first).'],
+['🔗 Opened inside Facebook','Links from Facebook, Instagram, Messenger open in a built-in browser with separate storage — your data is not visible there. The yellow strip at the top offers “Open in Chrome”.']
+]};
+/* ======================= Основа ======================= */
+const $=s=>document.querySelector(s);
+function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+const LANGS=['uk','ru','en'],LOC={uk:'uk-UA',ru:'ru-RU',en:'en-US'},LANG_NAME={uk:'Українська',ru:'Русский',en:'English'};
+const TOOLS=['conv','say','yn','card','today','sos'],TOOL_E={conv:'💬',say:'🗣',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
+const TOOL_C={conv:'#3B82F6',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
+const RATES=[0.6,0.75,0.9,1.1];
+const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
+  tiles:{conv:1,say:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
+  flip:true,autoListen:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
+  rate:2,voices:{},autoBig:false,voiceHint:false,saidSize:1,
+  sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
+  card:{name:'',main:'',dx:'',meds:'',allergy:'',notes:'',sos:true,theme:'light'},
+  selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSmall:false,kbSys:false};
+/* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
+const PROFILES={
+  hoh:{order:['conv','today','say','card','yn','sos'],tiles:{conv:1,today:1,say:1,card:1,yn:0,sos:0},autoListen:true,meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
+  deaf:{order:['conv','card','today','say','yn','sos'],tiles:{conv:1,card:1,today:1,say:0,yn:0,sos:0},autoListen:true,meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  mute:{order:['say','yn','card','conv','today','sos'],tiles:{say:1,yn:1,card:1,conv:1,today:0,sos:0},autoListen:false,meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  both:{order:['conv','say','card','yn','today','sos'],tiles:{conv:1,say:1,card:1,yn:0,today:0,sos:0},autoListen:true,meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  simple:{order:['today','conv','say','sos','yn','card'],tiles:{today:1,conv:1,say:1,sos:1,yn:0,card:0},autoListen:true,meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
+};
+function loadSettings(){
+  const s=ld('ss.settings',{});const o=Object.assign({},DEF,s&&typeof s==='object'?s:{});
+  o.tiles=Object.assign({},DEF.tiles,o.tiles||{});o.card=Object.assign({},DEF.card,o.card||{});
+  if(!Array.isArray(o.order)||TOOLS.some(t=>!o.order.includes(t)))o.order=TOOLS.slice();
+  if(!Array.isArray(o.sos))o.sos=DEF.sos;while(o.sos.length<2)o.sos.push({n:'',t:''});
+  o.sos=o.sos.slice(0,2).map(c=>({n:String(c&&c.n||''),t:String(c&&c.t||'')}));
+  if(!['s','m','l','xl'].includes(o.size))o.size='m';
+  if(![0,1,2].includes(o.tapSound))o.tapSound=0;
+  if(!['tap','hold','dwell'].includes(o.selMode))o.selMode='tap';
+  if(!(o.rate>=0&&o.rate<=3))o.rate=2;
+  if(!o.voices||typeof o.voices!=='object')o.voices={};
+  return o;
+}
+let settings=loadSettings();
+const saveSettings=()=>sv('ss.settings',settings);
+let lang=(()=>{const l=localStorage.getItem('ss.lang');if(LANGS.includes(l))return l;const n=(navigator.language||'').slice(0,2);return n==='ru'?'ru':n==='en'?'en':'uk'})();
+const uiL=()=>LANGS.includes(settings.uiLang)?settings.uiLang:lang;
+const u=k=>{const v=S[lang][k];return v!==undefined?v:S.uk[k]};      // язык фраз — для собеседника и озвучки
+const uh=k=>{const v=S[uiL()][k];return v!==undefined?v:S.uk[k]};    // язык меню — кнопки, настройки, справка
+const cap=s=>{s=String(s||'');return s?s.charAt(0).toLocaleUpperCase(lang)+s.slice(1):s};
+function applyTheme(){document.documentElement.dataset.theme=settings.theme==='light'?'light':'dark';const m=$('meta[name=theme-color]');if(m)m.content=settings.theme==='light'?'#16384F':'#12181F'}
+function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3500)}
+
+/* ======================= Озвучка (Govorim: speak, speechClean, «Повтор») ======================= */
+let last='';
+function speechClean(x){
+  return String(x||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'')
+    .replace(/«\s+/g,'«').replace(/\s+»/g,'»').replace(/\s+([,.!?:;])/g,'$1').replace(/\s{2,}/g,' ').trim();
+}
+function getVoices(){try{return window.speechSynthesis?speechSynthesis.getVoices()||[]:[]}catch(_){return []}}
+const voiceOk=(v,l)=>String(v.lang||'').toLowerCase().replace('_','-').startsWith(l||lang);
+// nl — не запоминать для «Повтор» (сигнал «Помощь», проверка голоса, подсказки)
+let spkId=0;
+function speak(txt,f,nl,done){
+  const id=++spkId;let fired=false;
+  const fin=()=>{if(fired)return;fired=true;if(id===spkId)cvTtsHold(false);if(done)done()};
+  if(!window.speechSynthesis||typeof window.SpeechSynthesisUtterance!=='function'){fin();return}
+  txt=speechClean(txt)||String(txt||'');if(!nl)last=txt;
+  try{speechSynthesis.cancel()}catch(_){}
+  const m=new SpeechSynthesisUtterance(txt);m.lang=LOC[lang];
+  m.rate=Math.max(0.1,RATES[settings.rate]*(f||1));
+  const vs=getVoices(),ch=(settings.voices||{})[lang];
+  const v=(ch&&vs.find(x=>x.voiceURI===ch&&voiceOk(x)))||vs.find(x=>voiceOk(x));
+  try{if(v)m.voice=v}catch(_){}
+  m.onend=m.onerror=fin;
+  setTimeout(fin,1500+95*txt.length/m.rate);   // запасной выход: onend приходит не всегда
+  cvTtsHold(true);                             // пока телефон говорит, микрофон «Разговора» на паузе
+  try{speechSynthesis.speak(m)}catch(_){fin()}
+}
+const hint=k=>{if(settings.voiceHint)speak(u(k),1,true)};
+
+/* ======================= Нажатия: отклик, удержание, задержка, звук, вибрация ======================= */
+const FREE='.modal,#setup,#brw,.iab,.toast';   // в этих окнах — всегда обычное касание, без щелчка
+const selOn=b=>b&&!b.disabled&&!b.closest(FREE);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;b.classList.add('prs');const up=()=>{setTimeout(()=>b.classList.remove('prs'),110);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)},true);
+// Удержание (Govorim v60): короткое касание гасится, удержание HOLD_MS вызывает click()
+const HOLD_MS=500;let holdOK=null,dwellOK=null;
+document.addEventListener('pointerdown',e=>{
+  if(settings.selMode!=='hold')return;
+  const b=e.target.closest&&e.target.closest('button');if(!selOn(b))return;
+  const sx=e.clientX,sy=e.clientY;let tm=null;
+  b.style.setProperty('--hold',HOLD_MS+'ms');b.classList.add('holding');
+  const end=()=>{clearTimeout(tm);b.classList.remove('holding');['pointerup','pointercancel','pointerleave'].forEach(t=>b.removeEventListener(t,end));b.removeEventListener('pointermove',mv)};
+  const mv=ev=>{if(Math.abs(ev.clientX-sx)>12||Math.abs(ev.clientY-sy)>12)end()};
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,end));b.addEventListener('pointermove',mv);
+  tm=setTimeout(()=>{end();if(!b.isConnected)return;holdOK=b;try{b.click()}finally{holdOK=null}},HOLD_MS);
+},true);
+// Задержка пальца на кнопке (MyVoice v1): палец лежит на кнопке dwellMs — кнопка срабатывает
+const dw={el:null,tm:null,done:null};
+function dwellClear(){clearTimeout(dw.tm);dw.tm=null;if(dw.el)dw.el.classList.remove('holding');dw.el=null}
+function dwellSet(b){
+  if(b===dw.el)return;dwellClear();if(!b||b===dw.done)return;
+  dw.done=null;dw.el=b;b.style.setProperty('--hold',settings.dwellMs+'ms');b.classList.add('holding');
+  dw.tm=setTimeout(()=>{const x=dw.el;dwellClear();dw.done=x;if(!x||!x.isConnected)return;dwellOK=x;try{x.click()}finally{dwellOK=null}},settings.dwellMs);
+}
+const dwellAt=(x,y)=>{const e=document.elementFromPoint(x,y);const b=e&&e.closest&&e.closest('button');return selOn(b)?b:null};
+addEventListener('pointerdown',e=>{if(settings.selMode!=='dwell')return;dw.done=null;dwellSet(dwellAt(e.clientX,e.clientY))},true);
+addEventListener('pointermove',e=>{if(settings.selMode!=='dwell')return;if(e.pointerType!=='mouse'&&!e.buttons)return;dwellSet(dwellAt(e.clientX,e.clientY))},true);
+addEventListener('pointerup',e=>{if(settings.selMode!=='dwell'||e.pointerType==='mouse')return;dwellClear();dw.done=null},true);
+addEventListener('pointercancel',()=>{if(settings.selMode==='dwell'){dwellClear();dw.done=null}},true);
+// Звук нажатия (Govorim v80): короткий низкий щелчок WebAudio, 600→380 Гц
+let tapCtx=null;
+function tapClick(level){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!tapCtx)tapCtx=new AC();if(tapCtx.state==='suspended')tapCtx.resume();
+    const t0=tapCtx.currentTime,o=tapCtx.createOscillator(),g=tapCtx.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(600,t0);o.frequency.exponentialRampToValueAtTime(380,t0+0.045);
+    g.gain.setValueAtTime(level>=2?0.55:0.18,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.05);
+    o.connect(g);g.connect(tapCtx.destination);o.start(t0);o.stop(t0+0.06);
+  }catch(_){}
+}
+document.addEventListener('click',e=>{
+  armBack();
+  const b=e.target.closest&&e.target.closest('button');
+  if(!b||b.closest(FREE))return;
+  if(settings.selMode==='hold'&&b!==holdOK){e.stopPropagation();e.preventDefault();return}
+  if(settings.selMode==='dwell'&&b!==dwellOK){e.stopPropagation();e.preventDefault();return}
+  if(settings.vib&&navigator.vibrate){try{navigator.vibrate(20)}catch(_){}}
+  if(settings.tapSound&&!CV.rec)tapClick(settings.tapSound);   // во время распознавания щелчок попал бы в микрофон
+},true);
+
+/* ======================= Системная «Назад» по уровням ======================= */
+let backArmed=false;
+function armBack(){if(backArmed)return;try{history.pushState({ss:1},'');backArmed=true}catch(_){}}
+function closeEl(sel){const d=$(sel);if(d){d.remove();return true}return false}
+function appBack(){
+  if($('#brw')){brwRemember();closeEl('#brw');return true}
+  if($('#help')){closeHelp();return true}
+  if($('#sett')){closeSett();return true}
+  if($('#setup')){if(SU.step>1){SU.step--;setupDraw()}return true}
+  if(closeEl('#bigShow'))return true;
+  if($('#write')){writeClose();return true}
+  if(closeEl('#hist'))return true;
+  if(closeEl('#said'))return true;
+  if(closeEl('#card'))return true;
+  if(closeEl('#yn'))return true;
+  if($('#sos')){sosClose();return true}
+  return screenBack();
+}
+addEventListener('popstate',()=>{backArmed=false;if(appBack())armBack()});
+/* ======================= Экраны ======================= */
+let scr='home';
+const homeScr=()=>settings.home==='conv'?'conv':'home';
+const SCREENS=['home','conv','say','today','ev'];
+function go(s){if(scr==='conv'&&s!=='conv')cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter()}
+function screenBack(){
+  if(scr==='conv'){if(CV.opt){CV.opt=false;render();return true}if(KB.conv.my){KB.conv.my=false;render();return true}}
+  if(scr==='say'&&KB.say.my){KB.say.my=false;render();return true}
+  if(scr==='ev'){go('today');return true}
+  if(scr!==homeScr()){go(homeScr());return true}
+  return false;
+}
+function openTool(t){
+  hint('t_'+t);
+  if(t==='yn')ynOpen();else if(t==='card')cardOpen();else if(t==='sos')sosOpen();else go(t);
+}
+function rememberScreen(){if(['conv','say','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
+function render(){
+  document.documentElement.lang=uiL();
+  document.title=uh('title');
+  const simple=settings.profile==='simple';
+  document.body.classList.toggle('simple',simple);
+  $('#ttl').textContent=scr==='home'?uh('title'):scr==='ev'?uh('ev_title').replace(/^📝 /,''):uh('t_'+scr);
+  $('#homeBtn').hidden=scr===homeScr();$('#homeBtn').setAttribute('aria-label',uh('home'));
+  $('#setBtn').setAttribute('aria-label',uh('set'));$('#helpBtn').setAttribute('aria-label',uh('help'));
+  drawBottom();
+  const m=$('#main');m.textContent='';m.className='sz-'+settings.size;
+  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='ev')drawEv(m);
+  rememberScreen();micDot();
+}
+function drawBottom(){
+  const bar=$('#bar'),tabs=$('#tabs');bar.textContent='';tabs.textContent='';
+  const btn=(cls,ic,lb,on)=>{const b=h('button',cls,null,on);b.append(h('span','ic',ic),h('span','lb',lb));return b};
+  if(settings.home==='conv'){
+    bar.hidden=true;tabs.hidden=false;
+    [['conv','💬',uh('t_conv'),()=>{hint('t_conv');go('conv')}],['say','🗣',uh('t_say'),()=>{hint('t_say');go('say')}],['yn','✋',uh('t_yn'),()=>{hint('t_yn');ynOpen()}],['sos','🆘',uh('t_sos'),()=>{hint('t_sos');sosOpen()}],['home','▦',uh('t_more'),()=>go('home')]]
+      .forEach(([k,ic,lb,on])=>{const b=btn('tb-'+k+(scr===k?' on':''),ic,lb,on);if(k==='sos')b.classList.add('sos');tabs.append(b)});
+  }else{
+    tabs.hidden=true;bar.hidden=false;
+    bar.append(btn('sos','🆘',uh('t_sos'),()=>{hint('t_sos');sosOpen()}),btn('yno','✋',uh('t_yn'),()=>{hint('t_yn');ynOpen()}),btn('rep','🔁',uh('rep'),()=>{if(last)speak(last)}));
+  }
+}
+
+/* ---------- ▦ Главный экран ---------- */
+function todayLine(){const t=DAY[lang],f=dayFacts();return '📅 '+cap(t.wd[f.wd])+', '+dayDate(f.day,f.mon)+' · '+t.parts[f.part]}
+function drawHome(m){
+  if(settings.strip){const b=h('button','today',todayLine(),()=>{hint('t_today');go('today')});b.id='todayStrip';m.append(b)}
+  const g=h('div','tg');
+  settings.order.filter(t=>settings.tiles[t]).forEach(t=>{
+    const b=h('button','tile t-'+t,null,()=>openTool(t));b.style.setProperty('--c',TOOL_C[t]);b.dataset.t=t;
+    b.append(h('span','e',TOOL_E[t]),h('span','l',uh('t_'+t)));
+    if(settings.profile!=='simple')b.append(h('span','d',uh('d_'+t)));
+    g.append(b);
+  });
+  m.append(g);
+}
+setInterval(()=>{const b=$('#todayStrip');if(b)b.textContent=todayLine()},60000);
+
+/* ======================= ⌨️ Клавиатура (общий модуль: «Сказать» и ответ в «Разговоре») =======================
+   Подсказки слов — облегчённый tySuggest из MyVoice: пары «предыдущее слово → слово» из личной истории (ss.tw.<язык>, ×12)
+   и из фраз приложения (×3), личные слова, слова фраз, частотный словарь lex/<язык>.txt. Учится только на сказанном. */
+const ALPHA_FULL={ru:'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',uk:'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя\'',en:'abcdefghijklmnopqrstuvwxyz\''};
+const TY_QW={ru:['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё'],uk:['йцукенгшщзхї','фівапролджє','ячсмитьбюґ\''],en:['qwertyuiop','asdfghjkl','zxcvbnm\'']};
+const TY_NUM=['1234567890','-+=/:;()%','@#№"«»*&!'];
+const KB={say:{k:'say',my:false,edit:false,opts:false,num:false,undo:null,open:true},conv:{k:'conv',my:false,edit:false,opts:false,num:false,undo:null,open:false}};
+let DRAFT={say:'',conv:''};
+function draftLoad(){const d=ld('ss.draft.'+lang,{});DRAFT={say:typeof d.say==='string'?d.say:'',conv:typeof d.conv==='string'?d.conv:''}}
+function draftSave(){const k='ss.draft.'+lang;if(!DRAFT.say&&!DRAFT.conv){try{localStorage.removeItem(k)}catch(_){}}else sv(k,DRAFT)}
+const TY_SPLIT=/[^\p{L}'’ʼ-]+/u;
+const tyWords=txt=>String(txt||'').toLowerCase().replace(/ё/g,'е').replace(/[’ʼ]/g,"'").split(TY_SPLIT).map(w=>w.replace(/^[-']+|[-']+$/g,'')).filter(Boolean);
+const myKey=()=>'ss.myph.'+lang;
+function myList(){const a=ld(myKey(),[]);return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[]}
+function mySave(a){sv(myKey(),a.slice(0,300))}
+let tyModelC=null;
+function tyModel(){
+  const mine=myList();const key=lang+'|'+mine.length;
+  if(tyModelC&&tyModelC.k===key)return tyModelC;
+  const w=new Map(),b=new Map();
+  const add=txt=>{const a=tyWords(txt);a.forEach(x=>w.set(x,(w.get(x)||0)+1));for(let i=0;i<a.length-1;i++){const k=a[i]+' '+a[i+1];b.set(k,(b.get(k)||0)+1)}};
+  [...u('q_conv'),...u('q_say'),...mine,...L1.map(x=>x[3].split('|')[LANGS.indexOf(lang)]),u('helpSay'),u('c_slow')].forEach(add);
+  return tyModelC={k:key,w,b};
+}
+const twKey=()=>'ss.tw.'+lang;
+function twUser(){const o=ld(twKey(),{});return {w:o&&o.w&&typeof o.w==='object'?o.w:{},b:o&&o.b&&typeof o.b==='object'?o.b:{}}}
+function tyLearn(txt){
+  const a=tyWords(txt);if(!a.length)return;const o=twUser();
+  a.forEach(x=>{o.w[x]=(o.w[x]||0)+1});for(let i=0;i<a.length-1;i++){const k=a[i]+' '+a[i+1];o.b[k]=(o.b[k]||0)+1}
+  const cut=(m,n)=>{const e=Object.entries(m);if(e.length<=n)return m;e.sort((x,y)=>y[1]-x[1]);return Object.fromEntries(e.slice(0,n))};
+  o.w=cut(o.w,3000);o.b=cut(o.b,5000);sv(twKey(),o);
+}
+// Частотный словарь из репозитория (как loadBundledLex в Govorim): по 20 000 слов, только в памяти
+const LEX={};
+function lexLoad(l){
+  if(LEX[l])return;LEX[l]=[];
+  fetch('lex/'+l+'.txt').then(r=>r.ok?r.text():'').then(t=>{
+    const out=[],seen=new Set();
+    for(const line of t.replace(/^﻿/,'').split('\n')){const w=line.split(/\s/)[0].toLowerCase().replace(/ё/g,'е');if(w&&/^[\p{L}'-]+$/u.test(w)&&!seen.has(w)){seen.add(w);out.push(w);if(out.length>=20000)break}}
+    LEX[l]=out;
+  }).catch(()=>{});
+}
+function tyCtx(text){
+  const m=/([\p{L}'’ʼ-]*)$/u.exec(text);const pre=(m?m[1]:'').toLowerCase().replace(/ё/g,'е').replace(/[’ʼ]/g,"'");
+  const before=text.slice(0,text.length-(m?m[1].length:0));const ws=tyWords(before);
+  const start=/[.!?]\s*$/.test(before)||!before.trim();
+  return {pre,prev:start?'':(ws[ws.length-1]||''),start};
+}
+function tySuggest(text,n){
+  const {pre,prev}=tyCtx(text),M=tyModel(),U=twUser(),sc=new Map();
+  const add=(w,v)=>{if(!w||w===pre)return;sc.set(w,(sc.get(w)||0)+v)};
+  const ok=w=>!pre||w.startsWith(pre);
+  if(prev){
+    Object.entries(U.b).forEach(([k,c])=>{const i=k.indexOf(' ');if(k.slice(0,i)===prev){const w=k.slice(i+1);if(ok(w))add(w,12*c)}});
+    M.b.forEach((c,k)=>{const i=k.indexOf(' ');if(k.slice(0,i)===prev){const w=k.slice(i+1);if(ok(w))add(w,3*Math.min(c,10))}});
+  }
+  if(pre){
+    Object.entries(U.w).forEach(([w,c])=>{if(ok(w))add(w,4*Math.min(c,20))});
+    M.w.forEach((c,w)=>{if(ok(w))add(w,1+Math.log2(1+c))});
+    const lx=LEX[lang]||[];let k=0;
+    for(let i=0;i<lx.length&&k<60;i++){const w=lx[i];if(w.startsWith(pre)&&w!==pre){add(w,2.5/(1+i/400));k++}}
+  }
+  return [...sc.entries()].sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+}
+const kbGet=T=>DRAFT[T.k];
+function kbSet(T,t){DRAFT[T.k]=t;draftSave();kbRefresh(T);if(T.k==='conv')cvTopDraw()}
+function kbKey(T,ch){
+  let t=kbGet(T);T.undo=null;
+  const {start}=tyCtx(t);
+  if(/\p{L}/u.test(ch)&&start&&!tyCtx(t).pre)ch=ch.toLocaleUpperCase(lang);
+  if(/[,.?!]/.test(ch))t=t.replace(/\s+$/,'');
+  kbSet(T,t+ch+(/[,.?!]/.test(ch)?' ':''));
+}
+function kbSpace(T){const t=kbGet(T);if(t&&!/\s$/.test(t))kbSet(T,t+' ')}
+function kbBack(T){T.undo=null;kbSet(T,[...kbGet(T)].slice(0,-1).join(''))}
+function kbDelWord(T){const t=kbGet(T);if(!t)return;T.undo=t;DRAFT[T.k]=t.replace(/\s*[^\s]+\s*$/,'');draftSave();kbRefresh(T);if(T.k==='conv')cvTopDraw()}
+function kbClear(T){const t=kbGet(T);if(!t.trim())return;T.undo=t;DRAFT[T.k]='';draftSave();kbRefresh(T);if(T.k==='conv')cvTopDraw()}
+function kbUndo(T){if(T.undo==null)return;const t=T.undo;T.undo=null;kbSet(T,t)}
+function kbPick(T,w){
+  const t=kbGet(T),{pre,start}=tyCtx(t);
+  const word=start?cap(w):(lang==='en'&&w==='i'?'I':w);
+  const head=pre?t.slice(0,t.length-[...pre].length):(t&&!/\s$/.test(t)?t+' ':t);
+  T.undo=null;kbSet(T,head+word+' ');
+}
+function kbSay(T){
+  const t=kbGet(T).trim();if(!t)return;
+  tyLearn(t);T.undo=kbGet(T);DRAFT[T.k]='';draftSave();
+  if(T.k==='conv')cvSay(t);else sayWin(t);
+  kbRefresh(T);
+}
+function kbSaveMy(T){
+  const t=kbGet(T).trim();if(!t)return;const a=myList();
+  if(!a.some(x=>x.toLowerCase()===t.toLowerCase())){a.unshift(t);mySave(a)}
+  tyLearn(t);toast(uh('sy_saved'),2000);
+}
+function kbMount(el,T){T.el=el;kbDraw(T)}
+function kbSugN(){const w=($('#main')||document.body).clientWidth;return Math.max(2,Math.min(5,Math.floor(w/110)))}
+function kbDraw(T){
+  const el=T.el;if(!el)return;el.textContent='';
+  const w=h('div','kbw kbw-'+T.k);
+  const top=h('div','kbtop');
+  let f;
+  if(settings.kbSys){f=h('textarea','kbf');f.value=kbGet(T);f.placeholder=uh('sy_ph');f.rows=2;f.addEventListener('input',()=>{DRAFT[T.k]=f.value;draftSave();kbRefresh(T,true);if(T.k==='conv')cvTopDraw()})}
+  else{f=h('div','kbf');f.setAttribute('role','textbox');f.setAttribute('aria-label',uh('sy_ph'))}
+  const say=h('button','kbsay',uh('sy_say'),()=>kbSay(T));
+  top.append(f,say);w.append(top);
+  w.append(h('div','kbsug'));
+  const act=h('div','kbact');w.append(act);
+  if(T.opts){
+    const o=h('div','kbopts');
+    if(!settings.kbSys)o.append(h('button','o-lay',settings.kbLay==='qw'?uh('sy_abc'):uh('sy_qw'),()=>{settings.kbLay=settings.kbLay==='qw'?'abc':'qw';saveSettings();T.opts=false;kbDraw(T)}),
+      h('button','o-size',settings.kbSmall?uh('sy_big'):uh('sy_small'),()=>{settings.kbSmall=!settings.kbSmall;saveSettings();T.opts=false;kbDraw(T)}));
+    o.append(h('button','o-sys',settings.kbSys?uh('sy_app'):uh('sy_sys'),()=>{settings.kbSys=!settings.kbSys;saveSettings();T.opts=false;kbDraw(T)}));
+    w.append(o);
+  }
+  if(T.my)w.append(myPanel(T));
+  else if(!settings.kbSys)w.append(kbKeys(T));
+  el.append(w);kbRefresh(T);
+}
+function myPanel(T){
+  const p=h('div','kbmy');const a=myList();
+  if(!a.length)p.append(h('p','note',uh('sy_nomy')));
+  a.forEach((x,i)=>{
+    const r=h('div','it');r.append(h('button','p',x,()=>{if(T.edit)return;tyLearn(x);if(T.k==='conv')cvSay(x);else sayWin(x)}));
+    if(T.edit){r.append(h('button','x up','▲',()=>{if(!i)return;const b=myList();[b[i-1],b[i]]=[b[i],b[i-1]];mySave(b);kbDraw(T)}),h('button','x del','✖',()=>{const b=myList();b.splice(i,1);mySave(b);kbDraw(T)}))}
+    p.append(r);
+  });
+  if(a.length)p.append(h('button','edit',T.edit?uh('sy_editdone'):uh('sy_edit'),()=>{T.edit=!T.edit;kbDraw(T)}));
+  return p;
+}
+function kbKeys(T){
+  const kb=h('div','kb'+(settings.kbSmall?' small':''));
+  const key=ch=>{const b=h('button','k',ch==="'"?'’':ch,()=>kbKey(T,ch==='’'?"'":ch));b.dataset.ch=ch;return b};
+  if(T.num)TY_NUM.forEach(r=>{const row=h('div','kbr');[...r].forEach(c=>row.append(key(c)));kb.append(row)});
+  else if(settings.kbLay==='qw')TY_QW[lang].forEach(r=>{const row=h('div','kbr');[...r].forEach(c=>row.append(key(c)));kb.append(row)});
+  else{const g=h('div','kb grid'+(settings.kbSmall?' small':''));[...ALPHA_FULL[lang]].forEach(c=>g.append(key(c)));kb.append(g)}
+  const bot=h('div','kbr bot');
+  bot.append(h('button','mid num',T.num?(lang==='en'?'ABC':'АБВ'):'123',()=>{T.num=!T.num;kbDraw(T)}),key(','),
+    h('button','wide sp','␣ '+uh('sy_space'),()=>kbSpace(T)),key('.'),key('?'),h('button','mid bk','⌫',()=>kbBack(T)));
+  kb.append(bot);return kb;
+}
+function kbRefresh(T,fromInput){
+  const el=T.el;if(!el||!el.isConnected)return;
+  const t=kbGet(T),f=el.querySelector('.kbf');
+  if(f&&f.tagName==='DIV'){f.textContent='';if(t)f.append(document.createTextNode(t));else f.append(h('span','ph',uh('sy_ph')));if(t)f.append(h('span','caret'));f.scrollTop=f.scrollHeight}
+  else if(f&&!fromInput&&f.value!==t)f.value=t;
+  const sy=el.querySelector('.kbsay');if(sy)sy.disabled=!t.trim();
+  const sg=el.querySelector('.kbsug');if(sg){sg.textContent='';if(!T.my)tySuggest(t,kbSugN()).forEach(w=>{const b=h('button','sw',w,()=>kbPick(T,w));sg.append(b)});sg.hidden=T.my}
+  const a=el.querySelector('.kbact');if(a){
+    a.textContent='';
+    // на узком экране — только значки (подпись остаётся в aria-label)
+    const ib=(cls,lbl,on)=>{const m=/^(\S+)\s+(.*)$/.exec(lbl)||[0,lbl,''];const b=h('button',cls,null,on);b.append(h('span','ic',m[1]));if(m[2])b.append(h('span','w',' '+m[2]));b.setAttribute('aria-label',m[2]||lbl);return b};
+    const dw=T.undo!=null?ib('undo',uh('sy_undo'),()=>kbUndo(T)):ib('dw',uh('sy_delw'),()=>kbDelWord(T));
+    if(T.undo==null)dw.disabled=!t.trim();
+    const cl=ib('cl',uh('cv_clear'),()=>kbClear(T));cl.disabled=!t.trim();
+    const st=ib('st',uh('sy_save'),()=>kbSaveMy(T));st.disabled=!t.trim();
+    const my=ib('my'+(T.my?' on':''),T.my?uh('sy_letters'):uh('sy_my'),()=>{T.my=!T.my;T.edit=false;kbDraw(T)});
+    const op=ib('op',uh('sy_more'),()=>{T.opts=!T.opts;kbDraw(T)});op.setAttribute('aria-label',uh('sy_more'));
+    a.append(dw,cl,st,my,op);
+  }
+}
+
+/* ======================= 💬 Разговор ======================= */
+const CV={on:false,paused:false,hold:false,rec:null,lines:[],interim:'',st:'',bad:false,fails:0,t0:0,top:'',opt:false};
+const SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec;d.textContent='● 🎤';d.setAttribute('aria-label',uh('cv_on'))}
+function drawConv(m){
+  const c=h('div','cv'+(KB.conv.open?' kbon':''));
+  // верх — для собеседника (перевёрнут)
+  const top=h('div',settings.flip?'flip':null);top.id='cvTop';
+  const tt=h('div','cvtt');tt.style.setProperty('--tf',[22,28,34,44,56][settings.topSize]+'px');
+  const tr=h('div','cvtr');
+  tr.append(h('button','ta',uh('cv_amin'),()=>{settings.topSize=Math.max(0,settings.topSize-1);saveSettings();cvTopDraw()}),h('button','tb',uh('cv_aplus'),()=>{settings.topSize=Math.min(4,settings.topSize+1);saveSettings();cvTopDraw()}),h('button','wr',u('wr_btn'),()=>writeOpen()));
+  top.append(tt,tr);c.append(top);
+  // низ — моё (прокручивается, верх для собеседника остаётся на месте): субтитры, кнопки, ответ
+  const body=h('div','cvb');
+  const sub=h('div',null);sub.id='cvSub';sub.setAttribute('aria-live','polite');
+  const ctl=h('div','cvc');
+  const lis=h('button','lis'+(CV.on?' on':''),CV.on?uh('cv_stop'):uh('cv_listen'),()=>{CV.on?cvStopAll():cvStart()});lis.id='cvLis';
+  ctl.append(lis);
+  if(settings.meBtn&&CV.on){const me=h('button','me'+(CV.paused?' on':''),CV.paused?uh('cv_again'):uh('cv_me'),cvMe);me.id='cvMe';ctl.append(me);ctl.classList.add('two')}
+  ctl.append(h('button','sa',uh('cv_amin'),()=>{settings.subSize=Math.max(0,settings.subSize-1);saveSettings();cvSubDraw()}),h('button','sb',uh('cv_aplus'),()=>{settings.subSize=Math.min(4,settings.subSize+1);saveSettings();cvSubDraw()}));
+  const mo=h('button','mo'+(CV.opt?' on':''),uh('cv_more'),()=>{CV.opt=!CV.opt;render()});mo.setAttribute('aria-label',uh('cv_more'));ctl.append(mo);
+  let opts=null;
+  if(CV.opt){
+    opts=h('div','cvopts');
+    const oc=f=>()=>{CV.opt=false;render();f()};
+    opts.append(h('button','o-full',uh('cv_full'),oc(()=>bigShow(CV.top||cvLastThem()))),h('button','o-clip',uh('cv_clip'),()=>{CV.opt=false;render();clipShow(true)}),
+      h('button','o-wr',uh('wr_btn'),()=>{CV.opt=false;render();writeOpen()}),h('button','o-hist',uh('cv_hist'),oc(histOpen)),
+      h('button','o-share',uh('cv_share'),oc(cvShare)),h('button','o-clear',uh('cv_clear'),()=>{CV.lines=[];CV.interim='';CV.top='';CV.opt=false;render()}));
+  }
+  const qs=h('div','qs');u('q_conv').forEach(q=>qs.append(h('button','q',q,()=>{tyLearn(q);cvSay(q)})));
+  const r=h('div','cvr');
+  r.append(h('button','kbt',KB.conv.open?uh('cv_kbhide'):uh('cv_type'),()=>{KB.conv.open=!KB.conv.open;if(KB.conv.open)KB.conv.my=false;render();cvKbView()}),
+    h('button','myt'+(KB.conv.open&&KB.conv.my?' on':''),uh('cv_my'),()=>{const o=!(KB.conv.open&&KB.conv.my);KB.conv.open=o;KB.conv.my=o;render();cvKbView()}));
+  if(KB.conv.open){
+    const k=h('div','cvkb');body.append(sub,k,r,ctl);if(opts)body.append(opts);body.append(qs);c.append(body);kbMount(k,KB.conv);
+  }else{body.append(sub,ctl);if(opts)body.append(opts);body.append(qs,r);c.append(body)}
+  m.classList.add('convm');m.append(c);
+  if(KB.conv.open)kbRefresh(KB.conv);
+  cvTopDraw();cvSubDraw();
+}
+// клавиатура открылась — поле ответа в видимой части (верх для собеседника не прокручивается)
+function cvKbView(){const k=$('.cvkb .kbtop'),b=$('.cvb');if(k&&b)b.scrollTop=Math.max(0,k.offsetTop-b.offsetTop-($('#cvSub')?Math.min(80,$('#cvSub').offsetHeight):0))}
+function cvLastThem(){for(let i=CV.lines.length-1;i>=0;i--)if(CV.lines[i].w!=='me')return CV.lines[i].s;return ''}
+function cvTopDraw(){
+  const tt=$('#cvTop .cvtt');if(!tt)return;
+  tt.style.setProperty('--tf',[22,28,34,44,56][settings.topSize]+'px');
+  const d=KB.conv.open?DRAFT.conv.trim():'';const t=d||CV.top;
+  tt.textContent=t||u('cv_top');tt.classList.toggle('ph',!t);
+}
+function cvSubDraw(){
+  const s=$('#cvSub');if(!s)return;
+  s.style.setProperty('--sf',[20,24,30,38,48][settings.subSize]+'px');
+  s.textContent='';
+  const ls=CV.lines.filter(l=>l.w!=='me').slice(-30);
+  ls.forEach((l,i)=>{s.append(h('span',l.w==='wr'?'wr':null,(l.w==='wr'?'✍️ ':l.w==='clip'?'📋 ':'')+l.s)),s.append(document.createTextNode(' '));if(i<ls.length-1&&l.w!=='them')s.append(h('br'))});
+  if(CV.interim)s.append(h('span','im',CV.interim));
+  let st=CV.st?uh(CV.st):CV.on?(CV.paused?uh('cv_paused'):CV.rec?uh('cv_on'):''):(ls.length?'':uh('cv_off'));
+  if(CV.on&&!ls.length&&!CV.interim&&!CV.paused&&!CV.st)st=uh('cv_on')+' '+uh('cv_wait');
+  if(st)s.append(h('span','st'+(CV.bad?' bad':''),st));
+  s.scrollTop=s.scrollHeight;
+}
+function cvStatus(k,bad){CV.st=k;CV.bad=!!bad;cvSubDraw()}
+function cvAdd(t,w){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;
+  CV.lines.push({w,s:cap(t)});if(CV.lines.length>200)CV.lines.splice(0,CV.lines.length-200);
+  histPush(w,cap(t));cvSubDraw();
+}
+/* srWire (SpeechRehab v97), вариант для непрерывного распознавания: окончательный результат — в субтитры;
+   промежуточный показывается бледнее и не теряется — если окончательного так и не пришло (nomatch или конец),
+   он записывается как сказанное. После конца распознавание само запускается снова (автоперезапуск). */
+function srWire(r){
+  const st={interim:''};
+  r.interimResults=true;
+  r.onresult=e=>{
+    let im='';
+    for(let i=e.resultIndex||0;i<e.results.length;i++){
+      const res=e.results[i],t=String(res&&res[0]&&res[0].transcript||'').trim();if(!t)continue;
+      if(res.isFinal!==false){cvAdd(t,'them');CV.fails=0;st.interim=''}else im+=(im?' ':'')+t;
+    }
+    st.interim=im;CV.interim=im;if(CV.st&&!CV.bad)CV.st='';cvSubDraw();
+  };
+  r.onnomatch=e=>{let t='';try{t=e.results[0][0].transcript}catch(_){}t=t||st.interim;if(t)cvAdd(t,'them');st.interim='';CV.interim='';cvSubDraw()};
+  r.onerror=e=>{
+    const er=e&&e.error;
+    if(er==='network')cvOffline();
+    else if(er==='not-allowed'||er==='service-not-allowed'||er==='audio-capture'){CV.on=false;cvStatus('cv_noperm',true);render()}
+  };
+  r.onend=()=>{
+    if(st.interim){cvAdd(st.interim,'them');st.interim=''}
+    CV.interim='';if(CV.rec===r)CV.rec=null;
+    if(CV.on&&!CV.paused&&!CV.hold&&scr==='conv'&&!document.hidden){
+      if(Date.now()-CV.t0<1500)CV.fails++;else CV.fails=0;
+      if(CV.fails>=6){CV.on=false;cvStatus('cv_stopped',true);render();return}
+      setTimeout(()=>{if(CV.on&&!CV.paused&&!CV.hold&&!CV.rec&&scr==='conv')cvRun()},250);
+    }
+    cvSubDraw();micDot();
+  };
+}
+function cvRun(){
+  const SR=SRC();if(!SR)return;
+  if(CV.rec)return;
+  let r;try{r=new SR()}catch(_){return}
+  r.lang=LOC[lang];r.continuous=true;r.maxAlternatives=1;srWire(r);
+  CV.rec=r;CV.t0=Date.now();
+  try{r.start()}catch(_){CV.rec=null}
+  micDot();cvSubDraw();
+}
+function cvStart(){
+  CV.st='';CV.bad=false;CV.fails=0;
+  if(!SRC()){CV.on=false;cvStatus('cv_nosr',true);return}
+  if(navigator.onLine===false){cvOffline();return}
+  CV.on=true;CV.paused=false;
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}
+  cvRun();render();
+}
+function cvStopRec(){const r=CV.rec;CV.rec=null;if(r){try{r.onend=null;r.onresult=null;r.abort()}catch(_){}}CV.interim='';micDot()}
+function cvStopAll(){CV.on=false;CV.paused=false;cvStopRec();if(scr==='conv')render()}
+function cvMe(){CV.paused=!CV.paused;if(CV.paused)cvStopRec();else cvRun();render()}
+function cvTtsHold(on){
+  if(on){if(CV.on&&!CV.paused&&CV.rec){CV.hold=true;cvStopRec()}}
+  else if(CV.hold){CV.hold=false;if(CV.on&&!CV.paused&&scr==='conv')setTimeout(()=>{if(CV.on&&!CV.paused&&!CV.hold)cvRun()},200)}
+}
+function cvOffline(){cvStopRec();CV.on=false;CV.st='cv_net';CV.bad=true;if(scr==='conv')render();writeOpen(uh('cv_net'))}
+function cvEnter(){if(settings.autoListen&&!CV.on&&SRC()&&navigator.onLine!==false&&!$('#setup'))cvStart()}
+function cvSay(t){
+  CV.top=t;cvTopDraw();histPush('me',t);CV.lines.push({w:'me',s:t});
+  speak(t);
+  if(settings.autoBig)bigShow(t);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){cvStopRec()}
+  else{if(scr==='conv'&&CV.on&&!CV.paused&&!CV.rec)cvRun();setTimeout(()=>clipShow(false),300)}
+});
+addEventListener('online',()=>{if(CV.st==='cv_net'){CV.st='';CV.bad=false;cvSubDraw()}});
+/* История разговора ss.conv: [{t,w:'them'|'me'|'wr'|'clip',s}] — последние N (настройка) */
+function histPush(w,s){const n=+settings.hist||0;if(!n)return;const a=ld('ss.conv',[]);const b=Array.isArray(a)?a:[];b.push({t:Date.now(),w,s});sv('ss.conv',b.slice(-n))}
+function histText(a){return a.map(x=>(x.w==='me'?u('me'):u('them'))+': '+x.s).join('\n')}
+function cvShare(){
+  const a=(+settings.hist?ld('ss.conv',[]):CV.lines.map(l=>({w:l.w,s:l.s})))||[];
+  const t=histText(Array.isArray(a)?a:[]);if(!t){toast(uh('cv_nohist'));return}
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});return}
+  copyText(t).then(ok=>{if(ok)toast(uh('cv_shared'))});
+}
+async function copyText(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}if(!ok){try{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();ok=document.execCommand('copy');x.remove()}catch(_){}}return ok}
+function histOpen(){
+  CV.opt=false;closeEl('#hist');
+  const d=h('div','ov');d.id='hist';d.setAttribute('role','dialog');
+  d.append(h('h2',null,uh('cv_hist')));
+  const a=ld('ss.conv',[]);
+  if(!+settings.hist)d.append(h('p','note',uh('cv_histoff')));
+  else if(!Array.isArray(a)||!a.length)d.append(h('p','note',uh('cv_nohist')));
+  else{const l=h('div','hl');a.slice().reverse().forEach(x=>{const r=h('p','hi'+(x.w==='me'?' me':''));const tm=new Date(x.t);r.append(h('span','note',(isNaN(tm)?'':tm.toLocaleString(LOC[uiL()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+' · '+(x.w==='me'?u('me'):u('them'))),h('br'),document.createTextNode(x.s));l.append(r)});d.append(l)}
+  const r=h('div','row');r.append(h('button','sh',uh('cv_share'),cvShare),h('button','x',uh('close'),()=>closeEl('#hist')));d.append(r);
+  document.body.append(d);
+}
+/* 📋 Показать скопированное (Govorim v65): убирает «[16.11, 14:01] Имя: », показывает в субтитрах */
+function clipClean(t){return String(t||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s*\[[^\]]{3,40}\]\s*[^:\n]{1,40}:\s*/,'').trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim().slice(0,1000)}
+function clipHash(t){let x=5381;for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return t.length+':'+(x>>>0).toString(36)}
+let clipBusy=false;
+function clipShow(manual){
+  if(!manual&&(!settings.clipAuto||scr!=='conv'||document.hidden||$('.ov')||$('.modal')))return;
+  if(clipBusy)return;const cl=navigator.clipboard;
+  if(!cl||!cl.readText){if(manual)toast(uh('clip_err'));return}
+  clipBusy=true;
+  cl.readText().then(raw=>{
+    clipBusy=false;const t=clipClean(raw);
+    if(!t){if(manual)toast(uh('clip_empty'));return}
+    const hs=clipHash(t);if(!manual&&hs===localStorage.getItem('ss.clipLast'))return;
+    try{localStorage.setItem('ss.clipLast',hs)}catch(_){}
+    if(scr!=='conv')go('conv');cvAdd(t,'clip');
+  }).catch(()=>{clipBusy=false;if(manual)toast(uh('clip_err'))});
+}
+addEventListener('focus',()=>setTimeout(()=>clipShow(false),300));
+
+/* ======================= 🗣 Сказать ======================= */
+function drawSay(m){
+  const simple=settings.profile==='simple';
+  if(simple){
+    const g=h('div','l1');const i=LANGS.indexOf(lang);
+    L1.forEach(([c,e,l,s])=>{const b=h('button','l1t',null,()=>sayWin(s.split('|')[i]));b.style.setProperty('--c',c);b.append(h('span','e',e),h('span','l',l.split('|')[i]));g.append(b)});
+    m.append(g);
+  }
+  const qs=h('div','qs');u('q_say').forEach(q=>qs.append(h('button','q',q,()=>{tyLearn(q);sayWin(q)})));m.append(qs);
+  if(simple&&!KB.say.simpleOpen&&!DRAFT.say){m.append(h('button','kbt',uh('sy_write'),()=>{KB.say.simpleOpen=true;render()}));return}
+  const k=h('div','saykb');k.style.marginTop='8px';m.append(k);kbMount(k,KB.say);
+}
+/* Окно «Сказано» (Govorim say()): крупно, A−/A+, «👁 Показать», ✉️ близким, повтор, медленно */
+const SAID_PX=[30,40,52,64],SAID_VW=[8.5,11,14,17];
+function sayWin(t){
+  speak(t);
+  if(settings.autoBig){bigShow(t);return}
+  closeEl('#said');
+  const d=h('div','ov');d.id='said';d.setAttribute('role','dialog');
+  const big=h('div','said',t);const sz=()=>{const i=Math.max(0,Math.min(3,+settings.saidSize||0));big.style.setProperty('--sz',`min(${SAID_PX[i]}px,${SAID_VW[i]}vw)`)};sz();
+  const sr=h('div','row');
+  const ch=v=>{settings.saidSize=Math.max(0,Math.min(3,(+settings.saidSize||0)+v));saveSettings();sz()};
+  sr.append(h('button','a1',uh('cv_amin'),()=>ch(-1)),h('button','a2',uh('cv_aplus'),()=>ch(1)),h('button','show',uh('sd_show'),()=>bigShow(t)));
+  d.append(big,sr);
+  const mb=msgButtons(t);if(mb.length){const r=h('div','row sendrow');r.append(...mb);d.append(r)}
+  const r=h('div','row');r.append(h('button','rp',uh('sd_rep'),()=>speak(t)),h('button','sl',uh('sd_slow'),()=>speak(t,0.65)),h('button','ok done',uh('sd_done'),()=>closeEl('#said')));
+  d.append(r);document.body.append(d);
+}
+/* Фраза на весь экран (Govorim bigShow): самый крупный шрифт, при котором фраза помещается; «Перевернуть» */
+function bigShow(t){
+  t=String(t||'').trim();if(!t)return;closeEl('#bigShow');
+  const d=h('div','ov');d.id='bigShow';d.setAttribute('role','dialog');
+  const tx=h('div','bt',t),r=h('div','row');
+  r.append(h('button','flip',uh('bs_flip'),()=>d.classList.toggle('flip')),h('button','x',uh('bs_close'),()=>closeEl('#bigShow')));
+  d.append(tx,r);document.body.append(d);
+  let lo=16,hi=Math.max(40,Math.min(innerWidth,innerHeight)*0.6);
+  for(let k=0;k<14;k++){const mm=(lo+hi)/2;tx.style.fontSize=mm+'px';if(tx.scrollHeight>tx.clientHeight+1||tx.scrollWidth>tx.clientWidth+1)hi=mm;else lo=mm}
+  tx.style.fontSize=Math.floor(lo)+'px';
+}
+/* ✍️ Напишите здесь — крупное поле для клавиатуры собеседника */
+function writeOpen(note){
+  closeEl('#write');
+  const d=h('div','ov');d.id='write';d.setAttribute('role','dialog');
+  if(note)d.append(h('p','note wn',note));
+  d.append(h('div','wt',u('wr_t')));
+  const ta=h('textarea');ta.placeholder=u('wr_ph');ta.style.setProperty('--wf',[24,30,38,48,60][settings.subSize]+'px');ta.setAttribute('aria-label',u('wr_t'));
+  d.append(ta);
+  const r1=h('div','row');
+  const fs=v=>{settings.subSize=Math.max(0,Math.min(4,settings.subSize+v));saveSettings();ta.style.setProperty('--wf',[24,30,38,48,60][settings.subSize]+'px')};
+  r1.append(h('button','flip',uh('cv_flip'),()=>d.classList.toggle('flip')),h('button','a1',uh('cv_amin'),()=>fs(-1)),h('button','a2',uh('cv_aplus'),()=>fs(1)),h('button','cl',uh('sy_clear'),()=>{ta.value='';ta.focus()}));
+  const r2=h('div','row');r2.append(h('button','x',uh('close'),writeClose),h('button','ok done',u('wr_done'),()=>{const t=ta.value.trim();writeClose();if(t){if(scr!=='conv')go('conv');cvAdd(t,'wr')}}));
+  d.append(r1,r2);document.body.append(d);
+  setTimeout(()=>{try{ta.focus()}catch(_){}},50);
+}
+function writeClose(){closeEl('#write')}
+/* ======================= ✋ Да / Нет и шкалы 0–10 (MyVoice ynOpen) ======================= */
+let ynTab='yn';
+function ynOpen(tab){closeEl('#yn');ynTab=tab||'yn';const d=h('div','ov');d.id='yn';d.setAttribute('role','dialog');document.body.append(d);ynDraw()}
+function ynDraw(){
+  const d=$('#yn');if(!d)return;d.textContent='';d.className='ov t-'+ynTab;
+  const tb=h('div','yntabs');
+  [['yn','✋',uh('yn_t_yn')],['pain','🤕',uh('yn_t_pain')],['well','🙂',uh('yn_t_well')]].forEach(([k,ic,lb])=>{
+    const b=h('button','yntab t-'+k+(ynTab===k?' on':''),null,()=>{ynTab=k;ynDraw()});b.append(h('span','ic',ic),h('span',null,lb));tb.append(b);
+  });
+  const x=h('button','yntab ynx','✕',()=>closeEl('#yn'));x.setAttribute('aria-label',uh('close'));tb.append(x);d.append(tb);
+  const body=h('div','ynbody');d.append(body);
+  const flash=b=>{d.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),1200)};
+  if(ynTab==='yn'){
+    [['yes','✔',u('yes')],['no','✖',u('no')],['dk','🤷',u('dk')]].forEach(([k,ic,w])=>{const b=h('button','ynb '+k,null,()=>{speak(w);flash(b)});b.append(h('span','ic',ic),h('span',null,w));body.append(b)});
+  }else{
+    const pain=ynTab==='pain';body.append(h('div','ynlab',u(pain?'yn_pain_lo':'yn_well_lo')));
+    const g=h('div','scale');
+    const FP=['😀','🙂','🙂','😐','😐','😕','😟','😣','😖','😫','😭'],FW=['😭','😫','😣','😟','😕','😐','🙂','🙂','😊','😄','😁'];
+    for(let n=0;n<=10;n++){
+      const b=h('button','scb',null,()=>{speak(u(pain?'yn_pain_say':'yn_well_say').replace('{n}',n));flash(b)});
+      b.style.setProperty('--c','hsl('+(pain?120-n*12:n*12)+' 70% 42%)');b.append(h('span','n',String(n)),h('span','f',(pain?FP:FW)[n]));g.append(b);
+    }
+    body.append(g,h('div','ynlab',u(pain?'yn_pain_hi':'yn_well_hi')));
+  }
+}
+
+/* ======================= 🆘 Помощь (Govorim helpMe + сообщение v64) ======================= */
+// WhatsApp понимает только номер с кодом страны (+380…, 00380…); местный номер (0…) — кнопки нет
+function waNum(t){t=String(t||'').trim();if(!t)return '';if(t[0]==='0'&&!t.startsWith('00'))return '';const d=t.replace(/\D/g,'').replace(/^00/,'');return d.length>=8?d:''}
+function msgButtons(txt,red){
+  const m=settings.msg,out=[];if(m==='off'||!String(txt||'').trim())return out;
+  const mk=(lbl,goF)=>h('button','send','✉️ '+lbl,()=>{if(red)sosQuiet();goF()});
+  if(m==='share'){if(navigator.share)out.push(mk(uh('msg_send'),()=>{navigator.share({text:txt}).catch(()=>{})}));return out}
+  (settings.sos||[]).forEach(c=>{
+    if(!c||!c.t)return;
+    if(m==='wa'){const n=waNum(c.t);if(!n)return;out.push(mk('WhatsApp'+(c.n?': '+c.n:''),()=>{window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener')}))}
+    else if(m==='sms')out.push(mk('SMS'+(c.n?': '+c.n:''),()=>{location.href='sms:'+c.t.replace(/[^\d+]/g,'')+'?body='+encodeURIComponent(txt)}));
+  });
+  return out;
+}
+const SOS={tm:null,place:''};
+function sosQuiet(){clearInterval(SOS.tm);SOS.tm=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(_){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}const d=$('#sos');if(d)d.classList.remove('pulse')}
+function sosText(){return u('helpSay')+(SOS.place?'\n'+u('sos_where')+' '+SOS.place:'')}
+function sosOpen(){
+  closeEl('#sos');cvStopAll();SOS.place='';
+  const d=h('div','ov pulse');d.id='sos';d.setAttribute('role','alertdialog');document.body.append(d);
+  // сигнал: по умолчанию вибрация и мигающая рамка (без белых вспышек), звук — настройкой
+  const sig=()=>{try{navigator.vibrate&&navigator.vibrate([500,250,500,250,900])}catch(_){}if(settings.sosSound)speak(u('helpSay'),1,true)};
+  sig();SOS.tm=setInterval(sig,6000);
+  sosDraw();
+}
+function sosDraw(){
+  const d=$('#sos');if(!d)return;d.textContent='';
+  d.append(h('div','big','🆘'),h('div','big ht',u('helpTxt')));
+  const cs=(settings.sos||[]).filter(c=>c&&c.t);
+  cs.forEach(c=>{const a=h('a','call','📞 '+uh('sos_call')+(c.n?': '+c.n:''));a.href='tel:'+c.t;a.addEventListener('click',sosQuiet);d.append(a)});
+  const mb=msgButtons(sosText(),true);
+  if(mb.length){d.append(h('div','msgt',sosText()));mb.forEach(b=>d.append(b))}
+  if(!cs.length)d.append(h('p','note',uh('sos_nobody')));
+  if(settings.msg!=='off'&&navigator.geolocation)d.append(h('button','pl',uh('sos_place'),sosPlace));
+  d.append(h('button','cdb',uh('sos_card'),()=>{sosQuiet();cardOpen()}),h('button','cdb x',uh('sos_cancel'),sosClose));
+}
+function sosPlace(){
+  const b=$('#sos .pl');if(b){b.textContent=uh('sos_placing');b.disabled=true}
+  try{navigator.geolocation.getCurrentPosition(p=>{
+    const la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5);
+    SOS.place='https://maps.google.com/?q='+la+','+lo;sosDraw();toast(uh('sos_placed'));
+  },()=>{sosDraw();toast(uh('sos_noplace'))},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(_){sosDraw();toast(uh('sos_noplace'))}
+}
+function sosClose(){sosQuiet();closeEl('#sos')}
+
+/* ======================= 🪪 Карточка (MyVoice cardOpen + v6 вид + v12 PDF) ======================= */
+const cardMain=()=>String(settings.card.main||'').trim()||u('c_main_'+(settings.profile||'hoh'));
+function cardText(){const c=settings.card,p=[cardMain(),u('c_slow')+'.'];if(c.name.trim())p.push(u('c_name')+': '+c.name.trim()+'.');return p.join(' ')}
+function cardOpen(){
+  closeEl('#card');
+  const c=settings.card,d=h('div','ov'+(c.theme==='app'?' app':''));d.id='card';d.setAttribute('role','dialog');
+  d.append(h('div','cdh','🪪 '+u('c_title')),h('div','cdmain',cardMain()),h('div','cdx',u('c_slow')));
+  d.append(h('button','wrb',u('c_deaf'),()=>writeOpen()));
+  const fld=(k,v)=>{if(!String(v||'').trim())return;const r=h('div','cdf');r.append(h('div','cdl',u(k)),h('div','cdv',String(v).trim()));d.append(r)};
+  fld('c_name',c.name);fld('c_dx',c.dx);fld('c_meds',c.meds);fld('c_allergy',c.allergy);
+  if(c.sos){const ph=(settings.sos||[]).filter(x=>x&&x.t);if(ph.length){const r=h('div','cdf');r.append(h('div','cdl',u('c_contacts')));ph.forEach(x=>{const a=h('a','cdtel','📞 '+(x.n?x.n+': ':'')+x.t);a.href='tel:'+x.t;r.append(a)});d.append(r)}}
+  fld('c_notes',c.notes);
+  if(!c.name.trim()&&!c.dx.trim()&&!c.meds.trim()&&!c.allergy.trim())d.append(h('p','cdnote',uh('c_fill')));
+  const r=h('div','row');
+  r.append(h('button','cdb rd',uh('c_read'),()=>speak(cardText())),h('button','cdb pdf',uh('c_pdf'),()=>savePdf()),h('button','cdb x',uh('close'),()=>closeEl('#card')));
+  d.append(r);document.body.append(d);
+}
+// PDF A4 без печати (MyVoice v12): лист рисуется на canvas, JPEG → одностраничный PDF вручную
+const PDF_MM=150/25.4,PDF_FONT='system-ui,Roboto,Arial,sans-serif';
+function pdfCanvas(){const c=document.createElement('canvas');c.width=Math.round(210*PDF_MM);c.height=Math.round(297*PDF_MM);const x=c.getContext('2d');x.scale(PDF_MM,PDF_MM);x.fillStyle='#fff';x.fillRect(0,0,210,297);x.fillStyle='#000';x.strokeStyle='#000';return {c,x}}
+function pdfFont(x,sz,b){x.font=(b?'bold ':'')+sz+'px '+PDF_FONT}
+function pdfLines(x,txt,maxW){const out=[];String(txt||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width<=maxW||!line)line=t;else{out.push(line);line=w}});out.push(line)});return out}
+function pdfText(x,txt,x0,y,maxW,sz,b,lh){pdfFont(x,sz,b);lh=lh||sz*1.25;pdfLines(x,txt,maxW).forEach(l=>{y+=lh;x.fillText(l,x0,y-lh*0.22)});return y}
+function pdfBox(x,x0,y0,w,hh,lw,dash){x.save();x.lineWidth=lw||0.4;if(dash)x.setLineDash(dash);x.strokeRect(x0,y0,w,hh);x.restore()}
+function pdfFields(keys){const c=settings.card,out=[];keys.forEach(k=>{if(k==='sos'){if(!c.sos)return;const ph=(settings.sos||[]).filter(s=>s&&s.t);if(ph.length)out.push([u('c_contacts'),ph.map(s=>(s.n?s.n+': ':'')+s.t).join('\n')]);return}const v=String(c[k]||'').trim();if(v)out.push([u({name:'c_name',dx:'c_dx',meds:'c_meds',allergy:'c_allergy',notes:'c_notes'}[k]),v])});return out}
+function pdfDrawCard(x){
+  const L=12,W=186,main=cardMain();let y=12;const top=y;
+  y=pdfText(x,'🪪 '+u('c_title'),L+6,y+3,W-12,7,true,8.5);
+  y=pdfText(x,main,L+6,y+2,W-12,7.5,true,9.2);
+  y=pdfText(x,u('c_slow'),L+6,y+2,W-12,6,true,7.4);
+  y=pdfText(x,u('c_deaf').replace(/^✍️ /,''),L+6,y+1,W-12,5.5,false,6.8)+2;
+  pdfFields(['name','dx','meds','allergy','sos','notes']).forEach(([l,v])=>{y=pdfText(x,l,L+6,y+1,W-12,3.8,false,4.8);y=pdfText(x,v,L+6,y,W-12,5.5,true,6.8)});
+  y+=5;x.save();x.lineWidth=0.8;x.beginPath();x.roundRect?x.roundRect(L,top,W,y-top,3):x.rect(L,top,W,y-top);x.stroke();x.restore();
+  y+=8;y=pdfText(x,'✂ '+uh('pr_cut'),L,y,W,3.8,false,4.8)+2;
+  const hw=85,hh=54;
+  const half=(y0,fill)=>{x.save();x.beginPath();x.rect(L,y0,hw,hh);x.clip();fill(y0);x.restore();pdfBox(x,L,y0,hw,hh,0.4,[2,1.5])};
+  half(y,y0=>{let yy=pdfText(x,'🪪 '+u('c_title'),L+3,y0+1,hw-6,4.2,true,5.2);yy=pdfText(x,main,L+3,yy+0.5,hw-6,3.8,true,4.7);yy=pdfText(x,u('c_slow'),L+3,yy+0.5,hw-6,3.3,false,4.2);pdfFields(['name']).forEach(([l,v])=>{yy=pdfText(x,l,L+3,yy+1,hw-6,2.8,false,3.5);yy=pdfText(x,v,L+3,yy,hw-6,3.5,true,4.4)})});
+  half(y+hh,y0=>{let yy=y0+1;const f=pdfFields(['dx','meds','allergy','sos','notes']);if(!f.length)yy=pdfText(x,main,L+3,yy,hw-6,3.6,true,4.5);f.forEach(([l,v])=>{yy=pdfText(x,l,L+3,yy+0.6,hw-6,2.8,false,3.5);yy=pdfText(x,v,L+3,yy,hw-6,3.5,true,4.4)})});
+}
+function pdfFromJpeg(jpg,w,hh){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=p=>{const b=typeof p==='string'?enc.encode(p):p;parts.push(b);len+=b.length};
+  const obj=(n,body,stream)=>{offs[n]=len;put(n+' 0 obj\n'+body);if(stream){put('\nstream\n');put(stream);put('\nendstream')}put('\nendobj\n')};
+  put('%PDF-1.4\n%AAAA\n');const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>');
+  obj(4,'<</Type/XObject/Subtype/Image/Width '+w+'/Height '+hh+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>',jpg);
+  obj(5,'<</Length '+cs.length+'>>',cs);
+  const xr=len;let t='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(t+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function savePdf(){
+  try{
+    const {c,x}=pdfCanvas();pdfDrawCard(x);
+    x.setTransform(1,0,0,1,0,0);x.font='18px '+PDF_FONT;x.fillStyle='#000';x.textAlign='right';
+    x.fillText(uh('title')+' · bispalov.github.io/SeeSay',c.width-Math.round(12*PDF_MM),c.height-Math.round(8*PDF_MM));
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+    const pdf=pdfFromJpeg(new Uint8Array(await blob.arrayBuffer()),c.width,c.height);
+    const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download='SeeSay-card.pdf';document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(uh('pdf_saved'),5000);
+  }catch(_){toast(uh('pdf_err'))}
+}
+
+/* ======================= 📅 Сегодня (SpeechRehab v94: карточка, календарь, «Мои события») ======================= */
+function dayNow(){try{if(window.__dayNow)return new Date(window.__dayNow+(Date.now()-(window.__dayNowSet||Date.now())))}catch(_){}return new Date()}
+const dayMid=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const dayDiff=(a,b)=>Math.round((dayMid(a)-dayMid(b))/86400000);
+const pad2=n=>String(n).padStart(2,'0');
+const dayYmd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const dayPart=hh=>hh>=5&&hh<12?'morning':hh>=12&&hh<17?'day':hh>=17&&hh<23?'evening':'night';
+const daySeason=m=>(m===11||m<=1)?'winter':m<=4?'spring':m<=7?'summer':'autumn';
+const PART_E={morning:'🌅',day:'☀️',evening:'🌆',night:'🌙'},SEASON_E={winter:'❄️',spring:'🌱',summer:'🌞',autumn:'🍂'};
+function dayFacts(d){d=d||dayNow();return {d,wd:d.getDay(),day:d.getDate(),mon:d.getMonth(),year:d.getFullYear(),hh:d.getHours(),mi:d.getMinutes(),part:dayPart(d.getHours()),season:daySeason(d.getMonth())}}
+function dayDate(day,mon){const t=DAY[lang];return lang==='en'?t.monG[mon]+' '+day:day+' '+t.monG[mon]}
+function evLoad(){const a=ld('ss.day.ev',[]);return Array.isArray(a)?a.filter(x=>x&&typeof x.t==='string'&&x.t.trim()&&['once','week','year','day'].includes(x.k)):[]}
+function evSave(a){sv('ss.day.ev',a.slice(0,100))}
+function evNext(ev,now){
+  const t0=dayMid(now);
+  if(ev.k==='once'){const d=new Date(String(ev.d)+'T00:00:00');if(isNaN(d))return null;return d>=t0?d:null}
+  if(ev.k==='week'){const w=+ev.d;if(!(w>=0&&w<=6))return null;const d=new Date(t0);d.setDate(d.getDate()+((w-d.getDay()+7)%7));return d}
+  if(ev.k==='year'){const m=/^(\d{1,2})-(\d{1,2})$/.exec(String(ev.d));if(!m)return null;let d=new Date(t0.getFullYear(),+m[1]-1,+m[2]);if(d<t0)d=new Date(t0.getFullYear()+1,+m[1]-1,+m[2]);return d}
+  if(ev.k==='day')return t0;return null;
+}
+const evLabel=ev=>ev.t+(ev.tm?DAY[lang].at+ev.tm:'');
+function evOn(date){return evLoad().filter(ev=>{const n=evNext(ev,date);return n&&dayDiff(n,date)===0})}
+function daySentence(f){const t=DAY[lang];return t.say.replace('{w}',t.wd[f.wd]).replace('{d}',dayDate(f.day,f.mon)).replace('{y}',f.year)+' '+t.sayPart.replace('{p}',t.parts[f.part]).replace('{S}',cap(t.seasons[f.season]))}
+function daySay(){
+  const f=dayFacts(),t=DAY[lang],p=[daySentence(f)];
+  const e0=evOn(f.d),e1=evOn(new Date(dayMid(f.d).getTime()+86400000+3600000));
+  if(e0.length)p.push(t.evToday+' '+e0.map(evLabel).join(', ')+'.');if(e1.length)p.push(t.evTomor+' '+e1.map(evLabel).join(', ')+'.');
+  speak(p.join(' '));
+}
+function dayCalendar(f){
+  const t=DAY[lang],box=h('div','dcal');const first=new Date(f.year,f.mon,1),days=new Date(f.year,f.mon+1,0).getDate();
+  box.append(h('div','h',cap(t.mon[f.mon])+' '+f.year));
+  const g=h('div','g');[1,2,3,4,5,6,0].forEach(w=>g.append(h('div','w'+(w===f.wd?' now':'')+(w===0||w===6?' we':''),t.wdS[w])));
+  for(let i=0;i<(first.getDay()+6)%7;i++)g.append(h('div','e'));
+  const evd=new Set();evLoad().forEach(ev=>{if(ev.k==='day')return;for(let d=1;d<=days;d++){const dt=new Date(f.year,f.mon,d),n=evNext(ev,dt);if(n&&dayDiff(n,dt)===0)evd.add(d)}});
+  for(let d=1;d<=days;d++){const wd=new Date(f.year,f.mon,d).getDay();g.append(h('div','d'+(d===f.day?' today':'')+(wd===0||wd===6?' we':'')+(evd.has(d)?' ev':''),String(d)))}
+  box.append(g);return box;
+}
+function dayFit(){document.querySelectorAll('.dwd').forEach(e=>{e.style.fontSize='';let fs=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+1&&fs>16&&n++<60){fs-=1;e.style.fontSize=fs+'px'}})}
+function drawToday(m){
+  const t=DAY[lang],f=dayFacts();
+  const c=h('div','dcard');
+  c.append(h('div','dwd',cap(t.wd[f.wd])),h('div','ddt',dayDate(f.day,f.mon)+' '+f.year));
+  const ps=h('div','dps',PART_E[f.part]+' '+cap(t.parts[f.part])+' · '+SEASON_E[f.season]+' '+cap(t.seasons[f.season])+' · ');ps.append(h('span','clk',pad2(f.hh)+':'+pad2(f.mi)));c.append(ps);
+  const e0=evOn(f.d),e1=evOn(new Date(dayMid(f.d).getTime()+86400000+3600000));
+  if(e0.length)c.append(h('div','dev','📌 '+t.evToday+' '+e0.map(evLabel).join(', ')));
+  if(e1.length)c.append(h('div','dev tom','🔜 '+t.evTomor+' '+e1.map(evLabel).join(', ')));
+  m.append(c);
+  const r=h('div','row');r.append(h('button','ok listen',uh('listen'),daySay),h('button','evb',uh('ev_btn'),()=>go('ev')));m.append(r);
+  m.append(dayCalendar(f));
+  requestAnimationFrame(dayFit);
+}
+setInterval(()=>{if(scr==='today'){const k=$('.clk');if(k){const f=dayFacts();k.textContent=pad2(f.hh)+':'+pad2(f.mi)}}},20000);
+let evMsg='';
+function drawEv(m){
+  const t=DAY[lang],now=dayNow();
+  m.append(h('button','evback',uh('ev_back'),()=>go('today')),h('p','note',uh('ev_note')));
+  const fm=h('div','evf');
+  const lab=(txt,ctl)=>{const g=h('div','fl');const l=h('label',null,txt);l.htmlFor=ctl.id;g.append(l,ctl);fm.append(g);return g};
+  const inp=h('input');inp.type='text';inp.id='evText';inp.maxLength=60;inp.autocomplete='off';lab(uh('ev_text'),inp);
+  const kind=h('select');kind.id='evKind';['once','week','year','day'].forEach(k=>{const o=h('option',null,uh('k_'+k));o.value=k;kind.append(o)});lab(uh('ev_kind'),kind);
+  const date=h('input');date.type='date';date.id='evDate';date.value=dayYmd(now);const gD=lab(uh('ev_date'),date);
+  const ws=h('select');ws.id='evWday';[1,2,3,4,5,6,0].forEach(w=>{const o=h('option',null,cap(t.wd[w]));o.value=String(w);ws.append(o)});ws.value=String(now.getDay());const gW=lab(uh('ev_wday'),ws);
+  const tm=h('input');tm.type='time';tm.id='evTime';lab(uh('ev_time'),tm);
+  const sync=()=>{const k=kind.value;gD.hidden=!(k==='once'||k==='year');gW.hidden=k!=='week'};kind.onchange=sync;sync();
+  fm.append(h('button','ok evadd',uh('ev_add'),()=>{
+    const txt=inp.value.replace(/\s+/g,' ').trim(),k=kind.value;let d='';
+    if(k==='once')d=date.value;else if(k==='year')d=date.value?date.value.slice(5):'';else if(k==='week')d=ws.value;
+    if(!txt||((k==='once'||k==='year')&&!d)){evMsg=uh('ev_bad');render();const i2=$('#evText');if(i2)i2.value=txt;return}
+    const a=evLoad();a.push({t:txt,k,d,tm:tm.value||''});evSave(a);evMsg='';render();
+  }));
+  m.append(fm);
+  if(evMsg)m.append(h('p','note evmsg',evMsg));
+  const list=evLoad();if(!list.length)m.append(h('p','note',uh('ev_none')));
+  list.forEach((ev,i)=>{
+    const n=evNext(ev,now);let when;
+    if(ev.k==='day')when=uh('every');else if(ev.k==='week')when=uh('everyW')+' '+t.wd[+ev.d];
+    else if(ev.k==='year'){const mm=/^(\d{1,2})-(\d{1,2})$/.exec(ev.d)||[];when=uh('everyY')+' '+dayDate(+mm[2],+mm[1]-1)}
+    else{const d=new Date(ev.d+'T00:00:00');when=isNaN(d)?ev.d:t.wd[d.getDay()]+', '+dayDate(d.getDate(),d.getMonth())+(n?'':' — '+uh('ev_past'))}
+    const r=h('div','evi'+(n?'':' past'));const tx=h('div','t');tx.append(h('b',null,ev.t),h('span',null,' — '+when+(ev.tm?t.at+ev.tm:'')));
+    r.append(tx,h('button','del','✖',()=>{if(!confirm(uh('ev_del')+'\n'+ev.t))return;const a=evLoad();a.splice(i,1);evSave(a);render()}));m.append(r);
+  });
+}
+/* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (Govorim v72, MyVoice v4) ======================= */
+const SG=['main','home','conv','say','sos','card','touch','data','about'];
+let settG='main';
+const yesNo=v=>v?uh('on'):uh('off');
+function settSum(g){
+  const s=settings;
+  if(g==='main')return (s.profile?uh('pf_'+s.profile):'—')+' · '+LANG_NAME[lang];
+  if(g==='home')return TOOLS.filter(t=>s.tiles[t]).map(t=>TOOL_E[t]).join(' ')+' · '+uh('sz_'+s.size).replace(/ \(.*$/,'');
+  if(g==='conv')return '⟳ '+yesNo(s.flip)+' · 🎤 '+yesNo(s.autoListen)+' · 🕘 '+(+s.hist?s.hist:uh('off'));
+  if(g==='say')return uh('rt')[s.rate]+(s.autoBig?' · 👁':'');
+  if(g==='sos'){const n=s.sos.filter(c=>c.t).map(c=>c.n||c.t);return (n.length?'📞 '+n.join(', '):'—')+(s.msg!=='off'?' · ✉️ '+uh('msg_'+s.msg).replace(/ \(.*$/,''):'')}
+  if(g==='card')return s.card.name.trim()||'—';
+  if(g==='touch')return uh('sel_'+s.selMode)+(s.tapSound?' · 🔊 '+uh('tap_'+s.tapSound):'');
+  if(g==='data')return '';
+  if(g==='about')return uh('title')+' · v'+APP_VERSION;
+  return '';
+}
+function settOpen(g){if(g)settG=g;closeEl('#sett');const d=h('div','modal');d.id='sett';d.setAttribute('role','dialog');document.body.append(d);settDraw()}
+function closeSett(){const d=$('#sett');if(!d)return;const a=document.activeElement;if(a&&a.blur)a.blur();d.remove();render()}
+function settDraw(keepScroll){
+  const d=$('#sett');if(!d)return;const sc=keepScroll?d.scrollTop:0;d.textContent='';
+  const hd=h('div','mh');hd.append(h('h2',null,'⚙️ '+uh('set')),h('button','x',uh('close'),closeSett));d.append(hd);
+  SG.forEach(g=>{
+    const box=h('div','sg'+(settG===g?' open':''));box.dataset.g=g;
+    const hb=h('button','sgh',null,()=>{settG=settG===g?'':g;settDraw(true);const b=$('#sett .sg[data-g="'+g+'"]');if(b&&settG===g)b.scrollIntoView({block:'nearest'})});
+    hb.append(h('span','n',(settG===g?'▼ ':'▶ ')+uh('g_'+g)),h('span','s',settSum(g)));box.append(hb);
+    if(settG===g){const b=h('div','sgb');SB[g](b);box.append(b)}
+    d.append(box);
+  });
+  d.scrollTop=sc;
+}
+// Сводка в заголовке меняется текстом, а не заменой узла — первое касание другой группы не теряется (Govorim v72)
+function settHeads(){document.querySelectorAll('#sett .sg').forEach(b=>{const s=b.querySelector('.sgh .s');const t=settSum(b.dataset.g);if(s&&s.textContent!==t)s.textContent=t})}
+function changed(redraw){saveSettings();settHeads();if(redraw)settDraw(true)}
+const F={
+  sel(b,id,label,opts,get,set,note){const l=h('label','fl');const t=h('span',null,label);const s=h('select');s.id=id;opts.forEach(([v,x])=>{const o=h('option',null,x);o.value=String(v);s.append(o)});s.value=String(get());s.addEventListener('change',()=>set(s.value));l.append(t,s);if(note)l.append(h('span','fn',note));b.append(l);return s},
+  chk(b,id,label,get,set){const l=h('label','fc');const c=h('input');c.type='checkbox';c.id=id;c.checked=!!get();c.addEventListener('change',()=>set(c.checked));l.append(c,h('span',null,label));b.append(l);return c},
+  txt(b,id,label,get,set,type,area){const l=h('label','fl');const i=area?h('textarea'):h('input');if(!area)i.type=type||'text';else i.rows=2;i.id=id;i.value=get()||'';i.addEventListener('input',()=>set(i.value));i.addEventListener('change',()=>set(i.value));l.append(h('span',null,label),i);b.append(l);return i},
+  btn(b,id,label,on,cls){const x=h('button',cls||null,label,on);x.id=id;b.append(x);return x}
+};
+const SB={
+  main(b){
+    F.sel(b,'setLang',uh('s_lang'),LANGS.map(l=>[l,LANG_NAME[l]]),()=>lang,v=>{setLang(v);settDraw(true)});
+    F.sel(b,'setUi',uh('s_ui'),[['auto',uh('s_uiauto')],...LANGS.map(l=>[l,LANG_NAME[l]])],()=>settings.uiLang,v=>{settings.uiLang=v;changed(true);render()});
+    F.sel(b,'setProfile',uh('s_profile'),['hoh','deaf','mute','both','simple'].map(p=>[p,uh('pf_'+p)]),()=>settings.profile||'hoh',v=>{
+      settings.profile=v;if(confirm(uh('pf_apply')))profileApply(v);changed(true);render()});
+    F.sel(b,'setHome',uh('s_home'),[['tools',uh('hm_tools')],['conv',uh('hm_conv')]],()=>settings.home,v=>{settings.home=v;changed();scr=homeScr();render()});
+    F.sel(b,'setTheme',uh('s_theme'),[['dark',uh('th_dark')],['light',uh('th_light')]],()=>settings.theme,v=>{settings.theme=v;changed();applyTheme()});
+    F.btn(b,'setupAgain',uh('s_setup'),()=>{closeSett();setupOpen()});
+  },
+  home(b){
+    b.append(h('span','fl',uh('s_tiles')));const g=h('div','chk');
+    settings.order.forEach(t=>F.chk(g,'setTile_'+t,TOOL_E[t]+' '+uh('t_'+t),()=>settings.tiles[t],v=>{settings.tiles[t]=v?1:0;changed();render()}));b.append(g);
+    F.sel(b,'setSize',uh('s_size'),['s','m','l','xl'].map(x=>[x,uh('sz_'+x)]),()=>settings.size,v=>{settings.size=v;changed();render()});
+    F.chk(b,'setStrip',uh('s_strip'),()=>settings.strip,v=>{settings.strip=v;changed();render()});
+    F.chk(b,'setResume',uh('s_resume'),()=>settings.resume,v=>{settings.resume=v;changed()});
+  },
+  conv(b){
+    F.chk(b,'setFlip',uh('s_flip'),()=>settings.flip,v=>{settings.flip=v;changed();render()});
+    F.chk(b,'setAutoLis',uh('s_autolis'),()=>settings.autoListen,v=>{settings.autoListen=v;changed()});
+    F.chk(b,'setMeBtn',uh('s_mebtn'),()=>settings.meBtn,v=>{settings.meBtn=v;changed();render()});
+    F.chk(b,'setCvKb',uh('s_cvkb'),()=>settings.cvKb,v=>{settings.cvKb=v;KB.conv.open=v;changed();render()});
+    F.sel(b,'setSubSize',uh('s_subsize'),uh('size_n').map((x,i)=>[i,x]),()=>settings.subSize,v=>{settings.subSize=+v;changed();render()});
+    F.sel(b,'setHist',uh('s_hist'),[[0,uh('h_0')],[50,uh('h_50')],[200,uh('h_200')]],()=>+settings.hist||0,v=>{settings.hist=+v;if(!+v){try{localStorage.removeItem('ss.conv')}catch(_){}}changed()});
+    const c=F.chk(b,'setClipAuto',uh('s_clipauto'),()=>settings.clipAuto,v=>{settings.clipAuto=v;changed();
+      if(v&&navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{const x=clipClean(t);if(x)try{localStorage.setItem('ss.clipLast',clipHash(x))}catch(_){}}).catch(()=>{})});
+  },
+  say(b){
+    F.sel(b,'setRate',uh('s_rate'),uh('rt').map((x,i)=>[i,x]),()=>settings.rate,v=>{settings.rate=+v;changed()});
+    const vs=getVoices().filter(v=>voiceOk(v));
+    F.sel(b,'setVoice',uh('s_voice'),[['',uh('s_vauto')],...vs.map(v=>[v.voiceURI,v.name+(v.localService===false?' ☁':'')])],()=>(settings.voices||{})[lang]||'',v=>{settings.voices[lang]=v;changed()});
+    F.btn(b,'setTest',uh('s_test'),()=>speak(u('s_test_t'),1,true));
+    F.chk(b,'setAutoBig',uh('s_autobig'),()=>settings.autoBig,v=>{settings.autoBig=v;changed()});
+    F.chk(b,'setVHint',uh('s_vhint'),()=>settings.voiceHint,v=>{settings.voiceHint=v;changed()});
+  },
+  sos(b){
+    [0,1].forEach(i=>{
+      b.append(h('span','fl','👤 '+uh('s_contact')+' '+(i+1)));
+      F.txt(b,'setSosN'+i,uh('s_sosn'),()=>settings.sos[i].n,v=>{settings.sos[i].n=v.trim();changed()});
+      F.txt(b,'setSosT'+i,uh('s_sost'),()=>settings.sos[i].t,v=>{settings.sos[i].t=v.replace(/[^\d+*#]/g,'');changed();msgNote()},'tel');
+    });
+    const opts=[['off',uh('msg_off')],['wa',uh('msg_wa')],['sms',uh('msg_sms')]];if(navigator.share)opts.push(['share',uh('msg_share')]);
+    F.sel(b,'setMsg',uh('s_msg'),opts,()=>settings.msg,v=>{settings.msg=v;changed();msgNote()});
+    const n=h('p','fn');n.id='msgNote';b.append(n);msgNote();
+    F.chk(b,'setSosSound',uh('s_sossound'),()=>settings.sosSound,v=>{settings.sosSound=v;changed()});
+  },
+  card(b){
+    F.txt(b,'setCMain',uh('s_cmain'),()=>settings.card.main,v=>{settings.card.main=v;changed()},null,true).placeholder=cardMain();
+    [['setCName','s_cname','name'],['setCDx','s_cdx','dx'],['setCMeds','s_cmeds','meds'],['setCAllergy','s_callergy','allergy'],['setCNotes','s_cnotes','notes']]
+      .forEach(([id,k,f])=>F.txt(b,id,uh(k),()=>settings.card[f],v=>{settings.card[f]=v;changed()}));
+    F.chk(b,'setCSos',uh('s_csos'),()=>settings.card.sos,v=>{settings.card.sos=v;changed()});
+    F.sel(b,'setCTheme',uh('s_ctheme'),[['light',uh('ct_light')],['app',uh('ct_app')]],()=>settings.card.theme,v=>{settings.card.theme=v;changed()});
+    F.btn(b,'setCShow',uh('s_cshow'),()=>{closeSett();cardOpen()});
+    F.btn(b,'setCPdf',uh('c_pdf'),()=>savePdf());
+  },
+  touch(b){
+    F.sel(b,'setSel',uh('s_sel'),['tap','hold','dwell'].map(x=>[x,uh('sel_'+x)]),()=>settings.selMode,v=>{settings.selMode=v;changed(true)});
+    if(settings.selMode==='dwell')F.sel(b,'setDwell',uh('s_dwell'),[800,1200,1600,2000,3000].map(x=>[x,(x/1000).toLocaleString(uiL())+' s']),()=>settings.dwellMs,v=>{settings.dwellMs=+v;changed()});
+    F.chk(b,'setVib',uh('s_vib'),()=>settings.vib,v=>{settings.vib=v;changed()});
+    F.sel(b,'setTap',uh('s_tap'),[0,1,2].map(x=>[x,uh('tap_'+x)]),()=>settings.tapSound,v=>{settings.tapSound=+v;changed();if(+v)tapClick(+v)},uh('s_tapnote'));
+  },
+  data(b){
+    F.btn(b,'bSave',uh('b_save'),backupSave);
+    const fi=h('input');fi.type='file';fi.accept='.json,application/json';fi.id='bFile';fi.hidden=true;fi.addEventListener('change',()=>{if(fi.files[0])backupLoad(fi.files[0]);fi.value=''});
+    b.append(fi);F.btn(b,'bLoad',uh('b_load'),()=>fi.click());
+    b.append(h('p','fn',uh('b_note')));
+  },
+  about(b){const x=h('div');x.id='aboutBox';b.append(x);aboutRender(x)}
+};
+function msgNote(){
+  const el=$('#msgNote');if(!el)return;
+  const bad=settings.msg==='wa'&&settings.sos.some(c=>c.t&&!waNum(c.t));
+  el.textContent=bad?uh('msg_wa_bad'):'';el.hidden=!bad;
+}
+function profileApply(p){const v=PROFILES[p];if(!v)return;Object.entries(v).forEach(([k,x])=>{settings[k]=Array.isArray(x)?x.slice():x&&typeof x==='object'?Object.assign({},x):x});settings.profile=p;KB.conv.open=!!settings.cvKb;saveSettings()}
+function setLang(nl){
+  if(!LANGS.includes(nl)||nl===lang)return;
+  draftSave();lang=nl;try{localStorage.setItem('ss.lang',nl)}catch(_){}
+  draftLoad();tyModelC=null;lexLoad(nl);KB.say.undo=KB.conv.undo=null;
+  if(CV.rec){cvStopRec();if(CV.on&&!CV.paused)cvRun()}
+  render();brwCheck();
+}
+/* ℹ️ О приложении (Govorim v62) */
+function authorGh(){if(APP_AUTHOR_GH)return APP_AUTHOR_GH;const m=/^([\w-]+)\.github\.io$/i.exec(location.hostname);return m?m[1]:''}
+function aboutRender(x){
+  x.textContent='';const a=authorGh();
+  x.append(h('p',null,uh('title')+' · '+uh('ab_ver')+': '+APP_VERSION),h('p','fn',uh('ab_desc')),h('p','fn',uh('ab_f')));
+  if(a){const l1=h('a',null,uh('ab_author').replace('{a}',a));l1.href='https://github.com/'+a;l1.target='_blank';l1.rel='noopener';
+    const l2=h('a',null,uh('ab_src'));l2.href='https://github.com/'+a+'/SeeSay';l2.target='_blank';l2.rel='noopener';x.append(l1,l2)}
+  const c=brwCaps();
+  x.append(h('p','fn abbrw',uh('ab_brw')+' '+uh('ab_sr')+' '+(c.sr===2?'✔':c.sr===1?'— '+uh('ab_part'):'✖')+', '+uh('ab_tts')+' '+(c.tts?'✔':'✖')));
+  x.append(h('p','fn',uh('ab_lic')));
+}
+/* 💾 Копия данных: все ключи ss. (app:'seesay') */
+function backupSave(){
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.'))data[k]=localStorage.getItem(k)}
+  const j=JSON.stringify({app:'seesay',v:APP_VERSION,date:new Date().toISOString(),data},null,1);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='seesay-backup-'+dayYmd(new Date())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  toast(uh('saved'));
+}
+function backupLoad(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    let o=null;try{o=JSON.parse(r.result)}catch(_){}
+    if(!o||o.app!=='seesay'||!o.data||typeof o.data!=='object'){toast(uh('b_bad'));return}
+    const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.'))old.push(k)}
+    old.forEach(k=>localStorage.removeItem(k));
+    Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('ss.')&&typeof v==='string')try{localStorage.setItem(k,v)}catch(_){}});
+    settings=loadSettings();lang=LANGS.includes(localStorage.getItem('ss.lang'))?localStorage.getItem('ss.lang'):lang;
+    applyTheme();draftLoad();tyModelC=null;KB.conv.open=!!settings.cvKb;settDraw(true);render();toast(uh('b_loaded'));
+  };
+  r.readAsText(file);
+}
+
+/* ======================= ❓ Справка: оглавлением и по экрану (Govorim v66) ======================= */
+const helpCtx=()=>HELP_CTX[scr]?scr:null;
+function helpOpen(){drawHelp(helpCtx())}
+function closeHelp(){closeEl('#help')}
+function drawHelp(ctx){
+  closeEl('#help');const d=h('div','modal');d.id='help';d.setAttribute('role','dialog');
+  const L=HELP[uiL()],keys=ctx?HELP_CTX[ctx]:HELP_KEYS;
+  const hd=h('div','mh');hd.append(h('h2',null,ctx?uh('hlp_t')+': '+uh('t_'+(ctx==='ev'?'today':ctx)):uh('hlp_t')),h('button','x',uh('close'),closeHelp));d.append(hd);
+  if(!ctx){d.append(h('p','note',uh('hlp_toc')));const ex=h('button','hexp',uh('hlp_exp'),()=>{const all=[...d.querySelectorAll('details.hi')];const op=!all.every(x=>x.open);all.forEach(x=>x.open=op);ex.textContent=op?uh('hlp_col'):uh('hlp_exp')});d.append(ex)}
+  keys.forEach(k=>{const it=L[HELP_KEYS.indexOf(k)];if(!it)return;const det=h('details','hi');det.dataset.k=k;if(ctx)det.open=true;det.append(h('summary',null,it[0]));it.slice(1).forEach(p=>det.append(h('p',null,p)));d.append(det)});
+  if(ctx)d.append(h('button','hall',uh('hlp_all'),()=>drawHelp(null)));
+  document.body.append(d);
+}
+
+/* ======================= 🚀 Мастер первого запуска (как #setup в MyVoice) ======================= */
+const SU={step:1,open:null};
+function setupOpen(open){SU.step=1;SU.open=open||null;closeEl('#setup');const d=h('div','ov');d.id='setup';d.setAttribute('role','dialog');document.body.append(d);setupDraw()}
+function setupDraw(){
+  const d=$('#setup');if(!d)return;d.textContent='';
+  d.append(h('div','step',uh('su_step').replace('{i}',SU.step)));
+  if(SU.step===1){
+    d.append(h('h2',null,uh('su_lang')));
+    LANGS.forEach(l=>{const b=h('button','opt lg-'+l+(l===lang?' ok':''),null,()=>{if(l!==lang)setLang(l);settings.uiLang='auto';saveSettings();SU.step=2;setupDraw()});b.append(h('span','e',{uk:'🇺🇦',ru:'🗣',en:'🇬🇧'}[l]),h('span',null,LANG_NAME[l]));d.append(b)});
+  }else if(SU.step===2){
+    d.append(h('h2',null,uh('su_q')));
+    [['hoh','👂'],['deaf','🧏'],['mute','🤐'],['both','✍️'],['simple','🌼']].forEach(([p,e])=>{const b=h('button','opt pf-'+p,null,()=>{profileApply(p);SU.step=3;setupDraw()});b.append(h('span','e',e),h('span',null,uh('pf_'+p)));d.append(b)});
+  }else{
+    d.append(h('h2',null,uh('su_home')));
+    [['tools','▦'],['conv','💬']].forEach(([v,e])=>{const b=h('button','opt hm-'+v,null,()=>{settings.home=v;saveSettings();setupDone()});const s=h('span');s.append(h('span',null,uh('hm_'+v).replace(/^\S+ /,'')),h('br'),h('span','note',uh('hm_'+v+'_d')));b.append(h('span','e',e),s);d.append(b)});
+  }
+  if(SU.step>1)d.append(h('button','sback',uh('su_back'),()=>{SU.step--;setupDraw()}));
+  d.append(h('p','note',uh('su_note')));
+}
+function setupDone(){closeEl('#setup');const o=SU.open;SU.open=null;startScreen(o,true);brwCheck()}
+
+/* ======================= Встроенный браузер соцсети и проверка браузера (Govorim v57, v81) ======================= */
+function inAppBrowser(){try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return false}catch(_){}return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|; wv\)/i.test(navigator.userAgent||'')}
+const chromeIntent=()=>{const url=location.href.split('#')[0];return 'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end'};
+function drawIab(){
+  closeEl('#iab');try{if(sessionStorage.getItem('ss.iab.hide'))return}catch(_){}
+  if(!inAppBrowser())return;
+  const android=/Android/i.test(navigator.userAgent),url=location.href.split('#')[0];
+  const d=h('div','iab');d.id='iab';d.setAttribute('role','alert');
+  const top=h('div','top'),r=h('div','row');top.append(h('p',null,uh(android?'iab_t':'iab_ios')));
+  if(android){const a=h('a','go','🌐 '+uh('iab_open'));a.href=chromeIntent();r.append(a)}
+  const cp=h('button','cp',uh('iab_copy'),async()=>{if(await copyText(url))cp.textContent='✔ '+uh('iab_copied')});
+  const x=h('button','x','✕',()=>{try{sessionStorage.setItem('ss.iab.hide','1')}catch(_){}d.remove()});x.setAttribute('aria-label',uh('iab_x'));
+  top.append(x);r.append(cp);d.append(top,r);document.body.prepend(d);
+}
+function brwCaps(){
+  const ua=navigator.userAgent||'',SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const sr=SR?(/SamsungBrowser/i.test(ua)?1:2):0;
+  const tts=!!window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function';
+  let voice=null;if(tts){const vs=getVoices();if(vs.length)voice=vs.some(v=>voiceOk(v))}
+  return {sr,tts,voice,android:/Android/i.test(ua),chrome:/Chrome\//.test(ua)&&!/SamsungBrowser|EdgA|Edg\/|OPR\/|YaBrowser|Firefox|FxiOS|CriOS/.test(ua)};
+}
+function brwIssues(c){const a=[];if(c.sr===0)a.push('sr');else if(c.sr===1)a.push('srPart');if(!c.tts)a.push('tts');else if(c.voice===false)a.push('voice-'+lang);return a.sort()}
+function brwShow(c,is,key){
+  closeEl('#brw');const d=h('div');d.id='brw';d.dataset.key=key;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  const p=h('div','brwp'),ul=h('ul');
+  is.forEach(k=>ul.append(h('li',null,k==='sr'?uh('brw_sr'):k==='srPart'?uh('brw_srp'):k==='tts'?uh('brw_tts'):uh('brw_voice').replace('{l}',LANG_NAME[lang]))));
+  p.append(h('h2',null,'🌐 '+uh('brw_t')),ul,h('p',null,uh('brw_note')));
+  if(c.android&&!c.chrome&&is.some(k=>!k.startsWith('voice-'))){const a=h('a','go','🌐 '+uh('iab_open'));a.href=chromeIntent();p.append(a)}
+  p.append(h('button','ok',uh('brw_ok'),()=>{brwRemember();closeEl('#brw')}));
+  d.append(p);document.body.append(d);armBack();
+}
+function brwRemember(){const d=$('#brw');if(d)try{localStorage.setItem('ss.brw.seen',d.dataset.key||'')}catch(_){}}
+function brwCheck(){
+  if(inAppBrowser()||$('#setup'))return;
+  const goF=()=>{if($('#brw')||$('#setup'))return;const c=brwCaps(),is=brwIssues(c);if(!is.length)return;const key=is.join(',');if((localStorage.getItem('ss.brw.seen')||'')!==key)brwShow(c,is,key)};
+  let empty=false;try{empty=!!window.speechSynthesis&&!getVoices().length}catch(_){}
+  if(!empty){goF();return}
+  let done=false;const f=()=>{if(done)return;done=true;goF()};
+  try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(_){}setTimeout(f,1500);
+}
+
+/* ======================= Запуск ======================= */
+$('#homeBtn').addEventListener('click',()=>go(homeScr()));
+$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'?'say':null));
+$('#helpBtn').addEventListener('click',helpOpen);
+$('#micDot').addEventListener('click',()=>{if(scr!=='conv')go('conv')});
+function startScreen(open,fresh){
+  let s=homeScr();
+  const ls=ld('ss.lastScr',null);
+  if(!fresh&&settings.resume&&ls&&SCREENS.includes(ls.v)&&ls.v!=='ev')s=ls.v;
+  if(open==='conv'||open==='say'||open==='today')s=open;
+  scr=s;KB.conv.open=!!settings.cvKb;render();
+  if(open==='sos')sosOpen();else if(open==='card')cardOpen();else if(open==='yn')ynOpen();
+  if(scr==='conv')cvEnter();
+}
+applyTheme();draftLoad();lexLoad(lang);drawIab();
+(()=>{
+  let open=null;try{open=new URLSearchParams(location.search).get('open')}catch(_){}
+  if(open)try{history.replaceState(null,'',location.pathname)}catch(_){}
+  if(!settings.profile){scr='home';render();setupOpen(open)}
+  else{startScreen(open);setTimeout(brwCheck,400)}
+})();
+addEventListener('resize',()=>{const s=$('#main .kbw');if(s){const T=scr==='conv'?KB.conv:KB.say;kbRefresh(T)}if(scr==='today')dayFit()});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!hadCtl)return;reloaded=true;draftSave();location.reload()});
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
