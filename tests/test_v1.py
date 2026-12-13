@@ -34,22 +34,22 @@ with sync_playwright() as p:
     pg.evaluate("history.back()"); wait(pg, 250)
     check('Back on step 1 keeps the wizard', pg.locator('#setup').count() == 1)
     pg.context.close()
-    EXP = {'hoh': (['conv', 'today', 'say', 'card'], True), 'deaf': (['conv', 'card', 'today'], True), 'mute': (['say', 'yn', 'card', 'conv'], False),
-           'both': (['conv', 'say', 'card'], True), 'simple': (['today', 'conv', 'say', 'sos'], True)}
+    EXP = {'hoh': (['conv', 'snd', 'today', 'say', 'card'], 'listen'), 'deaf': (['conv', 'snd', 'card', 'today'], 'listen'), 'mute': (['say', 'yn', 'card', 'conv'], 'none'),
+           'both': (['conv', 'say', 'snd', 'card'], 'write'), 'simple': (['today', 'conv', 'say', 'sos'], 'listen')}
     for pf, (tiles, lis) in EXP.items():
         for hm in ('tools', 'conv'):
             pg = mk(b, settings={'profile': None}, errors=errors)
             pg.click('#setup .lg-uk'); wait(pg, 80); pg.click(f'#setup .pf-{pf}'); wait(pg, 80); pg.click(f'#setup .hm-{hm}'); wait(pg, 300)
             s = ST(pg)
-            ok = s['profile'] == pf and s['home'] == hm and s['autoListen'] == lis and pg.locator('#setup').count() == 0
+            ok = s['profile'] == pf and s['home'] == hm and s['cvStart'] == lis and 'autoListen' not in s and pg.locator('#setup').count() == 0
             if hm == 'tools':
                 got = pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t)")
                 ok = ok and got == tiles and not pg.locator('#bar').is_hidden() and pg.locator('#tabs').is_hidden()
                 if pf == 'simple': ok = ok and pg.locator('.tile .d').count() == 0
             else:
                 ok = ok and pg.locator('#cvTop').count() == 1 and pg.locator('#tabs').is_visible() and pg.locator('#bar').is_hidden()
-                ok = ok and (pg.evaluate("__srStarts") == (1 if lis else 0))
-            check(f'wizard {pf} + {hm}: values, tiles/screen, mic={lis}', ok)
+                ok = ok and (pg.evaluate("__srStarts") == (1 if lis == 'listen' else 0)) and (pg.locator('#write').count() == (1 if lis == 'write' else 0))
+            check(f'wizard {pf} + {hm}: values, tiles/screen, start={lis}', ok)
             pg.context.close()
     pg = mk(b, settings={'profile': None}, url_q='?open=card', errors=errors)
     check('shortcut at first start: wizard first', pg.locator('#setup').count() == 1 and pg.locator('#card').count() == 0)
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__dayNow=new Date(2026,11,13,9,40).getTime();window.__dayNowSet=Date.now();render()")
     check('Today strip: «📅 Неділя, 13 грудня · ранок»', pg.inner_text('#todayStrip') == '📅 Неділя, 13 грудня · ранок')
     check('bar: Help, Yes/No, Repeat', pg.evaluate("[...document.querySelectorAll('#bar button')].map(b=>b.className).join()") == 'sos,yno,rep')
-    check('no Sounds/Amplifier tiles in v1', pg.locator('.tile.t-snd,.tile.t-amp').count() == 0)
+    check('no Amplifier tile yet (stage 3)', pg.locator('.tile.t-amp').count() == 0)
     pg.click('.qs .q', timeout=500) if pg.locator('.qs .q').count() else None
     pg.click('.tile.t-say'); wait(pg); pg.click('.qs .q >> nth=2'); wait(pg); pg.click('#said .done'); pg.click('#homeBtn'); wait(pg)
     pg.evaluate("window.__spoken=[]"); pg.click('#bar .rep'); wait(pg)
@@ -127,8 +127,8 @@ with sync_playwright() as p:
     check('Back closes full screen', pg.locator('#bigShow').count() == 0 and pg.locator('#cvTop').count() == 1)
     # ✍️ Напишите здесь
     pg.click('#cvTop .wr'); wait(pg)
-    check('✍️ write here: big field with the request', pg.locator('#write textarea').is_visible() and 'Напишіть тут' in pg.inner_text('#write .wt'))
-    pg.fill('#write textarea', 'Ліки на столі'); pg.click('#write .done'); wait(pg)
+    check('✍️ write here: big field with the request', pg.locator('#write .kbf').is_visible() and 'Напишіть тут' in pg.inner_text('#write .wt'))
+    pg.evaluate("DRAFT.wr='Ліки на столі';kbRefresh(KB.wr)"); pg.click('#write .kbsay'); wait(pg)
     check('written text goes into captions', pg.locator('#write').count() == 0 and 'Ліки на столі' in pg.inner_text('#cvSub .wr'))
     # 📋 скопированное
     pg.evaluate("Object.defineProperty(navigator,'clipboard',{value:{readText:()=>Promise.resolve('[13.12, 10:01] Оля: Буду о 5\\n[13.12, 10:02] Оля: купи хліб')},configurable:true})")
@@ -260,7 +260,7 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('#card .pdf')
     dl = d.value; data = open(dl.path(), 'rb').read()
     check('💾 PDF: SeeSay-card.pdf, starts with %PDF, one page', dl.suggested_filename == 'SeeSay-card.pdf' and data[:5] == b'%PDF-' and data.count(b'/Type/Page/') == 1)
-    pg.click('#card .wrb'); wait(pg); pg.fill('#write textarea', 'Ви звідки?'); pg.click('#write .done'); wait(pg)
+    pg.click('#card .wrb'); wait(pg); pg.evaluate("DRAFT.wr='Ви звідки?';kbRefresh(KB.wr)"); pg.click('#write .kbsay'); wait(pg)
     check('«I can’t hear — write here» → text in the conversation', 'Ви звідки?' in pg.inner_text('#cvSub') if pg.locator('#cvSub').count() else False)
     pg.context.close()
 
@@ -289,7 +289,7 @@ with sync_playwright() as p:
     # ===== 9. Настройки =====
     pg = mk(b, errors=errors)
     pg.click('#setBtn'); wait(pg)
-    check('9 setting groups, one open', pg.locator('#sett .sg').count() == 9 and pg.locator('#sett .sg.open').count() == 1)
+    check('10 setting groups, one open', pg.locator('#sett .sg').count() == 10 and pg.locator('#sett .sg.open').count() == 1)
     pg.click('#sett .sg[data-g="sos"] .sgh'); wait(pg)
     pg.click('#setSosN0'); pg.keyboard.type('Оля');
     pg.evaluate("document.querySelector('#sett .sg[data-g=card] .sgh').scrollIntoView({block:'center'})"); wait(pg, 100)
@@ -316,7 +316,7 @@ with sync_playwright() as p:
     s = ST(pg); check('profile change with consent applies its values', s['profile'] == 'mute' and s['cvKb'] is True and s['tiles']['yn'] == 1)
     pg.select_option('#setHome', 'conv'); pg.click('#sett .x'); wait(pg)
     check('home «conversation at once»: tabs', pg.locator('#tabs').is_visible() and pg.locator('#tabs button').count() == 5)
-    pg.click('#tabs .tb-home'); wait(pg); check('«▦ More» shows the tiles', pg.locator('.tile').count() >= 3)
+    pg.click('#tabs button.tb-home'); wait(pg); check('«▦ More» shows the tiles', pg.locator('.tile').count() >= 3)
     pg.context.close()
     # звук и вибрация нажатия, удержание, задержка
     pg = mk(b, settings={'tapSound': 2, 'autoListen': False}, errors=errors)
@@ -353,17 +353,17 @@ with sync_playwright() as p:
     check('foreign backup refused', 'не копія' in pg.inner_text('.toast'))
     pg.click('#sett .sg[data-g="about"] .sgh'); wait(pg)
     ab = pg.inner_text('#aboutBox')
-    check('About: version, links, licence, browser line', 'Версія застосунку: 1' in ab and pg.locator('#aboutBox a[href="https://github.com/bispalov/SeeSay"]').count() == 1 and 'MIT' in ab and 'розпізнавання мовлення ✔' in ab)
+    check('About: version, links, licence, browser line', f'Версія застосунку: {VER}' in ab and pg.locator('#aboutBox a[href="https://github.com/bispalov/SeeSay"]').count() == 1 and 'MIT' in ab and 'розпізнавання мовлення ✔' in ab)
     pg.click('#sett .x')
     for L in ('uk', 'ru', 'en'):
         check(f'help {L}: items = HELP_KEYS', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length"))
     pg.click('#helpBtn'); wait(pg)
-    check('help on home: all items closed', pg.locator('#help details.hi').count() == 18 and pg.locator('#help details.hi[open]').count() == 0)
-    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 18)
+    check('help on home: all items closed', pg.locator('#help details.hi').count() == 19 and pg.locator('#help details.hi[open]').count() == 0)
+    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 19)
     pg.evaluate("history.back()"); wait(pg, 250); check('Back closes help', pg.locator('#help').count() == 0)
     pg.click('.tile.t-conv'); pg.click('#helpBtn'); wait(pg)
     check('help in Conversation: its 4 items open + «All help»', pg.locator('#help details.hi[open]').count() == 4 and pg.locator('#help .hall').count() == 1)
-    pg.click('#help .hall'); check('«All help» → 18', pg.locator('#help details.hi').count() == 18)
+    pg.click('#help .hall'); check('«All help» → 19', pg.locator('#help details.hi').count() == 19)
     pg.context.close()
 
     # ===== 11. Браузер =====
@@ -429,7 +429,7 @@ with sync_playwright() as p:
         ('card', "sosClose();settings.card.theme='app';cardOpen()"), ('today', "closeEl('#card');go('today')"), ('ev', "go('ev')"),
         ('hist', "go('home');histOpen()"), ('help', "closeEl('#hist');drawHelp(null);document.querySelectorAll('#help details').forEach(d=>d.open=true)"),
         ('setup', "closeHelp();setupOpen();SU.step=2;setupDraw()"), ('setup3', "SU.step=3;setupDraw()"),
-    ] + [(f'sett_{g}', f"closeEl('#setup');settOpen('{g}')") for g in ['main', 'home', 'conv', 'say', 'sos', 'card', 'touch', 'data', 'about']] + [
+    ] + [(f'sett_{g}', f"closeEl('#setup');settOpen('{g}')") for g in ['main', 'home', 'conv', 'snd', 'say', 'sos', 'card', 'touch', 'data', 'about']] + [
         ('brw', "closeSett();brwShow({android:true,chrome:false},['sr','tts'],'sr,tts')")]
     for W, H in SIZES:
         for L in ('uk', 'ru', 'en'):

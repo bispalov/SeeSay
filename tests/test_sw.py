@@ -46,7 +46,7 @@ with sync_playwright() as p:
     m = pg.evaluate("fetch('manifest.json').then(r=>r.json())")
     sc = [s['url'] for s in m.get('shortcuts', [])]
     check('manifest: id /SeeSay/, start_url, scope, dark splash', m['id'] == '/SeeSay/' and m['start_url'] == './index.html' and m['scope'] == './' and m['background_color'] == '#12181F' and m['theme_color'] == '#12181F')
-    check('manifest: 4 shortcuts conv/say/sos/card', sc == ['./index.html?open=conv', './index.html?open=say', './index.html?open=sos', './index.html?open=card'])
+    check('manifest: 5 shortcuts conv/snd/say/sos/card', sc == ['./index.html?open=conv', './index.html?open=snd', './index.html?open=say', './index.html?open=sos', './index.html?open=card'])
     # офлайн
     ctx.set_offline(True)
     pg.goto(f'{O}/SeeSay/index.html'); pg.wait_for_timeout(500)

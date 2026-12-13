@@ -39,6 +39,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:c
 #bar,#tabs{display:flex;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card2);border-top:2px solid var(--line);flex:none}
 #bar button,#tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:clamp(12px,3.4vw,15px);line-height:1.1;overflow-wrap:break-word;hyphens:auto}
 #bar .ic,#tabs .ic{font-size:26px;line-height:1}
+#tabs button{font-size:clamp(11px,3.2vw,15px)}
 #bar .sos{border-color:#E5484D;color:var(--no)}
 #tabs button.on{border-color:var(--hi);color:var(--hit)}
 /* Главный экран */
@@ -177,9 +178,16 @@ textarea.kbf{resize:none;user-select:text;font-weight:600}
 .cdnote{font-size:16px;font-weight:500}
 /* ✍️ Напишите здесь */
 #write{z-index:65}
-#write .wt{font-size:clamp(24px,7vw,38px);color:var(--hit);text-align:center}
-#write textarea{flex:1;min-height:30vh;border:3px solid var(--hi);border-radius:16px;padding:10px;background:var(--card);font-size:var(--wf,34px);line-height:1.2;resize:none;user-select:text}
+#write .wt{font-size:clamp(22px,6.4vw,34px);color:var(--hit);text-align:center}
+#write .wme{font-size:clamp(18px,5vw,24px);border:2px solid var(--acc);border-radius:12px;padding:6px 10px;overflow-wrap:break-word}
+#write{gap:6px;padding:8px}
+#write .kbf{font-size:var(--wf,32px);border-color:var(--hi);min-height:11vh;max-height:22vh}
+#write .kb{--kh:clamp(30px,5.3vh,50px)}
+#write .kbtop{position:static}
+#write .wctl button{min-height:46px;font-size:20px}
+#write .kbsay{min-width:96px}
 #write.flip{transform:rotate(180deg)}
+#write .wctl button{flex:1 1 0;min-width:0}
 /* 📅 Сегодня */
 .dcard{border:3px solid var(--hi);border-radius:18px;padding:12px;text-align:center;margin-bottom:10px}
 .dwd{font-size:clamp(34px,13vw,72px);line-height:1.05;color:var(--hit);white-space:nowrap;overflow:hidden}
@@ -224,6 +232,32 @@ details.hi>summary{min-height:52px;padding:12px;list-style:none;cursor:pointer;f
 details.hi>summary::before{content:"▶ "}
 details.hi[open]>summary::before{content:"▼ "}
 details.hi p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.35;user-select:text}
+/* 🔔 Звуки рядом */
+.sst{border:3px solid var(--line);border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.sst.on{border-color:var(--ok)}.sst .ss1{font-size:clamp(24px,7.4vw,36px)}.sst.on .ss1{color:var(--ok)}
+.sst .snon{font-size:22px;min-height:60px}.sst .snoff{font-size:20px}
+.meter{margin:6px 0 10px}.meter .lab{font-size:16px;font-weight:500;color:var(--mute)}
+.meter .track{position:relative;height:26px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.meter .bar{height:100%;width:0;background:#2E7D4F;transition:width .08s}.meter .bar.hot{background:#B3261E}
+.meter .thr{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--hi)}
+main .night{width:100%;margin-bottom:8px}
+.sh{font-size:20px;margin:14px 0 6px}
+.sndi{display:flex;align-items:center;gap:8px;border:3px solid var(--c);border-radius:14px;padding:4px 4px 4px 10px;margin:6px 0}
+.sndi .e{font-size:30px}.sndi .n{flex:1;font-size:20px;overflow-wrap:anywhere}.sndi .k{margin:0}.sndi .del{flex:none;min-width:52px}
+.sres{border:3px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;font-size:20px;text-align:center}.sres.ok{border-color:var(--ok);color:var(--ok)}
+.sli{font-size:18px;padding:4px 2px;border-bottom:1px solid var(--line)}
+.srec{display:flex;flex-direction:column;gap:10px;border:3px solid var(--hi);border-radius:16px;padding:10px}
+.srec .sq{font-size:26px;text-align:center}.srec .sq2{font-size:20px;text-align:center;color:var(--hit)}
+.semo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.semo .se{font-size:26px;padding:0}.semo .se.on{border-color:var(--hi);border-width:4px}
+.note.bad{color:var(--no)}.note.okt{color:var(--ok)}
+header .mic.pz{border-color:var(--mute);color:var(--mute)}
+#alert{z-index:75;align-items:center;justify-content:center;text-align:center;animation:alp 1s ease-in-out infinite}
+@keyframes alp{0%,100%{box-shadow:inset 0 0 0 8px var(--ac)}50%{box-shadow:inset 0 0 0 28px var(--ac)}}
+#alert .ae{font-size:clamp(90px,34vw,180px);line-height:1.1}#alert .an{font-size:clamp(30px,10vw,56px);color:var(--ac)}#alert .at{font-size:24px;color:var(--mute)}
+#alert .aok{min-width:60%;min-height:64px;font-size:24px}
+#alert.flash{animation:alf .4s steps(2) 6}@keyframes alf{0%{background:#fff}100%{background:var(--bg)}}
+#night{z-index:72;background:#000;align-items:center;justify-content:center;text-align:center}
+#night .nt{color:#3E5B47;font-size:22px}#night .nx{color:#3A4450;font-size:16px;margin-top:8px}
 /* Мастер первого запуска */
 #setup{z-index:90;justify-content:flex-start}
 #setup h2{margin:4px 0;font-size:clamp(22px,7vw,30px)}
@@ -254,7 +288,7 @@ details.hi p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.3
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 1;
+const APP_VERSION = 2;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -266,7 +300,7 @@ set:'Налаштування',help:'Довідка',close:'Закрити',back
 cv_listen:'🎤 Слухати',cv_stop:'⏹ Стоп',cv_me:'🗣 Я говорю',cv_again:'▶ Слухати знову',cv_wait:'Говоріть — тут з’явиться текст.',cv_on:'● Слухаю…',cv_paused:'⏸ Мікрофон на паузі — ви говорите.',cv_off:'Натисніть «🎤 Слухати», щоб бачити мовлення співрозмовника текстом.',
 cv_net:'Немає інтернету: розпізнавання мовлення не працює. Співрозмовник може написати текст на телефоні.',cv_noperm:'Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в Chrome (значок ліворуч від адреси → Дозволи).',cv_nosr:'У цьому браузері розпізнавання мовлення не працює. Відкрийте застосунок у Chrome.',cv_stopped:'Розпізнавання часто переривається — натисніть «🎤 Слухати» ще раз.',
 cv_type:'⌨️ Писати',cv_kbhide:'⌨️ Сховати',cv_my:'⭐ Мої фрази',cv_full:'👁 На весь екран',cv_clip:'📋 Скопійоване',cv_clear:'🗑 Очистити',cv_share:'📤 Поділитися',cv_more:'⋯',cv_hist:'🕘 Історія',cv_nohist:'Історії поки немає.',cv_histoff:'Історія розмови не зберігається (⚙️ → «Розмова»).',cv_shared:'Текст скопійовано.',cv_aplus:'A+',cv_amin:'A−',cv_flip:'⟳',
-cv_top:'Тут буде моя відповідь',wr_btn:'✍️ Напишіть тут',wr_t:'Напишіть тут, будь ласка',wr_done:'✔ Готово',wr_ph:'Текст…',them:'Співрозмовник',me:'Я',
+cv_top:'Тут буде моя відповідь',wr_btn:'✍️ Напишіть тут',wr_flip:'⟳ Перевернути',wr_t:'Напишіть тут, будь ласка',wr_done:'✔ Готово',wr_ph:'Текст…',them:'Співрозмовник',me:'Я',
 clip_empty:'Скопійованого тексту немає. У месенджері натисніть на повідомлення й виберіть «Копіювати».',clip_err:'Немає доступу до скопійованого тексту. Дозвольте сайту доступ до буфера обміну (значок ліворуч від адреси в Chrome → Дозволи).',
 q_conv:['Повторіть, будь ласка','Говоріть повільніше','Напишіть, будь ласка','Не розумію','Так','Ні','Дякую','Зачекайте, будь ласка'],
 q_say:['Так','Ні','Дякую','Добре','Зачекайте, будь ласка','Мені потрібна допомога','Я погано чую','Повторіть, будь ласка'],
@@ -279,7 +313,7 @@ c_deaf:'✍️ Я не чую — напишіть тут',c_slow:'Говорі�
 g_main:'⚙️ Основне',g_home:'▦ Головний екран',g_conv:'💬 Розмова',g_say:'🗣 Сказати й голос',g_sos:'👥 Близькі: дзвінок і повідомлення',g_card:'🪪 Картка',g_touch:'✋ Керування й натискання',g_data:'💾 Дані',g_about:'ℹ️ Про застосунок',
 s_lang:'Мова фраз і озвучення',s_ui:'Мова меню й довідки',s_uiauto:'як мова фраз',s_profile:'Що вам важче?',s_home:'Що відкривати при запуску',s_theme:'Тема',th_dark:'Темна',th_light:'Світла',s_setup:'🔄 Пройти перший запуск знову',pf_apply:'Підставити початкові значення для цього варіанта (плитки, розмова, розмір)?',
 s_tiles:'Плитки на головному екрані',s_size:'Розмір плиток',sz_s:'Маленький (3–4 в ряд)',sz_m:'Звичайний (по дві в ряд)',sz_l:'Крупний (по дві, вищі)',sz_xl:'Дуже крупний (по одній)',s_strip:'Смуга «📅 Сьогодні» на головному екрані',s_resume:'При запуску відкривати екран, на якому закінчили',
-s_flip:'Верх екрана перевернутий для співрозмовника навпроти',s_autolis:'Вмикати мікрофон при вході в «Розмову»',s_mebtn:'Кнопка «🗣 Я говорю» (якщо відповідаєте голосом)',s_cvkb:'Клавіатура відповіді відкрита одразу',s_subsize:'Розмір субтитрів',s_hist:'Історія розмови',h_0:'не зберігати',h_50:'50 останніх',h_200:'200 останніх',s_clipauto:'Показувати скопійований текст, коли повертаєтеся в застосунок',size_n:['дрібний','середній','крупний','дуже крупний','величезний'],
+s_flip:'Верх екрана перевернутий для співрозмовника навпроти',s_cvstart:'При вході в «Розмову»',cs_listen:'вмикати мікрофон (субтитри)',cs_write:'відкривати «Напишіть тут» (листування)',cs_none:'нічого не вмикати',s_mebtn:'Кнопка «🗣 Я говорю» (якщо відповідаєте голосом)',s_cvkb:'Клавіатура відповіді відкрита одразу',s_subsize:'Розмір субтитрів',s_hist:'Історія розмови',h_0:'не зберігати',h_50:'50 останніх',h_200:'200 останніх',s_clipauto:'Показувати скопійований текст, коли повертаєтеся в застосунок',size_n:['дрібний','середній','крупний','дуже крупний','величезний'],
 s_rate:'Швидкість мовлення',rt:['повільно','трохи повільніше','звичайно','швидко'],s_voice:'Голос',s_vauto:'автоматично',s_test:'🔊 Перевірити голос',s_test_t:'Добрий день! Так звучить мій голос.',s_autobig:'Одразу показувати сказане на весь екран',s_vhint:'Підказки голосом (називати кнопку при натисканні)',
 s_sosn:'Ім’я',s_sost:'Номер (з кодом країни для WhatsApp: +380…)',s_contact:'Близька людина',s_msg:'Повідомлення близьким',msg_off:'вимкнено',msg_wa:'WhatsApp',msg_sms:'SMS',msg_share:'вибрати застосунок (меню «Поділитися»)',msg_wa_bad:'⚠️ Для WhatsApp потрібен номер із кодом країни (+380…).',s_sossound:'Сигнал «Допомога» ще й звуком (за замовчуванням — вібрація й рамка)',
 s_cname:'Ім’я',s_cmain:'Головний текст картки (порожньо — за вашим варіантом)',s_cdx:'Важливо про здоров’я',s_cmeds:'Ліки',s_callergy:'Алергія',s_cnotes:'Нотатки',s_csos:'Показувати номери близьких',s_ctheme:'Вигляд картки',ct_light:'Завжди світла (краще для лікаря й на сонці)',ct_app:'Як тема застосунку',s_cshow:'🪪 Показати картку',
@@ -302,7 +336,7 @@ set:'Настройки',help:'Справка',close:'Закрыть',back:'На
 cv_listen:'🎤 Слушать',cv_stop:'⏹ Стоп',cv_me:'🗣 Я говорю',cv_again:'▶ Слушать снова',cv_wait:'Говорите — здесь появится текст.',cv_on:'● Слушаю…',cv_paused:'⏸ Микрофон на паузе — вы говорите.',cv_off:'Нажмите «🎤 Слушать», чтобы видеть речь собеседника текстом.',
 cv_net:'Нет интернета: распознавание речи не работает. Собеседник может написать текст на телефоне.',cv_noperm:'Нет доступа к микрофону. Разрешите микрофон для этого сайта в Chrome (значок слева от адреса → Разрешения).',cv_nosr:'В этом браузере распознавание речи не работает. Откройте приложение в Chrome.',cv_stopped:'Распознавание часто прерывается — нажмите «🎤 Слушать» ещё раз.',
 cv_type:'⌨️ Писать',cv_kbhide:'⌨️ Скрыть',cv_my:'⭐ Мои фразы',cv_full:'👁 На весь экран',cv_clip:'📋 Скопированное',cv_clear:'🗑 Очистить',cv_share:'📤 Поделиться',cv_more:'⋯',cv_hist:'🕘 История',cv_nohist:'Истории пока нет.',cv_histoff:'История разговора не сохраняется (⚙️ → «Разговор»).',cv_shared:'Текст скопирован.',cv_aplus:'A+',cv_amin:'A−',cv_flip:'⟳',
-cv_top:'Здесь будет мой ответ',wr_btn:'✍️ Напишите здесь',wr_t:'Напишите здесь, пожалуйста',wr_done:'✔ Готово',wr_ph:'Текст…',them:'Собеседник',me:'Я',
+cv_top:'Здесь будет мой ответ',wr_btn:'✍️ Напишите здесь',wr_flip:'⟳ Перевернуть',wr_t:'Напишите здесь, пожалуйста',wr_done:'✔ Готово',wr_ph:'Текст…',them:'Собеседник',me:'Я',
 clip_empty:'Скопированного текста нет. В мессенджере нажмите на сообщение и выберите «Копировать».',clip_err:'Нет доступа к скопированному тексту. Разрешите сайту доступ к буферу обмена (значок слева от адреса в Chrome → Разрешения).',
 q_conv:['Повторите, пожалуйста','Говорите медленнее','Напишите, пожалуйста','Не понимаю','Да','Нет','Спасибо','Подождите, пожалуйста'],
 q_say:['Да','Нет','Спасибо','Хорошо','Подождите, пожалуйста','Мне нужна помощь','Я плохо слышу','Повторите, пожалуйста'],
@@ -315,7 +349,7 @@ c_deaf:'✍️ Я не слышу — напишите здесь',c_slow:'Го�
 g_main:'⚙️ Основное',g_home:'▦ Главный экран',g_conv:'💬 Разговор',g_say:'🗣 Сказать и голос',g_sos:'👥 Близкие: звонок и сообщение',g_card:'🪪 Карточка',g_touch:'✋ Управление и нажатия',g_data:'💾 Данные',g_about:'ℹ️ О приложении',
 s_lang:'Язык фраз и озвучки',s_ui:'Язык меню и справки',s_uiauto:'как язык фраз',s_profile:'Что вам труднее?',s_home:'Что открывать при запуске',s_theme:'Тема',th_dark:'Тёмная',th_light:'Светлая',s_setup:'🔄 Пройти первый запуск заново',pf_apply:'Подставить начальные значения для этого варианта (плитки, разговор, размер)?',
 s_tiles:'Плитки на главном экране',s_size:'Размер плиток',sz_s:'Маленький (3–4 в ряд)',sz_m:'Обычный (по две в ряд)',sz_l:'Крупный (по две, выше)',sz_xl:'Очень крупный (по одной)',s_strip:'Полоса «📅 Сегодня» на главном экране',s_resume:'При запуске открывать экран, на котором закончили',
-s_flip:'Верх экрана перевёрнут для собеседника напротив',s_autolis:'Включать микрофон при входе в «Разговор»',s_mebtn:'Кнопка «🗣 Я говорю» (если отвечаете голосом)',s_cvkb:'Клавиатура ответа открыта сразу',s_subsize:'Размер субтитров',s_hist:'История разговора',h_0:'не хранить',h_50:'50 последних',h_200:'200 последних',s_clipauto:'Показывать скопированный текст, когда возвращаетесь в приложение',size_n:['мелкий','средний','крупный','очень крупный','огромный'],
+s_flip:'Верх экрана перевёрнут для собеседника напротив',s_cvstart:'При входе в «Разговор»',cs_listen:'включать микрофон (субтитры)',cs_write:'открывать «Напишите здесь» (переписка)',cs_none:'ничего не включать',s_mebtn:'Кнопка «🗣 Я говорю» (если отвечаете голосом)',s_cvkb:'Клавиатура ответа открыта сразу',s_subsize:'Размер субтитров',s_hist:'История разговора',h_0:'не хранить',h_50:'50 последних',h_200:'200 последних',s_clipauto:'Показывать скопированный текст, когда возвращаетесь в приложение',size_n:['мелкий','средний','крупный','очень крупный','огромный'],
 s_rate:'Скорость речи',rt:['медленно','чуть медленнее','обычно','быстро'],s_voice:'Голос',s_vauto:'автоматически',s_test:'🔊 Проверить голос',s_test_t:'Добрый день! Так звучит мой голос.',s_autobig:'Сразу показывать сказанное на весь экран',s_vhint:'Подсказки голосом (называть кнопку при нажатии)',
 s_sosn:'Имя',s_sost:'Номер (с кодом страны для WhatsApp: +380…)',s_contact:'Близкий человек',s_msg:'Сообщение близким',msg_off:'выключено',msg_wa:'WhatsApp',msg_sms:'SMS',msg_share:'выбрать приложение (меню «Поделиться»)',msg_wa_bad:'⚠️ Для WhatsApp нужен номер с кодом страны (+380…).',s_sossound:'Сигнал «Помощь» ещё и звуком (по умолчанию — вибрация и рамка)',
 s_cname:'Имя',s_cmain:'Главный текст карточки (пусто — по вашему варианту)',s_cdx:'Важно о здоровье',s_cmeds:'Лекарства',s_callergy:'Аллергия',s_cnotes:'Заметки',s_csos:'Показывать номера близких',s_ctheme:'Вид карточки',ct_light:'Всегда светлая (лучше для врача и на солнце)',ct_app:'Как тема приложения',s_cshow:'🪪 Показать карточку',
@@ -338,7 +372,7 @@ set:'Settings',help:'Help',close:'Close',back:'Back',home:'Home screen',
 cv_listen:'🎤 Listen',cv_stop:'⏹ Stop',cv_me:'🗣 I’m speaking',cv_again:'▶ Listen again',cv_wait:'Speak — the text will appear here.',cv_on:'● Listening…',cv_paused:'⏸ Microphone paused — you are speaking.',cv_off:'Press “🎤 Listen” to see the other person’s speech as text.',
 cv_net:'No internet: speech recognition does not work. The other person can type the text on the phone.',cv_noperm:'No microphone access. Allow the microphone for this site in Chrome (icon left of the address → Permissions).',cv_nosr:'Speech recognition does not work in this browser. Open the app in Chrome.',cv_stopped:'Recognition keeps stopping — press “🎤 Listen” again.',
 cv_type:'⌨️ Type',cv_kbhide:'⌨️ Hide',cv_my:'⭐ My phrases',cv_full:'👁 Full screen',cv_clip:'📋 Copied text',cv_clear:'🗑 Clear',cv_share:'📤 Share',cv_more:'⋯',cv_hist:'🕘 History',cv_nohist:'No history yet.',cv_histoff:'Conversation history is not kept (⚙️ → “Conversation”).',cv_shared:'Text copied.',cv_aplus:'A+',cv_amin:'A−',cv_flip:'⟳',
-cv_top:'My reply will appear here',wr_btn:'✍️ Write here',wr_t:'Please write here',wr_done:'✔ Done',wr_ph:'Text…',them:'Other person',me:'Me',
+cv_top:'My reply will appear here',wr_btn:'✍️ Write here',wr_flip:'⟳ Turn over',wr_t:'Please write here',wr_done:'✔ Done',wr_ph:'Text…',them:'Other person',me:'Me',
 clip_empty:'No copied text. In the messenger, tap the message and choose Copy.',clip_err:'No access to the copied text. Allow clipboard access for this site (icon left of the address in Chrome → Permissions).',
 q_conv:['Please repeat','Please speak more slowly','Please write it down','I don’t understand','Yes','No','Thank you','Please wait'],
 q_say:['Yes','No','Thank you','OK','Please wait','I need help','I am hard of hearing','Please repeat'],
@@ -351,7 +385,7 @@ c_deaf:'✍️ I can’t hear — write here',c_slow:'Speak slowly, look at me',
 g_main:'⚙️ General',g_home:'▦ Home screen',g_conv:'💬 Conversation',g_say:'🗣 Say and voice',g_sos:'👥 Loved ones: call and message',g_card:'🪪 Card',g_touch:'✋ Control and taps',g_data:'💾 Data',g_about:'ℹ️ About',
 s_lang:'Language of phrases and speech',s_ui:'Language of menus and help',s_uiauto:'same as phrases',s_profile:'What is harder for you?',s_home:'What to open at start',s_theme:'Theme',th_dark:'Dark',th_light:'Light',s_setup:'🔄 Go through the first start again',pf_apply:'Apply the starting values for this option (tiles, conversation, size)?',
 s_tiles:'Tiles on the home screen',s_size:'Tile size',sz_s:'Small (3–4 per row)',sz_m:'Normal (two per row)',sz_l:'Large (two, taller)',sz_xl:'Very large (one per row)',s_strip:'“📅 Today” strip on the home screen',s_resume:'At start, open the screen where you stopped',
-s_flip:'Top of the screen turned over for the person opposite',s_autolis:'Turn the microphone on when opening “Conversation”',s_mebtn:'“🗣 I’m speaking” button (if you reply by voice)',s_cvkb:'Reply keyboard open at once',s_subsize:'Caption size',s_hist:'Conversation history',h_0:'do not keep',h_50:'last 50',h_200:'last 200',s_clipauto:'Show copied text when you come back to the app',size_n:['small','medium','large','very large','huge'],
+s_flip:'Top of the screen turned over for the person opposite',s_cvstart:'When “Conversation” opens',cs_listen:'turn the microphone on (captions)',cs_write:'open “Write here” (written chat)',cs_none:'do nothing',s_mebtn:'“🗣 I’m speaking” button (if you reply by voice)',s_cvkb:'Reply keyboard open at once',s_subsize:'Caption size',s_hist:'Conversation history',h_0:'do not keep',h_50:'last 50',h_200:'last 200',s_clipauto:'Show copied text when you come back to the app',size_n:['small','medium','large','very large','huge'],
 s_rate:'Speech rate',rt:['slow','a bit slower','normal','fast'],s_voice:'Voice',s_vauto:'automatic',s_test:'🔊 Test the voice',s_test_t:'Hello! This is how my voice sounds.',s_autobig:'Show what was said full screen at once',s_vhint:'Voice hints (say the button name when pressed)',
 s_sosn:'Name',s_sost:'Number (with country code for WhatsApp: +380…)',s_contact:'Loved one',s_msg:'Message to loved ones',msg_off:'off',msg_wa:'WhatsApp',msg_sms:'SMS',msg_share:'choose an app (Share menu)',msg_wa_bad:'⚠️ WhatsApp needs a number with the country code (+380…).',s_sossound:'“Help” signal with sound too (by default — vibration and frame)',
 s_cname:'Name',s_cmain:'Main text of the card (empty — by your option)',s_cdx:'Important about my health',s_cmeds:'Medicines',s_callergy:'Allergy',s_cnotes:'Notes',s_csos:'Show numbers of loved ones',s_ctheme:'Card look',ct_light:'Always light (better for a doctor and in the sun)',ct_app:'Like the app theme',s_cshow:'🪪 Show the card',
@@ -395,7 +429,7 @@ uk:[
 ['🚀 Перший запуск і варіант','При першому запуску застосунок питає мову, що вам важче («Погано чую», «Не чую, але говорю», «Чую, але не можу говорити», «Не чую й не говорю», «Простий вигляд для близької людини») і що відкривати при запуску.','Варіант задає лише початкові значення: які плитки показати, чи вмикати мікрофон у розмові, розмір. Усе змінюється в ⚙️ → «Основне» й інших групах. Пройти питання ще раз — кнопка «🔄 Пройти перший запуск знову».'],
 ['▦ Головний екран','Вигляд «Інструменти»: смуга «📅 Сьогодні» (натисніть — картка дня), плитки інструментів і внизу постійна панель: 🆘 Допомога, ✋ Так / Ні, 🔁 Повтор (повторює останнє сказане).','Вигляд «Одразу розмова»: при запуску відкривається «Розмова», а інструменти — вкладками внизу; «▦ Ще» показує всі плитки.','Які плитки показувати і їхній розмір — ⚙️ → «Головний екран». Кнопка 🏠 вгорі повертає на головний екран.'],
 ['💬 Розмова','Екран поділено: нижня частина — ваша. Натисніть «🎤 Слухати»: мовлення співрозмовника з’являється текстом; поки фраза не закінчена, текст блідіший. Розпізнавання саме вмикається знову після паузи. A−/A+ змінюють розмір тексту.','Верхня частина — для співрозмовника навпроти, вона перевернута (вимикається в ⚙️ → «Розмова»). Там великими літерами ваша відповідь: швидкі репліки, «⭐ Мої фрази» або набраний текст. «🔊 Сказати» вимовляє відповідь уголос і показує її нагорі.','Якщо відповідаєте голосом, натисніть «🗣 Я говорю» — мікрофон стане на паузу, щоб не записати вас; потім «▶ Слухати знову». Поки телефон говорить, мікрофон теж на паузі.','«👁 На весь екран» показує відповідь на весь екран (можна перевернути). «⋯»: очистити, історія розмови, «📤 Поділитися» текстом розмови. Історія зберігається, якщо ввімкнена в налаштуваннях.'],
-['✍️ Напишіть тут','Кнопка «✍️ Напишіть тут» (у верхній частині для співрозмовника, на картці й у «⋯») відкриває велике поле: співрозмовник пише своєю клавіатурою на вашому телефоні, «✔ Готово» — і текст потрапляє в розмову.','Без інтернету розпізнавання мовлення не працює — застосунок скаже про це й одразу відкриє «Напишіть тут».'],
+['✍️ Напишіть тут','Кнопка «✍️ Напишіть тут» (у верхній частині для співрозмовника, на картці й у «⋯») відкриває велике поле: співрозмовник пише своєю клавіатурою на вашому телефоні, «✔ Готово» — і текст потрапляє в розмову.','Співрозмовник пише клавіатурою застосунку; «⟳ Перевернути» повертає вікно разом із клавіатурою — для того, хто сидить навпроти. Угорі вікна видно вашу останню відповідь, тож можна листуватися по черзі.','У ⚙️ → «Розмова» → «При вході в «Розмову»» можна вибрати: вмикати мікрофон, одразу відкривати «Напишіть тут» (так за замовчуванням для «Не чую й не говорю») або нічого.','Без інтернету розпізнавання мовлення не працює — застосунок скаже про це й одразу відкриє «Напишіть тут».'],
 ['📋 Відповідь із месенджера','Скопіюйте повідомлення в WhatsApp чи Telegram («Копіювати»), поверніться сюди й натисніть «📋 Скопійоване» в «⋯» розмови — текст з’явиться великими літерами. Можна ввімкнути автопоказ у ⚙️ → «Розмова»: застосунок покаже новий скопійований текст, коли ви повернетеся (Chrome може спитати дозвіл).'],
 ['🗣 Сказати','Угорі — смуга швидких реплік: натисніть, і телефон скаже фразу. «📃 Мої фрази» — ваш список; «⭐ Зберегти» додає набраний текст.','«⌨️ Писати»: поле, підказки слів (з ваших фраз і словника; застосунок вчиться на сказаному), клавіатура АБВ або ЙЦУКЕН («⋯»), «📱 Клавіатура телефона». «🔊 Сказати» відкриває вікно «Сказано»: повтор, повільно, A−/A+, «👁 Показати» на весь екран і кнопки ✉️ надіслати близьким (якщо налаштовано). Набране зберігається, навіть якщо застосунок перезапуститься.','У простому вигляді вгорі — плитки-картинки: вода, їжа, туалет, болить…'],
 ['✋ Так / Ні','Великі кнопки «Так», «Ні», «Не знаю» на весь екран і шкали 0–10 для болю й самопочуття: натисніть — телефон скаже, напр., «Мій біль — 7 з 10». Закрити — ✕ або «Назад».'],
@@ -415,7 +449,7 @@ ru:[
 ['🚀 Первый запуск и вариант','При первом запуске приложение спрашивает язык, что вам труднее («Плохо слышу», «Не слышу, но говорю», «Слышу, но не могу говорить», «Не слышу и не говорю», «Простой вид для близкого») и что открывать при запуске.','Вариант задаёт только начальные значения: какие плитки показать, включать ли микрофон в разговоре, размер. Всё меняется в ⚙️ → «Основное» и других группах. Пройти вопросы ещё раз — кнопка «🔄 Пройти первый запуск заново».'],
 ['▦ Главный экран','Вид «Инструменты»: полоса «📅 Сегодня» (нажмите — карточка дня), плитки инструментов и внизу постоянная панель: 🆘 Помощь, ✋ Да / Нет, 🔁 Повтор (повторяет последнее сказанное).','Вид «Сразу разговор»: при запуске открывается «Разговор», а инструменты — вкладками внизу; «▦ Ещё» показывает все плитки.','Какие плитки показывать и их размер — ⚙️ → «Главный экран». Кнопка 🏠 вверху возвращает на главный экран.'],
 ['💬 Разговор','Экран разделён: нижняя часть — ваша. Нажмите «🎤 Слушать»: речь собеседника появляется текстом; пока фраза не закончена, текст бледнее. Распознавание само включается снова после паузы. A−/A+ меняют размер текста.','Верхняя часть — для собеседника напротив, она перевёрнута (выключается в ⚙️ → «Разговор»). Там крупно ваш ответ: быстрые реплики, «⭐ Мои фразы» или набранный текст. «🔊 Сказать» произносит ответ вслух и показывает его наверху.','Если отвечаете голосом, нажмите «🗣 Я говорю» — микрофон встанет на паузу, чтобы не записать вас; потом «▶ Слушать снова». Пока телефон говорит, микрофон тоже на паузе.','«👁 На весь экран» показывает ответ на весь экран (можно перевернуть). «⋯»: очистить, история разговора, «📤 Поделиться» текстом разговора. История хранится, если включена в настройках.'],
-['✍️ Напишите здесь','Кнопка «✍️ Напишите здесь» (в верхней части для собеседника, на карточке и в «⋯») открывает большое поле: собеседник пишет своей клавиатурой на вашем телефоне, «✔ Готово» — и текст попадает в разговор.','Без интернета распознавание речи не работает — приложение скажет об этом и сразу откроет «Напишите здесь».'],
+['✍️ Напишите здесь','Кнопка «✍️ Напишите здесь» (в верхней части для собеседника, на карточке и в «⋯») открывает большое поле: собеседник пишет своей клавиатурой на вашем телефоне, «✔ Готово» — и текст попадает в разговор.','Собеседник пишет клавиатурой приложения; «⟳ Перевернуть» поворачивает окно вместе с клавиатурой — для того, кто сидит напротив. Вверху окна видно ваш последний ответ, так что можно переписываться по очереди.','В ⚙️ → «Разговор» → «При входе в «Разговор»» можно выбрать: включать микрофон, сразу открывать «Напишите здесь» (так по умолчанию для «Не слышу и не говорю») или ничего.','Без интернета распознавание речи не работает — приложение скажет об этом и сразу откроет «Напишите здесь».'],
 ['📋 Ответ из мессенджера','Скопируйте сообщение в WhatsApp или Telegram («Копировать»), вернитесь сюда и нажмите «📋 Скопированное» в «⋯» разговора — текст появится крупно. Можно включить автопоказ в ⚙️ → «Разговор»: приложение покажет новый скопированный текст, когда вы вернётесь (Chrome может спросить разрешение).'],
 ['🗣 Сказать','Вверху — полоса быстрых реплик: нажмите, и телефон скажет фразу. «📃 Мои фразы» — ваш список; «⭐ Сохранить» добавляет набранный текст.','«⌨️ Писать»: поле, подсказки слов (из ваших фраз и словаря; приложение учится на сказанном), клавиатура АБВ или ЙЦУКЕН («⋯»), «📱 Клавиатура телефона». «🔊 Сказать» открывает окно «Сказано»: повтор, медленно, A−/A+, «👁 Показать» на весь экран и кнопки ✉️ отправить близким (если настроено). Набранное сохраняется, даже если приложение перезапустится.','В простом виде вверху — плитки-картинки: вода, еда, туалет, больно…'],
 ['✋ Да / Нет','Крупные кнопки «Да», «Нет», «Не знаю» на весь экран и шкалы 0–10 для боли и самочувствия: нажмите — телефон скажет, например, «Моя боль — 7 из 10». Закрыть — ✕ или «Назад».'],
@@ -435,7 +469,7 @@ en:[
 ['🚀 First start and your option','At the first start the app asks for the language, what is harder for you (“hard of hearing”, “can’t hear, but speak”, “hear, but can’t speak”, “can’t hear or speak”, “simple view for a loved one”) and what to open at start.','The option only sets starting values: which tiles to show, whether to turn the microphone on in a conversation, sizes. Everything can be changed in ⚙️ → “General” and other groups. To answer again — “🔄 Go through the first start again”.'],
 ['▦ Home screen','“Tools” view: the “📅 Today” strip (tap — the day card), tool tiles and a fixed bar at the bottom: 🆘 Help, ✋ Yes / No, 🔁 Repeat (repeats what was said last).','“Conversation at once” view: the app opens “Conversation”, other tools are tabs at the bottom; “▦ More” shows all tiles.','Which tiles to show and their size — ⚙️ → “Home screen”. The 🏠 button at the top returns home.'],
 ['💬 Conversation','The screen is split: the lower part is yours. Press “🎤 Listen”: the other person’s speech appears as text; until a sentence ends the text is paler. Recognition restarts by itself after a pause. A−/A+ change the text size.','The upper part is for the person opposite and is turned over (switch off in ⚙️ → “Conversation”). It shows your reply in big letters: quick replies, “⭐ My phrases” or typed text. “🔊 Say” speaks the reply and shows it at the top.','If you reply by voice, press “🗣 I’m speaking” — the microphone pauses so it does not catch you; then “▶ Listen again”. While the phone speaks, the microphone is paused too.','“👁 Full screen” shows the reply full screen (it can be turned over). “⋯”: clear, conversation history, “📤 Share” the conversation text. History is kept if switched on in the settings.'],
-['✍️ Write here','“✍️ Write here” (in the upper part for the other person, on the card and in “⋯”) opens a big field: the other person types with their keyboard on your phone, “✔ Done” — and the text goes into the conversation.','Without internet speech recognition does not work — the app says so and opens “Write here” at once.'],
+['✍️ Write here','“✍️ Write here” (in the upper part for the other person, on the card and in “⋯”) opens a big field: the other person types with their keyboard on your phone, “✔ Done” — and the text goes into the conversation.','The other person types with the app keyboard; “⟳ Turn over” turns the window together with the keyboard — for someone sitting opposite. Your last reply is shown at the top, so you can write to each other in turn.','In ⚙️ → “Conversation” → “When “Conversation” opens” choose: turn the microphone on, open “Write here” at once (the default for “can’t hear or speak”) or nothing.','Without internet speech recognition does not work — the app says so and opens “Write here” at once.'],
 ['📋 A reply from a messenger','Copy a message in WhatsApp or Telegram (“Copy”), come back here and press “📋 Copied text” in the conversation “⋯” — the text appears in big letters. Auto-show can be switched on in ⚙️ → “Conversation”: the app shows new copied text when you come back (Chrome may ask for permission).'],
 ['🗣 Say','At the top — a strip of quick replies: tap and the phone says the phrase. “📃 My phrases” — your list; “⭐ Save” adds the typed text.','“⌨️ Type”: a field, word suggestions (from your phrases and a dictionary; the app learns from what you say), ABC or QWERTY keyboard (“⋯”), “📱 Phone keyboard”. “🔊 Say” opens the “Said” window: repeat, slowly, A−/A+, “👁 Show” full screen and ✉️ buttons to send to loved ones (if set up). Typed text is kept even if the app restarts.','In the simple view the top has picture tiles: water, food, toilet, pain…'],
 ['✋ Yes / No','Big “Yes”, “No”, “I don’t know” buttons full screen and 0–10 scales for pain and wellbeing: tap — the phone says, for example, “My pain is 7 out of 10”. Close — ✕ or Back.'],
@@ -450,40 +484,87 @@ en:[
 ['📲 Installing','Open the page in Chrome → menu ⋮ → “Add to Home screen” / “Install app”. A long press on the icon shows shortcuts: Conversation, Say, Help, Card.','If Chrome does not offer to install again: Chrome settings → “Site settings” → “All sites” → bispalov.github.io → “Clear & reset” (back up the data of all apps on the site first).'],
 ['🔗 Opened inside Facebook','Links from Facebook, Instagram, Messenger open in a built-in browser with separate storage — your data is not visible there. The yellow strip at the top offers “Open in Chrome”.']
 ]};
+/* v2: 🔔 Звуки рядом — строки */
+Object.assign(S.uk,{tb_conv:'Розмова',tb_snd:'Звуки',t_snd:'Звуки поруч',d_snd:'Сигнал про дзвінок у двері, телефон, гучні звуки',
+snd_on:'● Слухаю',snd_off:'Вимкнено',snd_pause:'⏸ Пауза — йде розмова',snd_start:'▶ Почати слухати',snd_stop:'⏹ Зупинити',snd_nomic:'Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в Chrome.',
+snd_night:'🌙 Нічний режим',snd_nightx:'Торкніться, щоб вийти',snd_level:'Гучність зараз',snd_thr:'поріг',snd_my:'🔔 Свої звуки',snd_add:'➕ Записати свій звук',
+snd_none:'Своїх звуків поки немає. Запишіть дзвінок у двері, домофон, телефон — застосунок їх упізнає.',snd_name:'Назва (наприклад: «Дзвінок у двері»)',snd_pick:'Значок',snd_next:'Далі ➔',snd_cancel:'✕ Скасувати',
+snd_recq:'Відтворіть звук — зразок {i} з 3',snd_rec:'⏺ Записати зразок',snd_wait:'Чекаю на звук… (до 10 с)',snd_got:'✔ Зразок {i} записано',snd_tmo:'Звуку не було — спробуйте ще раз.',snd_saved:'Звук «{n}» збережено.',snd_noname:'Напишіть назву звуку.',
+snd_test:'🎯 Перевірити: впізнаю?',snd_testq:'Відтворіть звук — я скажу, чи впізнав.',snd_hit:'Впізнав: {e} {n} ({p}%)',snd_miss:'Не впізнав',snd_like:' (найближче: {e} {n}, {p}%)',snd_del:'Видалити звук «{n}»?',
+snd_loud:'Гучний звук',snd_ok:'✔ Зрозуміло',snd_log:'🕘 Що звучало',snd_nolog:'Поки нічого.',snd_clr:'🗑 Очистити журнал',snd_samples:'зразків: {k}',
+snd_note:'Працює, лише поки застосунок відкритий і екран увімкнено (краще на зарядці). Щоб отримувати сигнали у фоні, увімкніть системні «Звукові сповіщення» Android (застосунок Live Transcribe & Sound Notifications).',
+g_snd:'🔔 Звуки поруч',s_sndloud:'Повідомляти про гучні звуки',s_sndthr:'Поріг гучності',s_sndmin:'Мінімальна тривалість гучного звуку',s_sndpause:'Пауза після сигналу',s_sndsens:'Упізнавання своїх звуків',sens:['суворе (менше помилок)','звичайне','м’яке (впізнає частіше)'],
+s_sndvib:'Вібрація своїм ритмом для кожного звуку',s_sndtorch:'Блимати ліхтариком (де підтримується)',s_sndflash:'Яскравий спалах екрана',s_sndflashnote:'⚠️ Яскравий білий спалах — вмикайте, лише якщо він вам не заважає.',s_sndauto:'Починати слухати при запуску застосунку',s_sndwake:'Не гасити екран, поки слухаю',sec:'с'});
+Object.assign(S.ru,{tb_conv:'Разговор',tb_snd:'Звуки',t_snd:'Звуки рядом',d_snd:'Сигнал о звонке в дверь, телефоне, громких звуках',
+snd_on:'● Слушаю',snd_off:'Выключено',snd_pause:'⏸ Пауза — идёт разговор',snd_start:'▶ Начать слушать',snd_stop:'⏹ Остановить',snd_nomic:'Нет доступа к микрофону. Разрешите микрофон для этого сайта в Chrome.',
+snd_night:'🌙 Ночной режим',snd_nightx:'Коснитесь, чтобы выйти',snd_level:'Громкость сейчас',snd_thr:'порог',snd_my:'🔔 Свои звуки',snd_add:'➕ Записать свой звук',
+snd_none:'Своих звуков пока нет. Запишите звонок в дверь, домофон, телефон — приложение их узнает.',snd_name:'Название (например: «Звонок в дверь»)',snd_pick:'Значок',snd_next:'Далее ➔',snd_cancel:'✕ Отмена',
+snd_recq:'Воспроизведите звук — образец {i} из 3',snd_rec:'⏺ Записать образец',snd_wait:'Жду звук… (до 10 с)',snd_got:'✔ Образец {i} записан',snd_tmo:'Звука не было — попробуйте ещё раз.',snd_saved:'Звук «{n}» сохранён.',snd_noname:'Напишите название звука.',
+snd_test:'🎯 Проверить: узнаю?',snd_testq:'Воспроизведите звук — я скажу, узнал ли.',snd_hit:'Узнал: {e} {n} ({p}%)',snd_miss:'Не узнал',snd_like:' (ближе всего: {e} {n}, {p}%)',snd_del:'Удалить звук «{n}»?',
+snd_loud:'Громкий звук',snd_ok:'✔ Понятно',snd_log:'🕘 Что звучало',snd_nolog:'Пока ничего.',snd_clr:'🗑 Очистить журнал',snd_samples:'образцов: {k}',
+snd_note:'Работает, только пока приложение открыто и экран включён (лучше на зарядке). Чтобы получать сигналы в фоне, включите системные «Звуковые уведомления» Android (приложение Live Transcribe & Sound Notifications).',
+g_snd:'🔔 Звуки рядом',s_sndloud:'Сообщать о громких звуках',s_sndthr:'Порог громкости',s_sndmin:'Минимальная длительность громкого звука',s_sndpause:'Пауза после сигнала',s_sndsens:'Узнавание своих звуков',sens:['строгое (меньше ошибок)','обычное','мягкое (узнаёт чаще)'],
+s_sndvib:'Вибрация своим ритмом для каждого звука',s_sndtorch:'Мигать фонариком (где поддерживается)',s_sndflash:'Яркая вспышка экрана',s_sndflashnote:'⚠️ Яркая белая вспышка — включайте, только если она вам не мешает.',s_sndauto:'Начинать слушать при запуске приложения',s_sndwake:'Не гасить экран, пока слушаю',sec:'с'});
+Object.assign(S.en,{tb_conv:'Talk',tb_snd:'Sounds',t_snd:'Sounds nearby',d_snd:'Alerts for the doorbell, phone, loud sounds',
+snd_on:'● Listening',snd_off:'Off',snd_pause:'⏸ Paused — conversation is on',snd_start:'▶ Start listening',snd_stop:'⏹ Stop',snd_nomic:'No microphone access. Allow the microphone for this site in Chrome.',
+snd_night:'🌙 Night mode',snd_nightx:'Touch to leave',snd_level:'Loudness now',snd_thr:'threshold',snd_my:'🔔 My sounds',snd_add:'➕ Record my sound',
+snd_none:'No sounds of your own yet. Record the doorbell, intercom, phone — the app will recognise them.',snd_name:'Name (for example: “Doorbell”)',snd_pick:'Icon',snd_next:'Next ➔',snd_cancel:'✕ Cancel',
+snd_recq:'Play the sound — sample {i} of 3',snd_rec:'⏺ Record a sample',snd_wait:'Waiting for the sound… (up to 10 s)',snd_got:'✔ Sample {i} recorded',snd_tmo:'There was no sound — try again.',snd_saved:'Sound “{n}” saved.',snd_noname:'Type a name for the sound.',
+snd_test:'🎯 Test: do I recognise it?',snd_testq:'Play a sound — I will tell you whether I recognise it.',snd_hit:'Recognised: {e} {n} ({p}%)',snd_miss:'Not recognised',snd_like:' (closest: {e} {n}, {p}%)',snd_del:'Delete the sound “{n}”?',
+snd_loud:'Loud sound',snd_ok:'✔ OK',snd_log:'🕘 What sounded',snd_nolog:'Nothing yet.',snd_clr:'🗑 Clear the log',snd_samples:'samples: {k}',
+snd_note:'Works only while the app is open and the screen is on (best on a charger). For alerts in the background, turn on Android’s own “Sound Notifications” (Live Transcribe & Sound Notifications app).',
+g_snd:'🔔 Sounds nearby',s_sndloud:'Alert about loud sounds',s_sndthr:'Loudness threshold',s_sndmin:'Shortest loud sound',s_sndpause:'Pause after an alert',s_sndsens:'Recognising my sounds',sens:['strict (fewer mistakes)','normal','lenient (recognises more often)'],
+s_sndvib:'Vibration with its own rhythm for each sound',s_sndtorch:'Blink the torch (where supported)',s_sndflash:'Bright screen flash',s_sndflashnote:'⚠️ A bright white flash — switch on only if it does not bother you.',s_sndauto:'Start listening when the app opens',s_sndwake:'Keep the screen on while listening',sec:'s'});
+HELP_KEYS.splice(HELP_KEYS.indexOf('today')+1,0,'snd');
+HELP_CTX.snd=['snd'];
+HELP.uk.splice(HELP_KEYS.indexOf('snd'),0,['🔔 Звуки поруч','«▶ Почати слухати» — телефон слухає звуки навколо, поки застосунок відкритий. Смужка показує гучність; жовта риска — поріг. Гучний звук довший за задану тривалість — сигнал: кольорова рамка, що пульсує, великий значок і назва, вібрація. Після сигналу — пауза.','«➕ Записати свій звук»: назва, значок, потім тричі відтворіть звук (дзвінок у двері, домофон, телефон, чайник). Застосунок запам’ятовує, як він звучить (спектр, тривалість, ритм), і далі впізнає його. «🎯 Перевірити: впізнаю?» показує, чи впізнає й наскільки схоже. Усе зберігається лише на телефоні й потрапляє в копію даних.','Поки йде «Розмова», звуки на паузі (мікрофон один). «🌙 Нічний режим» затемнює екран; екран не гасне, поки слухаю. «🕘 Що звучало» — журнал із часом. Ліхтарик і яскравий спалах — у ⚙️ → «Звуки поруч» (за замовчуванням вимкнено).','Чесно: веб-застосунок слухає лише відкритим, у фоні — ні. Для фону увімкніть у телефоні «Звукові сповіщення» Android (Live Transcribe & Sound Notifications).']);
+HELP.ru.splice(HELP_KEYS.indexOf('snd'),0,['🔔 Звуки рядом','«▶ Начать слушать» — телефон слушает звуки вокруг, пока приложение открыто. Полоска показывает громкость; жёлтая черта — порог. Громкий звук дольше заданной длительности — сигнал: пульсирующая цветная рамка, крупный значок и название, вибрация. После сигнала — пауза.','«➕ Записать свой звук»: название, значок, потом трижды воспроизведите звук (звонок в дверь, домофон, телефон, чайник). Приложение запоминает, как он звучит (спектр, длительность, ритм), и дальше узнаёт его. «🎯 Проверить: узнаю?» показывает, узнаёт ли и насколько похоже. Всё хранится только на телефоне и входит в копию данных.','Пока идёт «Разговор», звуки на паузе (микрофон один). «🌙 Ночной режим» затемняет экран; экран не гаснет, пока слушаю. «🕘 Что звучало» — журнал со временем. Фонарик и яркая вспышка — в ⚙️ → «Звуки рядом» (по умолчанию выключены).','Честно: веб-приложение слушает только открытым, в фоне — нет. Для фона включите в телефоне «Звуковые уведомления» Android (Live Transcribe & Sound Notifications).']);
+HELP.en.splice(HELP_KEYS.indexOf('snd'),0,['🔔 Sounds nearby','“▶ Start listening” — the phone listens to sounds around while the app is open. The bar shows loudness; the yellow line is the threshold. A loud sound longer than the set duration gives an alert: a pulsing coloured frame, a big icon and name, vibration. Then a pause.','“➕ Record my sound”: a name, an icon, then play the sound three times (doorbell, intercom, phone, kettle). The app remembers how it sounds (spectrum, duration, rhythm) and recognises it later. “🎯 Test: do I recognise it?” shows whether and how close. Everything stays on the phone and is in the data backup.','While “Conversation” is on, sounds are paused (one microphone). “🌙 Night mode” dims the screen; the screen stays on while listening. “🕘 What sounded” is a log with times. Torch and bright flash are in ⚙️ → “Sounds nearby” (off by default).','Honestly: a web app listens only while open, not in the background. For the background, turn on Android “Sound Notifications” (Live Transcribe & Sound Notifications).']);
 /* ======================= Основа ======================= */
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 const LANGS=['uk','ru','en'],LOC={uk:'uk-UA',ru:'ru-RU',en:'en-US'},LANG_NAME={uk:'Українська',ru:'Русский',en:'English'};
-const TOOLS=['conv','say','yn','card','today','sos'],TOOL_E={conv:'💬',say:'🗣',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
-const TOOL_C={conv:'#3B82F6',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
+const TOOLS=['conv','snd','say','yn','card','today','sos'],TOOL_E={conv:'💬',snd:'🔔',say:'🗣',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
+const TOOL_C={conv:'#3B82F6',snd:'#B983FF',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
 const RATES=[0.6,0.75,0.9,1.1];
 const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
-  tiles:{conv:1,say:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
-  flip:true,autoListen:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
+  tiles:{conv:1,snd:0,say:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
+  flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
   rate:2,voices:{},autoBig:false,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
   card:{name:'',main:'',dx:'',meds:'',allergy:'',notes:'',sos:true,theme:'light'},
+  sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,
   selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSmall:false,kbSys:false};
 /* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
 const PROFILES={
-  hoh:{order:['conv','today','say','card','yn','sos'],tiles:{conv:1,today:1,say:1,card:1,yn:0,sos:0},autoListen:true,meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
-  deaf:{order:['conv','card','today','say','yn','sos'],tiles:{conv:1,card:1,today:1,say:0,yn:0,sos:0},autoListen:true,meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  mute:{order:['say','yn','card','conv','today','sos'],tiles:{say:1,yn:1,card:1,conv:1,today:0,sos:0},autoListen:false,meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  both:{order:['conv','say','card','yn','today','sos'],tiles:{conv:1,say:1,card:1,yn:0,today:0,sos:0},autoListen:true,meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  simple:{order:['today','conv','say','sos','yn','card'],tiles:{today:1,conv:1,say:1,sos:1,yn:0,card:0},autoListen:true,meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
+  hoh:{order:['conv','snd','today','say','card','yn','sos'],tiles:{conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
+  deaf:{order:['conv','snd','card','today','say','yn','sos'],tiles:{conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  mute:{order:['say','yn','card','conv','today','snd','sos'],tiles:{snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  both:{order:['conv','say','snd','card','yn','today','sos'],tiles:{conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  simple:{order:['today','conv','say','sos','yn','card','snd'],tiles:{snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
 };
 function loadSettings(){
   const s=ld('ss.settings',{});const o=Object.assign({},DEF,s&&typeof s==='object'?s:{});
   o.tiles=Object.assign({},DEF.tiles,o.tiles||{});o.card=Object.assign({},DEF.card,o.card||{});
-  if(!Array.isArray(o.order)||TOOLS.some(t=>!o.order.includes(t)))o.order=TOOLS.slice();
+  // v2: новая плитка 🔔 — включена для «плохо слышу», «не слышу», «не слышу и не говорю», в порядке сразу после «Разговора»
+  const had=s&&s.tiles&&typeof s.tiles==='object'&&'snd' in s.tiles;
+  if(!had&&['hoh','deaf','both'].includes(o.profile))o.tiles.snd=1;
+  if(!Array.isArray(o.order))o.order=TOOLS.slice();
+  o.order=o.order.filter((t,i,a)=>TOOLS.includes(t)&&a.indexOf(t)===i);
+  TOOLS.forEach(t=>{if(!o.order.includes(t)){const i=t==='snd'?o.order.indexOf('conv')+1:o.order.length;o.order.splice(i>0?i:o.order.length,0,t)}});
+  ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
+  o.sndThr=Math.max(20,Math.min(95,o.sndThr));o.sndSens=[0,1,2].includes(o.sndSens)?o.sndSens:1;
   if(!Array.isArray(o.sos))o.sos=DEF.sos;while(o.sos.length<2)o.sos.push({n:'',t:''});
   o.sos=o.sos.slice(0,2).map(c=>({n:String(c&&c.n||''),t:String(c&&c.t||'')}));
   if(!['s','m','l','xl'].includes(o.size))o.size='m';
   if(![0,1,2].includes(o.tapSound))o.tapSound=0;
   if(!['tap','hold','dwell'].includes(o.selMode))o.selMode='tap';
   if(!(o.rate>=0&&o.rate<=3))o.rate=2;
+  // v2: «включать микрофон» → «при входе в Разговор» (слушать / переписка / ничего)
+  if(!['listen','write','none'].includes(s&&s.cvStart))o.cvStart=o.profile==='both'?'write':s&&s.autoListen?'listen':'none';
+  delete o.autoListen;
   if(!o.voices||typeof o.voices!=='object')o.voices={};
   return o;
 }
@@ -582,6 +663,8 @@ function armBack(){if(backArmed)return;try{history.pushState({ss:1},'');backArme
 function closeEl(sel){const d=$(sel);if(d){d.remove();return true}return false}
 function appBack(){
   if($('#brw')){brwRemember();closeEl('#brw');return true}
+  if(closeEl('#alert'))return true;
+  if(closeEl('#night'))return true;
   if($('#help')){closeHelp();return true}
   if($('#sett')){closeSett();return true}
   if($('#setup')){if(SU.step>1){SU.step--;setupDraw()}return true}
@@ -598,7 +681,7 @@ addEventListener('popstate',()=>{backArmed=false;if(appBack())armBack()});
 /* ======================= Экраны ======================= */
 let scr='home';
 const homeScr=()=>settings.home==='conv'?'conv':'home';
-const SCREENS=['home','conv','say','today','ev'];
+const SCREENS=['home','conv','snd','say','today','ev'];
 function go(s){if(scr==='conv'&&s!=='conv')cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter()}
 function screenBack(){
   if(scr==='conv'){if(CV.opt){CV.opt=false;render();return true}if(KB.conv.my){KB.conv.my=false;render();return true}}
@@ -611,7 +694,7 @@ function openTool(t){
   hint('t_'+t);
   if(t==='yn')ynOpen();else if(t==='card')cardOpen();else if(t==='sos')sosOpen();else go(t);
 }
-function rememberScreen(){if(['conv','say','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
+function rememberScreen(){if(['conv','snd','say','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
 function render(){
   document.documentElement.lang=uiL();
   document.title=uh('title');
@@ -622,7 +705,7 @@ function render(){
   $('#setBtn').setAttribute('aria-label',uh('set'));$('#helpBtn').setAttribute('aria-label',uh('help'));
   drawBottom();
   const m=$('#main');m.textContent='';m.className='sz-'+settings.size;
-  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='ev')drawEv(m);
+  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='ev')drawEv(m);
   rememberScreen();micDot();
 }
 function drawBottom(){
@@ -630,7 +713,7 @@ function drawBottom(){
   const btn=(cls,ic,lb,on)=>{const b=h('button',cls,null,on);b.append(h('span','ic',ic),h('span','lb',lb));return b};
   if(settings.home==='conv'){
     bar.hidden=true;tabs.hidden=false;
-    [['conv','💬',uh('t_conv'),()=>{hint('t_conv');go('conv')}],['say','🗣',uh('t_say'),()=>{hint('t_say');go('say')}],['yn','✋',uh('t_yn'),()=>{hint('t_yn');ynOpen()}],['sos','🆘',uh('t_sos'),()=>{hint('t_sos');sosOpen()}],['home','▦',uh('t_more'),()=>go('home')]]
+    [['conv','💬',uh('tb_conv'),()=>{hint('t_conv');go('conv')}],['say','🗣',uh('t_say'),()=>{hint('t_say');go('say')}],(settings.tiles.snd?['snd','🔔',uh('tb_snd'),()=>{hint('t_snd');go('snd')}]:['yn','✋',uh('t_yn'),()=>{hint('t_yn');ynOpen()}]),['sos','🆘',uh('t_sos'),()=>{hint('t_sos');sosOpen()}],['home','▦',uh('t_more'),()=>go('home')]]
       .forEach(([k,ic,lb,on])=>{const b=btn('tb-'+k+(scr===k?' on':''),ic,lb,on);if(k==='sos')b.classList.add('sos');tabs.append(b)});
   }else{
     tabs.hidden=true;bar.hidden=false;
@@ -646,7 +729,8 @@ function drawHome(m){
   settings.order.filter(t=>settings.tiles[t]).forEach(t=>{
     const b=h('button','tile t-'+t,null,()=>openTool(t));b.style.setProperty('--c',TOOL_C[t]);b.dataset.t=t;
     b.append(h('span','e',TOOL_E[t]),h('span','l',uh('t_'+t)));
-    if(settings.profile!=='simple')b.append(h('span','d',uh('d_'+t)));
+    if(t==='snd'&&SND.on)b.append(h('span','d st',sndStatus()));
+    else if(settings.profile!=='simple')b.append(h('span','d',uh('d_'+t)));
     g.append(b);
   });
   m.append(g);
@@ -659,10 +743,10 @@ setInterval(()=>{const b=$('#todayStrip');if(b)b.textContent=todayLine()},60000)
 const ALPHA_FULL={ru:'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',uk:'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя\'',en:'abcdefghijklmnopqrstuvwxyz\''};
 const TY_QW={ru:['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё'],uk:['йцукенгшщзхї','фівапролджє','ячсмитьбюґ\''],en:['qwertyuiop','asdfghjkl','zxcvbnm\'']};
 const TY_NUM=['1234567890','-+=/:;()%','@#№"«»*&!'];
-const KB={say:{k:'say',my:false,edit:false,opts:false,num:false,undo:null,open:true},conv:{k:'conv',my:false,edit:false,opts:false,num:false,undo:null,open:false}};
-let DRAFT={say:'',conv:''};
-function draftLoad(){const d=ld('ss.draft.'+lang,{});DRAFT={say:typeof d.say==='string'?d.say:'',conv:typeof d.conv==='string'?d.conv:''}}
-function draftSave(){const k='ss.draft.'+lang;if(!DRAFT.say&&!DRAFT.conv){try{localStorage.removeItem(k)}catch(_){}}else sv(k,DRAFT)}
+const KB={say:{k:'say',my:false,edit:false,opts:false,num:false,undo:null,open:true},conv:{k:'conv',my:false,edit:false,opts:false,num:false,undo:null,open:false},wr:{k:'wr',my:false,edit:false,opts:false,num:false,undo:null,open:true}};
+let DRAFT={say:'',conv:'',wr:''};
+function draftLoad(){const d=ld('ss.draft.'+lang,{});const g=k=>d&&typeof d[k]==='string'?d[k]:'';DRAFT={say:g('say'),conv:g('conv'),wr:g('wr')}}
+function draftSave(){const k='ss.draft.'+lang;if(!DRAFT.say&&!DRAFT.conv&&!DRAFT.wr){try{localStorage.removeItem(k)}catch(_){}}else sv(k,DRAFT)}
 const TY_SPLIT=/[^\p{L}'’ʼ-]+/u;
 const tyWords=txt=>String(txt||'').toLowerCase().replace(/ё/g,'е').replace(/[’ʼ]/g,"'").split(TY_SPLIT).map(w=>w.replace(/^[-']+|[-']+$/g,'')).filter(Boolean);
 const myKey=()=>'ss.myph.'+lang;
@@ -739,6 +823,7 @@ function kbPick(T,w){
 }
 function kbSay(T){
   const t=kbGet(T).trim();if(!t)return;
+  if(T.k==='wr'){DRAFT.wr='';T.undo=null;draftSave();writeDone(t);return}
   tyLearn(t);T.undo=kbGet(T);DRAFT[T.k]='';draftSave();
   if(T.k==='conv')cvSay(t);else sayWin(t);
   kbRefresh(T);
@@ -755,9 +840,9 @@ function kbDraw(T){
   const w=h('div','kbw kbw-'+T.k);
   const top=h('div','kbtop');
   let f;
-  if(settings.kbSys){f=h('textarea','kbf');f.value=kbGet(T);f.placeholder=uh('sy_ph');f.rows=2;f.addEventListener('input',()=>{DRAFT[T.k]=f.value;draftSave();kbRefresh(T,true);if(T.k==='conv')cvTopDraw()})}
+  if(settings.kbSys){f=h('textarea','kbf');f.value=kbGet(T);f.placeholder=T.k==='wr'?u('wr_ph'):uh('sy_ph');f.rows=2;f.addEventListener('input',()=>{DRAFT[T.k]=f.value;draftSave();kbRefresh(T,true);if(T.k==='conv')cvTopDraw()})}
   else{f=h('div','kbf');f.setAttribute('role','textbox');f.setAttribute('aria-label',uh('sy_ph'))}
-  const say=h('button','kbsay',uh('sy_say'),()=>kbSay(T));
+  const say=h('button','kbsay'+(T.k==='wr'?' ok':''),T.k==='wr'?u('wr_done'):uh('sy_say'),()=>kbSay(T));
   top.append(f,say);w.append(top);
   w.append(h('div','kbsug'));
   const act=h('div','kbact');w.append(act);
@@ -797,7 +882,7 @@ function kbKeys(T){
 function kbRefresh(T,fromInput){
   const el=T.el;if(!el||!el.isConnected)return;
   const t=kbGet(T),f=el.querySelector('.kbf');
-  if(f&&f.tagName==='DIV'){f.textContent='';if(t)f.append(document.createTextNode(t));else f.append(h('span','ph',uh('sy_ph')));if(t)f.append(h('span','caret'));f.scrollTop=f.scrollHeight}
+  if(f&&f.tagName==='DIV'){f.textContent='';if(t)f.append(document.createTextNode(t));else f.append(h('span','ph',T.k==='wr'?u('wr_ph'):uh('sy_ph')));if(t)f.append(h('span','caret'));f.scrollTop=f.scrollHeight}
   else if(f&&!fromInput&&f.value!==t)f.value=t;
   const sy=el.querySelector('.kbsay');if(sy)sy.disabled=!t.trim();
   const sg=el.querySelector('.kbsug');if(sg){sg.textContent='';if(!T.my)tySuggest(t,kbSugN()).forEach(w=>{const b=h('button','sw',w,()=>kbPick(T,w));sg.append(b)});sg.hidden=T.my}
@@ -811,14 +896,14 @@ function kbRefresh(T,fromInput){
     const st=ib('st',uh('sy_save'),()=>kbSaveMy(T));st.disabled=!t.trim();
     const my=ib('my'+(T.my?' on':''),T.my?uh('sy_letters'):uh('sy_my'),()=>{T.my=!T.my;T.edit=false;kbDraw(T)});
     const op=ib('op',uh('sy_more'),()=>{T.opts=!T.opts;kbDraw(T)});op.setAttribute('aria-label',uh('sy_more'));
-    a.append(dw,cl,st,my,op);
+    if(T.k==='wr')a.append(dw,cl,op);else a.append(dw,cl,st,my,op);
   }
 }
 
 /* ======================= 💬 Разговор ======================= */
 const CV={on:false,paused:false,hold:false,rec:null,lines:[],interim:'',st:'',bad:false,fails:0,t0:0,top:'',opt:false};
 const SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
-function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec;d.textContent='● 🎤';d.setAttribute('aria-label',uh('cv_on'))}
+function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec&&!SND.on;d.textContent=CV.rec?'● 🎤':SND.paused?'⏸ 🔔':'● 🔔';d.classList.toggle('pz',!CV.rec&&SND.paused);d.setAttribute('aria-label',CV.rec?uh('cv_on'):sndStatus())}
 function drawConv(m){
   const c=h('div','cv'+(KB.conv.open?' kbon':''));
   // верх — для собеседника (перевёрнут)
@@ -938,7 +1023,11 @@ function cvTtsHold(on){
   else if(CV.hold){CV.hold=false;if(CV.on&&!CV.paused&&scr==='conv')setTimeout(()=>{if(CV.on&&!CV.paused&&!CV.hold)cvRun()},200)}
 }
 function cvOffline(){cvStopRec();CV.on=false;CV.st='cv_net';CV.bad=true;if(scr==='conv')render();writeOpen(uh('cv_net'))}
-function cvEnter(){if(settings.autoListen&&!CV.on&&SRC()&&navigator.onLine!==false&&!$('#setup'))cvStart()}
+function cvEnter(){
+  if($('#setup'))return;
+  if(settings.cvStart==='write'){if(!$('#write'))writeOpen()}
+  else if(settings.cvStart==='listen'&&!CV.on&&SRC()&&navigator.onLine!==false)cvStart();
+}
 function cvSay(t){
   CV.top=t;cvTopDraw();histPush('me',t);CV.lines.push({w:'me',s:t});
   speak(t);
@@ -1028,21 +1117,24 @@ function bigShow(t){
   for(let k=0;k<14;k++){const mm=(lo+hi)/2;tx.style.fontSize=mm+'px';if(tx.scrollHeight>tx.clientHeight+1||tx.scrollWidth>tx.clientWidth+1)hi=mm;else lo=mm}
   tx.style.fontSize=Math.floor(lo)+'px';
 }
-/* ✍️ Напишите здесь — крупное поле для клавиатуры собеседника */
+/* ✍️ Напишите здесь — для собеседника. Клавиатура приложения (KB.wr) переворачивается вместе с окном: собеседник
+   напротив пишет «своей» стороной. Наверху — мой последний ответ, чтобы переписка шла по очереди. */
 function writeOpen(note){
   closeEl('#write');
-  const d=h('div','ov');d.id='write';d.setAttribute('role','dialog');
+  const d=h('div','ov'+(settings.wrFlip?' flip':''));d.id='write';d.setAttribute('role','dialog');
   if(note)d.append(h('p','note wn',note));
+  if(CV.top)d.append(h('div','wme',u('me')+': '+CV.top));
   d.append(h('div','wt',u('wr_t')));
-  const ta=h('textarea');ta.placeholder=u('wr_ph');ta.style.setProperty('--wf',[24,30,38,48,60][settings.subSize]+'px');ta.setAttribute('aria-label',u('wr_t'));
-  d.append(ta);
-  const r1=h('div','row');
-  const fs=v=>{settings.subSize=Math.max(0,Math.min(4,settings.subSize+v));saveSettings();ta.style.setProperty('--wf',[24,30,38,48,60][settings.subSize]+'px')};
-  r1.append(h('button','flip',uh('cv_flip'),()=>d.classList.toggle('flip')),h('button','a1',uh('cv_amin'),()=>fs(-1)),h('button','a2',uh('cv_aplus'),()=>fs(1)),h('button','cl',uh('sy_clear'),()=>{ta.value='';ta.focus()}));
-  const r2=h('div','row');r2.append(h('button','x',uh('close'),writeClose),h('button','ok done',u('wr_done'),()=>{const t=ta.value.trim();writeClose();if(t){if(scr!=='conv')go('conv');cvAdd(t,'wr')}}));
-  d.append(r1,r2);document.body.append(d);
-  setTimeout(()=>{try{ta.focus()}catch(_){}},50);
+  const k=h('div','wkb');k.style.setProperty('--wf',[22,26,32,40,48][settings.subSize]+'px');d.append(k);
+  const r1=h('div','row wctl');
+  const fs=v=>{settings.subSize=Math.max(0,Math.min(4,settings.subSize+v));saveSettings();k.style.setProperty('--wf',[22,26,32,40,48][settings.subSize]+'px')};
+  const ib=(c,t,l,f)=>{const x=h('button',c,t,f);x.setAttribute('aria-label',l);return x};
+  r1.append(ib('flip','⟳',uh('wr_flip'),()=>{settings.wrFlip=!settings.wrFlip;saveSettings();d.classList.toggle('flip',settings.wrFlip);d.scrollTop=0}),ib('a1',uh('cv_amin'),uh('cv_amin'),()=>fs(-1)),ib('a2',uh('cv_aplus'),uh('cv_aplus'),()=>fs(1)),ib('x','✕',uh('close'),writeClose));
+  d.append(r1);document.body.append(d);
+  KB.wr.my=false;KB.wr.opts=false;kbMount(k,KB.wr);
+  if(settings.kbSys)setTimeout(()=>{const t=$('#write textarea');if(t)try{t.focus()}catch(_){}},50);
 }
+function writeDone(t){t=String(t||'').trim();writeClose();if(t){if(scr!=='conv')go('conv');cvAdd(t,'wr')}}
 function writeClose(){closeEl('#write')}
 /* ======================= ✋ Да / Нет и шкалы 0–10 (MyVoice ynOpen) ======================= */
 let ynTab='yn';
@@ -1262,15 +1354,186 @@ function drawEv(m){
     r.append(tx,h('button','del','✖',()=>{if(!confirm(uh('ev_del')+'\n'+ev.t))return;const a=evLoad();a.splice(i,1);evSave(a);render()}));m.append(r);
   });
 }
+/* ======================= 🔔 Звуки рядом (v2) =======================
+   Громкость: AnalyserNode, уровень в дБ (0–100 на шкале = дБFS+100), порог, минимальная длительность, пауза после сигнала.
+   «Свои звуки»: 3 образца → отпечаток (средний спектр по 32 полосам 150–8000 Гц без общей громкости + длительность +
+   ритм — число всплесков в секунду), сходство: 0.7·косинус + 0.15·длительность + 0.15·ритм, лучший из образцов.
+   Хранение — IndexedDB ss-snd (входит в копию данных). Только пока приложение открыто; во время «Разговора» — пауза. */
+const SND={on:false,paused:false,stream:null,ctx:null,an:null,tm:null,floor:-70,lvl:-100,ev:null,last:0,rec:null,test:null,wl:null,err:'',list:[],busy:false};
+const SND_N=32,SND_TICK=40;
+const SND_E=['🔔','🚪','📞','☎️','🫖','👶','🐕','🗣','⏰','🚨'];
+const SND_C=['#F2B705','#5AB8F0','#3FB950','#E5484D','#B983FF','#F49AC2'];
+const VIB_PAT=[[300,150,300],[700,200,700],[150,100,150,100,150,100,150],[1000,300,1000],[300,300,300,300,900],[200,500,200,500,200]];
+const SENS=[0.92,0.86,0.8];
+/* --- хранилище: IndexedDB ss-snd, store snd (id, name, e, samples[{v,dur,rhy}]) --- */
+function sndDb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('ss-snd',1);r.onupgradeneeded=()=>{r.result.createObjectStore('snd',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function sndTx(mode,f){const db=await sndDb();return new Promise((ok,no)=>{const t=db.transaction('snd',mode),st=t.objectStore('snd');const r=f(st);t.oncomplete=()=>{db.close();ok(r&&r.result)};t.onerror=()=>{db.close();no(t.error)}})}
+async function sndLoad(){try{const a=await sndTx('readonly',st=>st.getAll());SND.list=(Array.isArray(a)?a:[]).filter(x=>x&&x.id&&Array.isArray(x.samples)).sort((a,b)=>a.t-b.t)}catch(_){SND.list=SND.list||[]}if(scr==='snd')render()}
+async function sndPut(x){try{await sndTx('readwrite',st=>st.put(x))}catch(_){}await sndLoad()}
+async function sndDel(id){try{await sndTx('readwrite',st=>st.delete(id))}catch(_){}await sndLoad()}
+async function sndReplace(a){try{await sndTx('readwrite',st=>{st.clear();(a||[]).forEach(x=>{if(x&&x.id&&Array.isArray(x.samples))st.put(x)})})}catch(_){}await sndLoad()}
+const sndLog=()=>{const a=ld('ss.snd.log',[]);return Array.isArray(a)?a:[]};
+function sndLogAdd(n,e){const a=sndLog();a.push({t:Date.now(),n,e});sv('ss.snd.log',a.slice(-50))}
+/* --- микрофон и анализ --- */
+async function sndStart(){
+  if(SND.on&&SND.stream)return;
+  SND.on=true;SND.err='';sv('ss.snd.on',1);
+  await sndOpen();sndWake();if(scr==='snd'||scr==='home')render();micDot();
+}
+async function sndOpen(){
+  if(SND.stream||SND.busy)return;
+  if(CV.on){SND.paused=true;return}
+  SND.busy=true;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(!SND.on||CV.on){st.getTracks().forEach(t=>t.stop());SND.busy=false;SND.paused=CV.on;return}
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC();if(ctx.state==='suspended')ctx.resume().catch(()=>{});   // без жеста браузер может не включить звук до первого касания
+    const src=ctx.createMediaStreamSource(st),an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0.2;src.connect(an);
+    Object.assign(SND,{stream:st,ctx,an,paused:false,floor:-70,ev:null,td:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount)});
+    SND.edges=sndEdges(ctx.sampleRate,an.fftSize);
+    clearInterval(SND.tm);SND.tm=setInterval(sndTick,SND_TICK);
+  }catch(e){SND.on=false;SND.err='snd_nomic';try{localStorage.removeItem('ss.snd.on')}catch(_){}}
+  SND.busy=false;if(scr==='snd')render();micDot();
+}
+addEventListener('pointerdown',()=>{if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{})},true);
+function sndClose(){clearInterval(SND.tm);SND.tm=null;if(SND.stream)SND.stream.getTracks().forEach(t=>t.stop());if(SND.ctx)try{SND.ctx.close()}catch(_){}SND.stream=SND.ctx=SND.an=null;SND.ev=null;SND.lvl=-100}
+function sndStop(){SND.on=false;SND.paused=false;sndClose();try{localStorage.removeItem('ss.snd.on')}catch(_){}SND.rec=null;SND.test=null;sndWake();closeEl('#night');if(scr==='snd'||scr==='home')render();micDot()}
+// Микрофон один: пока идёт «Разговор», звуки на паузе, потом снова слушают
+setInterval(()=>{if(!SND.on)return;if(CV.on&&SND.stream){sndClose();SND.paused=true;if(scr==='snd')render();micDot()}else if(!CV.on&&!SND.stream&&!SND.busy){SND.paused=false;sndOpen()}},500);
+function sndEdges(sr,n){const e=[],lo=150,hi=Math.min(8000,sr/2-100),bw=sr/n;for(let i=0;i<=SND_N;i++)e.push(Math.max(1,Math.round(lo*Math.pow(hi/lo,i/SND_N)/bw)));return e}
+function sndBands(){
+  const f=SND.fd,e=SND.edges,v=[];SND.an.getFloatFrequencyData(f);
+  for(let i=0;i<SND_N;i++){let s=0,k=0;for(let j=e[i];j<Math.max(e[i+1],e[i]+1);j++){s+=Math.pow(10,(isFinite(f[j])?f[j]:-140)/10);k++}v.push(10*Math.log10(s/k+1e-14))}
+  return v;
+}
+function sndTick(){
+  if(!SND.an)return;
+  const td=SND.td;SND.an.getFloatTimeDomainData(td);let s=0;for(let i=0;i<td.length;i++)s+=td[i]*td[i];
+  const db=10*Math.log10(s/td.length+1e-12);SND.lvl=db;
+  const now=Date.now(),thr=-100+settings.sndThr;
+  if(!SND.ev){if(db<SND.floor)SND.floor=SND.floor*0.7+db*0.3;else SND.floor+=0.02}   // уровень тишины
+  const on=Math.max(SND.floor+12,-62);
+  sndMeter();
+  let e=SND.ev;
+  if(!e&&db>on){e=SND.ev={t0:now,last:now,fr:[],n:0,on:1,quiet:false,loudMs:0,max:db,prev:db}}
+  if(!e)return;
+  if(db>on){e.last=now;e.fr.push(sndBands());if(e.quiet&&db>e.prev+4){e.on++}e.quiet=false}else e.quiet=true;
+  if(db>thr)e.loudMs+=SND_TICK;e.max=Math.max(e.max,db);e.prev=db;
+  if(now-e.last>260||now-e.t0>4000){SND.ev=null;if(e.fr.length>=2)sndEvent(e)}
+}
+function sndFeat(e){
+  const n=e.fr.length,v=new Array(SND_N).fill(0);e.fr.forEach(f=>f.forEach((x,i)=>v[i]+=x/n));
+  const m=v.reduce((a,b)=>a+b,0)/SND_N;const dur=Math.max(0.05,(e.last-e.t0)/1000);
+  return {v:v.map(x=>+(x-m).toFixed(2)),dur:+dur.toFixed(2),rhy:+(e.on/dur).toFixed(2)};
+}
+function sndSim(a,b){
+  let d=0,na=0,nb=0;for(let i=0;i<SND_N;i++){d+=a.v[i]*b.v[i];na+=a.v[i]*a.v[i];nb+=b.v[i]*b.v[i]}
+  const cos=d/(Math.sqrt(na*nb)+1e-9),ds=Math.min(a.dur,b.dur)/Math.max(a.dur,b.dur),rs=1-Math.min(1,Math.abs(a.rhy-b.rhy)/Math.max(1,a.rhy,b.rhy));
+  return 0.7*cos+0.15*ds+0.15*rs;
+}
+function sndMatch(f){let best=null;SND.list.forEach((x,i)=>{x.samples.forEach(s=>{const p=sndSim(f,s);if(!best||p>best.p)best={x,i,p}})});return best}
+function sndEvent(e){
+  const f=sndFeat(e),now=Date.now();
+  if(SND.rec&&SND.rec.step==='wait'){SND.rec.samples.push(f);SND.rec.step='got';clearTimeout(SND.rec.tm);if(SND.rec.samples.length>=3)sndRecSave();else render();return}
+  if(SND.test){const m=sndMatch(f),ok=m&&m.p>=SENS[settings.sndSens];SND.test={res:ok?uh('snd_hit').replace('{e}',m.x.e).replace('{n}',m.x.name).replace('{p}',Math.round(m.p*100)):uh('snd_miss')+(m?uh('snd_like').replace('{e}',m.x.e).replace('{n}',m.x.name).replace('{p}',Math.round(m.p*100)):''),ok};if(scr==='snd')render();return}
+  if(now-SND.last<settings.sndPause*1000)return;
+  const m=sndMatch(f);
+  if(m&&m.p>=SENS[settings.sndSens]){SND.last=now;sndAlert(m.x.name,m.x.e,SND_C[m.i%SND_C.length],VIB_PAT[m.i%VIB_PAT.length]);return}
+  if(settings.sndLoud&&e.loudMs>=settings.sndMin*1000){SND.last=now;sndAlert(uh('snd_loud'),'🔊','#E5484D',[500,200,500,200,500])}
+}
+/* --- оповещение: пульсирующая рамка и крупный значок (без белой вспышки), вибрация своим ритмом; фонарик и вспышка — настройкой --- */
+function sndAlert(name,e,c,vib){
+  sndLogAdd(name,e);closeEl('#alert');
+  const d=h('div','ov');d.id='alert';d.setAttribute('role','alertdialog');d.style.setProperty('--ac',c);
+  const tm=new Date();
+  d.append(h('div','ae',e),h('div','an',name),h('div','at',pad2(tm.getHours())+':'+pad2(tm.getMinutes())),h('button','ok aok',uh('snd_ok'),()=>closeEl('#alert')));
+  document.body.append(d);
+  if(settings.sndFlash){d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),2400)}
+  if(settings.sndVib&&navigator.vibrate){try{navigator.vibrate(vib)}catch(_){}setTimeout(()=>{if($('#alert')&&navigator.vibrate)try{navigator.vibrate(vib)}catch(_){}},4000)}
+  if(settings.sndTorch)sndTorch();
+  if(scr==='snd')sndLogDraw();
+}
+async function sndTorch(){
+  let st=null;
+  try{
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const tr=st.getVideoTracks()[0];const caps=tr.getCapabilities?tr.getCapabilities():{};
+    if(!caps.torch)throw 0;
+    for(let i=0;i<3;i++){await tr.applyConstraints({advanced:[{torch:true}]});await new Promise(r=>setTimeout(r,350));await tr.applyConstraints({advanced:[{torch:false}]});await new Promise(r=>setTimeout(r,300))}
+  }catch(_){}
+  if(st)st.getTracks().forEach(t=>t.stop());
+}
+/* --- не гасить экран, ночной режим --- */
+async function sndWake(){
+  const want=SND.on&&settings.sndWake&&!document.hidden;
+  if(want&&!SND.wl&&navigator.wakeLock){try{SND.wl=await navigator.wakeLock.request('screen');SND.wl.addEventListener('release',()=>{SND.wl=null})}catch(_){}}
+  if(!want&&SND.wl){try{SND.wl.release()}catch(_){}SND.wl=null}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sndWake()});
+function sndNight(){closeEl('#night');const d=h('div','ov');d.id='night';d.setAttribute('role','dialog');d.append(h('div','nt',uh('snd_on')),h('div','nx',uh('snd_nightx')));d.addEventListener('click',()=>closeEl('#night'));document.body.append(d)}
+/* --- экран --- */
+function sndStatus(){return SND.on?(SND.paused?uh('snd_pause'):uh('snd_on')):uh('snd_off')}
+function sndMeter(){
+  const b=$('#sndBar');if(!b)return;const p=Math.max(0,Math.min(100,SND.lvl+100));b.style.width=p+'%';
+  b.classList.toggle('hot',SND.lvl>-100+settings.sndThr);
+}
+function sndLogDraw(){
+  const l=$('#sndLog');if(!l)return;l.textContent='';const a=sndLog().slice(-10).reverse();
+  if(!a.length)l.append(h('p','note',uh('snd_nolog')));
+  a.forEach(x=>{const t=new Date(x.t);l.append(h('div','sli',pad2(t.getHours())+':'+pad2(t.getMinutes())+'  '+x.e+' '+x.n))});
+}
+function drawSnd(m){
+  const st=h('div','sst'+(SND.on&&!SND.paused?' on':''));st.append(h('div','ss1',sndStatus()));
+  if(SND.err)st.append(h('p','note bad',uh(SND.err)));
+  const btn=h('button',SND.on?'snoff':'ok snon',SND.on?uh('snd_stop'):uh('snd_start'),()=>{SND.on?sndStop():sndStart()});btn.id='sndBtn';st.append(btn);
+  m.append(st);
+  const mt=h('div','meter');mt.append(h('div','lab',uh('snd_level')));const tr=h('div','track');const bar=h('div','bar');bar.id='sndBar';const th=h('div','thr');th.style.left=settings.sndThr+'%';th.title=uh('snd_thr');tr.append(bar,th);mt.append(tr);m.append(mt);
+  if(SND.on)m.append(h('button','night',uh('snd_night'),sndNight));
+  // запись своего звука
+  if(SND.rec){m.append(sndRecPanel());return}
+  m.append(h('h3','sh',uh('snd_my')));
+  if(!SND.list.length)m.append(h('p','note',uh('snd_none')));
+  SND.list.forEach((x,i)=>{const r=h('div','sndi');r.style.setProperty('--c',SND_C[i%SND_C.length]);r.append(h('span','e',x.e),h('span','n',x.name),h('span','k note',uh('snd_samples').replace('{k}',x.samples.length)));
+    r.append(h('button','del','✖',()=>{if(confirm(uh('snd_del').replace('{n}',x.name)))sndDel(x.id)}));m.append(r)});
+  const r=h('div','row');r.append(h('button','sadd',uh('snd_add'),()=>{SND.test=null;SND.rec={step:'name',name:'',e:SND_E[0],samples:[]};render()}));
+  if(SND.list.length)r.append(h('button','stest'+(SND.test?' on':''),uh('snd_test'),()=>{SND.test=SND.test?null:{res:''};if(SND.test&&!SND.on)sndStart();render()}));
+  m.append(r);
+  if(SND.test)m.append(h('div','sres'+(SND.test.ok?' ok':''),SND.test.res||uh('snd_testq')));
+  m.append(h('h3','sh',uh('snd_log')));const l=h('div');l.id='sndLog';m.append(l);sndLogDraw();
+  if(sndLog().length)m.append(h('button','sclr',uh('snd_clr'),()=>{try{localStorage.removeItem('ss.snd.log')}catch(_){}sndLogDraw()}));
+  m.append(h('p','note',uh('snd_note')));
+  sndMeter();
+}
+function sndRecPanel(){
+  const R=SND.rec,p=h('div','srec');
+  if(R.step==='name'){
+    const l=h('label','fl');const i=h('input');i.type='text';i.id='sndName';i.maxLength=40;i.value=R.name;i.addEventListener('input',()=>{R.name=i.value});l.append(h('span',null,uh('snd_name')),i);p.append(l);
+    p.append(h('span','fl',uh('snd_pick')));const g=h('div','semo');SND_E.forEach(e=>g.append(h('button','se'+(R.e===e?' on':''),e,()=>{R.e=e;render()})));p.append(g);
+    if(R.msg)p.append(h('p','note bad',R.msg));
+    const r=h('div','row');r.append(h('button','x',uh('snd_cancel'),()=>{SND.rec=null;render()}),h('button','ok snext',uh('snd_next'),()=>{R.name=R.name.trim();if(!R.name){R.msg=uh('snd_noname');render();return}R.msg='';R.step='ready';if(!SND.on)sndStart();render()}));p.append(r);
+  }else{
+    const k=R.samples.length;
+    p.append(h('div','sq',R.e+' '+R.name),h('div','sq2',uh('snd_recq').replace('{i}',Math.min(3,k+1))));
+    if(R.step==='got')p.append(h('p','note okt',uh('snd_got').replace('{i}',k)));
+    if(R.msg)p.append(h('p','note bad',R.msg));
+    const b=h('button','ok srec1',R.step==='wait'?uh('snd_wait'):uh('snd_rec'),()=>{if(R.step==='wait')return;R.msg='';R.step='wait';SND.ev=null;clearTimeout(R.tm);R.tm=setTimeout(()=>{if(SND.rec===R&&R.step==='wait'){R.step='ready';R.msg=uh('snd_tmo');render()}},10000);render()});b.disabled=R.step==='wait';
+    const r=h('div','row');r.append(h('button','x',uh('snd_cancel'),()=>{clearTimeout(R.tm);SND.rec=null;render()}),b);p.append(r);
+  }
+  return p;
+}
+function sndRecSave(){const R=SND.rec;SND.rec=null;clearTimeout(R.tm);const x={id:'s'+Date.now().toString(36),t:Date.now(),name:R.name,e:R.e,samples:R.samples};toast(uh('snd_saved').replace('{n}',R.name));sndPut(x)}
+sndLoad();
 /* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (Govorim v72, MyVoice v4) ======================= */
-const SG=['main','home','conv','say','sos','card','touch','data','about'];
+const SG=['main','home','conv','snd','say','sos','card','touch','data','about'];
 let settG='main';
 const yesNo=v=>v?uh('on'):uh('off');
 function settSum(g){
   const s=settings;
   if(g==='main')return (s.profile?uh('pf_'+s.profile):'—')+' · '+LANG_NAME[lang];
   if(g==='home')return TOOLS.filter(t=>s.tiles[t]).map(t=>TOOL_E[t]).join(' ')+' · '+uh('sz_'+s.size).replace(/ \(.*$/,'');
-  if(g==='conv')return '⟳ '+yesNo(s.flip)+' · 🎤 '+yesNo(s.autoListen)+' · 🕘 '+(+s.hist?s.hist:uh('off'));
+  if(g==='conv')return '⟳ '+yesNo(s.flip)+' · '+({listen:'🎤',write:'✍️',none:'—'})[s.cvStart]+' · 🕘 '+(+s.hist?s.hist:uh('off'));
+  if(g==='snd')return (s.sndLoud?'🔊 '+s.sndThr:'—')+' · 🔔 '+SND.list.length;
   if(g==='say')return uh('rt')[s.rate]+(s.autoBig?' · 👁':'');
   if(g==='sos'){const n=s.sos.filter(c=>c.t).map(c=>c.n||c.t);return (n.length?'📞 '+n.join(', '):'—')+(s.msg!=='off'?' · ✉️ '+uh('msg_'+s.msg).replace(/ \(.*$/,''):'')}
   if(g==='card')return s.card.name.trim()||'—';
@@ -1321,13 +1584,27 @@ const SB={
   },
   conv(b){
     F.chk(b,'setFlip',uh('s_flip'),()=>settings.flip,v=>{settings.flip=v;changed();render()});
-    F.chk(b,'setAutoLis',uh('s_autolis'),()=>settings.autoListen,v=>{settings.autoListen=v;changed()});
+    F.sel(b,'setCvStart',uh('s_cvstart'),[['listen',uh('cs_listen')],['write',uh('cs_write')],['none',uh('cs_none')]],()=>settings.cvStart,v=>{settings.cvStart=v;changed()});
     F.chk(b,'setMeBtn',uh('s_mebtn'),()=>settings.meBtn,v=>{settings.meBtn=v;changed();render()});
     F.chk(b,'setCvKb',uh('s_cvkb'),()=>settings.cvKb,v=>{settings.cvKb=v;KB.conv.open=v;changed();render()});
     F.sel(b,'setSubSize',uh('s_subsize'),uh('size_n').map((x,i)=>[i,x]),()=>settings.subSize,v=>{settings.subSize=+v;changed();render()});
     F.sel(b,'setHist',uh('s_hist'),[[0,uh('h_0')],[50,uh('h_50')],[200,uh('h_200')]],()=>+settings.hist||0,v=>{settings.hist=+v;if(!+v){try{localStorage.removeItem('ss.conv')}catch(_){}}changed()});
     const c=F.chk(b,'setClipAuto',uh('s_clipauto'),()=>settings.clipAuto,v=>{settings.clipAuto=v;changed();
       if(v&&navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{const x=clipClean(t);if(x)try{localStorage.setItem('ss.clipLast',clipHash(x))}catch(_){}}).catch(()=>{})});
+  },
+  snd(b){
+    F.chk(b,'setSndLoud',uh('s_sndloud'),()=>settings.sndLoud,v=>{settings.sndLoud=v;changed()});
+    const l=h('label','fl');const t=h('span',null,uh('s_sndthr')+': '+settings.sndThr);const r=h('input');r.type='range';r.id='setSndThr';r.min=20;r.max=95;r.step=1;r.value=settings.sndThr;
+    r.addEventListener('input',()=>{settings.sndThr=+r.value;t.textContent=uh('s_sndthr')+': '+r.value;saveSettings();settHeads()});l.append(t,r);b.append(l);
+    const sec=uh('sec');
+    F.sel(b,'setSndMin',uh('s_sndmin'),[0.2,0.5,1,2].map(x=>[x,x.toLocaleString(uiL())+' '+sec]),()=>settings.sndMin,v=>{settings.sndMin=+v;changed()});
+    F.sel(b,'setSndPause',uh('s_sndpause'),[5,10,30,60].map(x=>[x,x+' '+sec]),()=>settings.sndPause,v=>{settings.sndPause=+v;changed()});
+    F.sel(b,'setSndSens',uh('s_sndsens'),uh('sens').map((x,i)=>[i,x]),()=>settings.sndSens,v=>{settings.sndSens=+v;changed()});
+    F.chk(b,'setSndVib',uh('s_sndvib'),()=>settings.sndVib,v=>{settings.sndVib=v;changed()});
+    F.chk(b,'setSndTorch',uh('s_sndtorch'),()=>settings.sndTorch,v=>{settings.sndTorch=v;changed()});
+    F.chk(b,'setSndFlash',uh('s_sndflash'),()=>settings.sndFlash,v=>{settings.sndFlash=v;changed()});b.append(h('p','fn',uh('s_sndflashnote')));
+    F.chk(b,'setSndWake',uh('s_sndwake'),()=>settings.sndWake,v=>{settings.sndWake=v;changed();sndWake()});
+    F.chk(b,'setSndAuto',uh('s_sndauto'),()=>settings.sndAuto,v=>{settings.sndAuto=v;changed()});
   },
   say(b){
     F.sel(b,'setRate',uh('s_rate'),uh('rt').map((x,i)=>[i,x]),()=>settings.rate,v=>{settings.rate=+v;changed()});
@@ -1396,8 +1673,9 @@ function aboutRender(x){
   x.append(h('p','fn',uh('ab_lic')));
 }
 /* 💾 Копия данных: все ключи ss. (app:'seesay') */
-function backupSave(){
+async function backupSave(){
   const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.'))data[k]=localStorage.getItem(k)}
+  await sndLoad();data['idb:ss-snd']=JSON.stringify(SND.list);
   const j=JSON.stringify({app:'seesay',v:APP_VERSION,date:new Date().toISOString(),data},null,1);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='seesay-backup-'+dayYmd(new Date())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
   toast(uh('saved'));
@@ -1410,6 +1688,7 @@ function backupLoad(file){
     const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.'))old.push(k)}
     old.forEach(k=>localStorage.removeItem(k));
     Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('ss.')&&typeof v==='string')try{localStorage.setItem(k,v)}catch(_){}});
+    let sn=[];try{sn=JSON.parse(o.data['idb:ss-snd']||'[]')}catch(_){}sndReplace(Array.isArray(sn)?sn:[]);
     settings=loadSettings();lang=LANGS.includes(localStorage.getItem('ss.lang'))?localStorage.getItem('ss.lang'):lang;
     applyTheme();draftLoad();tyModelC=null;KB.conv.open=!!settings.cvKb;settDraw(true);render();toast(uh('b_loaded'));
   };
@@ -1494,17 +1773,18 @@ function brwCheck(){
 
 /* ======================= Запуск ======================= */
 $('#homeBtn').addEventListener('click',()=>go(homeScr()));
-$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'?'say':null));
+$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'?'say':scr==='snd'?'snd':null));
 $('#helpBtn').addEventListener('click',helpOpen);
-$('#micDot').addEventListener('click',()=>{if(scr!=='conv')go('conv')});
+$('#micDot').addEventListener('click',()=>{const t=CV.rec?'conv':'snd';if(scr!==t)go(t)});
 function startScreen(open,fresh){
   let s=homeScr();
   const ls=ld('ss.lastScr',null);
   if(!fresh&&settings.resume&&ls&&SCREENS.includes(ls.v)&&ls.v!=='ev')s=ls.v;
-  if(open==='conv'||open==='say'||open==='today')s=open;
+  if(['conv','snd','say','today'].includes(open))s=open;
   scr=s;KB.conv.open=!!settings.cvKb;render();
   if(open==='sos')sosOpen();else if(open==='card')cardOpen();else if(open==='yn')ynOpen();
   if(scr==='conv')cvEnter();
+  if(settings.sndAuto&&!SND.on&&scr!=='conv')sndStart();
 }
 applyTheme();draftLoad();lexLoad(lang);drawIab();
 (()=>{

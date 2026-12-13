@@ -95,7 +95,29 @@ MOCKS = r"""
   const vs=[{lang:'uk-UA',name:'uk',voiceURI:'uk',localService:true},{lang:'ru-RU',name:'ru',voiceURI:'ru',localService:true},{lang:'en-US',name:'en',voiceURI:'en',localService:true}];
   try{speechSynthesis.getVoices=()=>vs;speechSynthesis.speak=u=>{window.__spoken.push(u.text);setTimeout(()=>{try{u.onend&&u.onend();u.dispatchEvent(new Event('end'))}catch(e){}},30)};speechSynthesis.cancel=()=>{}}catch(e){}
   try{navigator.vibrate=p=>{window.__vib.push(p);return true}}catch(e){}
-  try{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('no mic in tests'))}catch(e){}
+  // Синтетический микрофон: __play('bell'|'bell2'|'hum'|'noise'|'beep3'|'quiet', громкость) играет звук в поток «микрофона»;
+  // __noMic=true — отказ в доступе; камера (фонарик) — всегда отказ; __gum — сколько раз просили микрофон.
+  window.__gum=0;
+  try{navigator.mediaDevices.getUserMedia=async c=>{
+    if(c&&c.video)throw new DOMException('no camera','NotFoundError');
+    if(window.__noMic)throw new DOMException('denied','NotAllowedError');
+    window.__gum++;
+    if(!window.__micAC){const ac=new AudioContext();window.__micAC=ac;window.__micDst=ac.createMediaStreamDestination()}
+    try{window.__micAC.resume().catch(()=>{})}catch(e){}
+    return window.__micDst.stream;
+  }}catch(e){}
+  try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async t=>{window.__wl=(window.__wl||0)+1;return {release(){window.__wlRel=(window.__wlRel||0)+1},addEventListener(){}}}}})}catch(e){}
+  window.__play=(kind,vol=0.6)=>{
+    const ac=window.__micAC;if(!ac)return 0;const t=ac.currentTime+0.05,dst=window.__micDst;
+    const tone=(f,t0,d,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.01);g.gain.setValueAtTime(vol,t0+d-0.02);g.gain.linearRampToValueAtTime(0,t0+d);o.connect(g);g.connect(dst);o.start(t0);o.stop(t0+d+0.02)};
+    if(kind==='bell'){tone(880,t,0.3);tone(660,t+0.42,0.45);return 1000}
+    if(kind==='bell2'){tone(900,t,0.32);tone(645,t+0.43,0.45);return 1000}
+    if(kind==='hum'){tone(140,t,1.4,'sawtooth');return 1500}
+    if(kind==='beep3'){for(let i=0;i<3;i++)tone(2400,t+i*0.24,0.12,'square');return 900}
+    if(kind==='noise'){const n=ac.sampleRate*0.9,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*vol;const s=ac.createBufferSource();s.buffer=b;s.connect(dst);s.start(t);return 1000}
+    if(kind==='beep1'){tone(2400,t,0.25,'square');return 500}
+    if(kind==='soft'){tone(880,t,0.8,'sine');return 900}
+    return 0};
   const AC=window.AudioContext;if(AC){const co=AC.prototype.createOscillator,cg=AC.prototype.createGain;
     AC.prototype.createOscillator=function(){const o=co.call(this);window.__osc.push(o);return o};}
 })();

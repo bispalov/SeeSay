@@ -11,14 +11,80 @@
   "background_color": "#12181F",
   "theme_color": "#12181F",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Розмова", "short_name": "Розмова", "url": "./index.html?open=conv", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Сказати", "short_name": "Сказати", "url": "./index.html?open=say", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Допомога", "short_name": "Допомога", "url": "./index.html?open=sos", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Картка", "short_name": "Картка", "url": "./index.html?open=card", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Розмова",
+      "short_name": "Розмова",
+      "url": "./index.html?open=conv",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Звуки поруч",
+      "short_name": "Звуки",
+      "url": "./index.html?open=snd",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Сказати",
+      "short_name": "Сказати",
+      "url": "./index.html?open=say",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Допомога",
+      "short_name": "Допомога",
+      "url": "./index.html?open=sos",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Картка",
+      "short_name": "Картка",
+      "url": "./index.html?open=card",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
