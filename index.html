@@ -33,7 +33,7 @@ header h1{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;fo
 /* Заголовок приложения на главном экране: логотип + название шрифтом с засечками, жёлто-голубой переход */
 header h1 .logo{width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px);flex:none;border-radius:9px;box-shadow:0 0 0 2px rgba(242,183,5,.7)}
 header h1 .apt{font:800 clamp(19px,7vw,32px)/1.1 Georgia,'Noto Serif','Times New Roman',serif;letter-spacing:.4px;background:linear-gradient(90deg,#FFE27A,#BFE3FF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;overflow-wrap:break-word}
-header h1 .te{flex:none}header h1 .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+header h1 .te{flex:none}header:has(#micDot:not([hidden])) h1 .te{display:none}header h1 .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;min-width:52px;font-size:24px;padding:4px 8px}
 header .mic{min-width:0;padding:4px 8px;font-size:15px;border-color:var(--ok);color:var(--ok);background:transparent;min-height:40px;border-radius:20px}
 main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:contain;position:relative}
@@ -273,6 +273,7 @@ header .mic.pz{border-color:var(--mute);color:var(--mute)}
 .qs .fq{border-color:#2BB3A0}
 /* 🎧 Підсилювач */
 .amw{border:3px solid var(--hi);border-radius:14px;padding:10px;font-size:19px;color:var(--hit);margin:0 0 10px}.amw.ok{border-color:var(--ok);color:var(--ok)}
+.amt{display:block;width:100%;margin-top:8px}.amd{margin:10px 0}.amd summary{min-height:44px;display:flex;align-items:center;font-size:18px;cursor:pointer}.amd .note{overflow-wrap:anywhere}
 .amps{margin:8px 0 10px}.amps button{flex:1 1 30%;min-width:0;font-size:clamp(13px,4.2vw,18px);padding:4px 3px}
 @media (max-width:340px){.amps button{font-size:12px;padding:2px}.amw{font-size:16px;padding:6px 8px}}
 @media (max-width:300px){.amps button{flex:1 1 40%}}.amps button.on{border-color:var(--hi);color:var(--hit)}
@@ -320,7 +321,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -565,17 +566,17 @@ HELP.uk.splice(HELP_KEYS.indexOf('freq'),0,['📊 Часті фрази','Зас
 HELP.ru.splice(HELP_KEYS.indexOf('freq'),0,['📊 Частые фразы','Приложение само запоминает, что вы говорите вслух в «Разговоре» (набранное, реплики, мои фразы) и в «Сказать», и считает, сколько раз. Плитка «📊 Частые фразы» показывает их списком: нажмите — телефон скажет фразу. Вверху — сортировка «📊 По частоте» или «🔤 По названию».','Фразу можно добавить и самому (поле «Новая фраза…» и «➕ Добавить»); «✏️ Изменить список» — убрать ненужные. Самые частые фразы (сказанные хотя бы дважды) стоят в начале полосы быстрых реплик в «Разговоре» и «Сказать».','В ⚙️ → «Сказать и голос»: сколько фраз запоминать и показывать, сортировка по умолчанию, частые фразы в полосе реплик. Фразы хранятся для каждого языка отдельно и входят в копию данных.']);
 HELP.en.splice(HELP_KEYS.indexOf('freq'),0,['📊 Frequent phrases','The app remembers what you say aloud in “Conversation” (typed text, quick replies, my phrases) and in “Say”, and counts how often. The “📊 Frequent phrases” tile shows them as a list: tap one and the phone says it. At the top — sorting “📊 By frequency” or “🔤 By name”.','You can add a phrase yourself (the “New phrase…” field and “➕ Add”); “✏️ Edit the list” removes ones you do not need. The most frequent phrases (said at least twice) come first in the quick replies strip of “Conversation” and “Say”.','In ⚙️ → “Say and voice”: how many phrases to remember and show, the default sorting, frequent phrases in the strip. Phrases are kept per language and are in the data backup.']);
 /* v4: 🎧 Підсилювач — строки и справка */
-Object.assign(S.uk,{t_amp:'Підсилювач',d_amp:'Голос і звук у навушники гучніше',am_warn:'🎧 Лише з навушниками! Через динамік телефона буде свист.',am_hp1:'🎧 Навушники підключено',am_hp0:'⚠️ Навушників не видно — підключіть їх',am_on:'▶ Увімкнути',am_off:'⏹ Вимкнути',am_st1:'● Підсилюю',am_st0:'Вимкнено',am_voice:'🗣 Голос',am_tv:'📺 Телевізор',am_quiet:'🤫 Тихо навколо',am_vol:'Гучність',am_tre:'Високі звуки',am_ns:'Шумозаглушення браузера',am_agc:'Автопідсилення браузера',am_tm:'Вимкнути через',am_tmo:['ніколи','15 хв','30 хв','60 хв'],am_left:'Вимкнеться о {t}',am_lost:'Навушники відключено — підсилювач вимкнено.',
+Object.assign(S.uk,{am_hpq:'Телефон не каже, чи вони підключені: натисніть «🔈 Перевірити звук» — сигнал має бути в навушниках.',am_test:'🔈 Перевірити звук',am_in:'Мікрофон і куди йде звук',am_in0:'Автоматично',am_in_n:'На Android вибір мікрофона змінює й те, куди йде звук. Немає звуку в Bluetooth-навушниках — спробуйте інший пункт і «🔈 Перевірити звук».',am_inlost:'Вибраного мікрофона немає — увімкнено автоматичний.',am_ibt:'Bluetooth-навушники (їхній мікрофон)',am_iwr:'Дротові навушники',am_isp:'Мікрофон телефона (гучний зв’язок)',am_iep:'Мікрофон телефона (як у дзвінку)',am_diag:'ℹ️ Що бачить телефон',am_dmic:'Мікрофон',am_dst:'Звук',am_dlat:'Затримка',am_dhp:'Навушники',am_ddev:'Пристрої',am_dnone:'назви не показано',t_amp:'Підсилювач',d_amp:'Голос і звук у навушники гучніше',am_warn:'🎧 Лише з навушниками! Через динамік телефона буде свист.',am_hp1:'🎧 Навушники підключено',am_hp0:'⚠️ Навушників не видно — підключіть їх',am_on:'▶ Увімкнути',am_off:'⏹ Вимкнути',am_st1:'● Підсилюю',am_st0:'Вимкнено',am_voice:'🗣 Голос',am_tv:'📺 Телевізор',am_quiet:'🤫 Тихо навколо',am_vol:'Гучність',am_tre:'Високі звуки',am_ns:'Шумозаглушення браузера',am_agc:'Автопідсилення браузера',am_tm:'Вимкнути через',am_tmo:['ніколи','15 хв','30 хв','60 хв'],am_left:'Вимкнеться о {t}',am_lost:'Навушники відключено — підсилювач вимкнено.',
 am_note:'Затримка: дротові навушники — ледь помітна, Bluetooth — помітніша (звук трохи відстає від губ). Почніть із невеликої гучності; обмежувач не дає звуку стати надто гучним. Поки підсилювач увімкнено, «Звуки поруч» на паузі; «Розмова» його вимикає.'});
-Object.assign(S.ru,{t_amp:'Усилитель',d_amp:'Голос и звук в наушники громче',am_warn:'🎧 Только с наушниками! Через динамик телефона будет свист.',am_hp1:'🎧 Наушники подключены',am_hp0:'⚠️ Наушников не видно — подключите их',am_on:'▶ Включить',am_off:'⏹ Выключить',am_st1:'● Усиливаю',am_st0:'Выключено',am_voice:'🗣 Голос',am_tv:'📺 Телевизор',am_quiet:'🤫 Тихо вокруг',am_vol:'Громкость',am_tre:'Высокие звуки',am_ns:'Шумоподавление браузера',am_agc:'Автоусиление браузера',am_tm:'Выключить через',am_tmo:['никогда','15 мин','30 мин','60 мин'],am_left:'Выключится в {t}',am_lost:'Наушники отключены — усилитель выключен.',
+Object.assign(S.ru,{am_hpq:'Телефон не сообщает, подключены ли они: нажмите «🔈 Проверить звук» — сигнал должен быть в наушниках.',am_test:'🔈 Проверить звук',am_in:'Микрофон и куда идёт звук',am_in0:'Автоматически',am_in_n:'На Android выбор микрофона меняет и то, куда идёт звук. Нет звука в Bluetooth-наушниках — попробуйте другой пункт и «🔈 Проверить звук».',am_inlost:'Выбранного микрофона нет — включён автоматический.',am_ibt:'Bluetooth-наушники (их микрофон)',am_iwr:'Проводные наушники',am_isp:'Микрофон телефона (громкая связь)',am_iep:'Микрофон телефона (как в звонке)',am_diag:'ℹ️ Что видит телефон',am_dmic:'Микрофон',am_dst:'Звук',am_dlat:'Задержка',am_dhp:'Наушники',am_ddev:'Устройства',am_dnone:'названия не показаны',t_amp:'Усилитель',d_amp:'Голос и звук в наушники громче',am_warn:'🎧 Только с наушниками! Через динамик телефона будет свист.',am_hp1:'🎧 Наушники подключены',am_hp0:'⚠️ Наушников не видно — подключите их',am_on:'▶ Включить',am_off:'⏹ Выключить',am_st1:'● Усиливаю',am_st0:'Выключено',am_voice:'🗣 Голос',am_tv:'📺 Телевизор',am_quiet:'🤫 Тихо вокруг',am_vol:'Громкость',am_tre:'Высокие звуки',am_ns:'Шумоподавление браузера',am_agc:'Автоусиление браузера',am_tm:'Выключить через',am_tmo:['никогда','15 мин','30 мин','60 мин'],am_left:'Выключится в {t}',am_lost:'Наушники отключены — усилитель выключен.',
 am_note:'Задержка: проводные наушники — едва заметна, Bluetooth — заметнее (звук немного отстаёт от губ). Начните с небольшой громкости; ограничитель не даёт звуку стать слишком громким. Пока усилитель включён, «Звуки рядом» на паузе; «Разговор» его выключает.'});
-Object.assign(S.en,{t_amp:'Amplifier',d_amp:'Voices and sounds louder in headphones',am_warn:'🎧 Headphones only! Through the phone speaker it will whistle.',am_hp1:'🎧 Headphones connected',am_hp0:'⚠️ No headphones seen — connect them',am_on:'▶ Turn on',am_off:'⏹ Turn off',am_st1:'● Amplifying',am_st0:'Off',am_voice:'🗣 Voice',am_tv:'📺 TV',am_quiet:'🤫 Quiet room',am_vol:'Volume',am_tre:'High sounds',am_ns:'Browser noise suppression',am_agc:'Browser auto gain',am_tm:'Turn off after',am_tmo:['never','15 min','30 min','60 min'],am_left:'Turns off at {t}',am_lost:'Headphones disconnected — amplifier off.',
+Object.assign(S.en,{am_hpq:'The phone does not say whether they are connected: tap “🔈 Test sound” — the signal should be in the headphones.',am_test:'🔈 Test sound',am_in:'Microphone and where the sound goes',am_in0:'Automatic',am_in_n:'On Android, choosing the microphone also changes where the sound goes. No sound in Bluetooth headphones — try another item and “🔈 Test sound”.',am_inlost:'The chosen microphone is gone — automatic is on.',am_ibt:'Bluetooth headphones (their microphone)',am_iwr:'Wired headphones',am_isp:'Phone microphone (speakerphone)',am_iep:'Phone microphone (as in a call)',am_diag:'ℹ️ What the phone sees',am_dmic:'Microphone',am_dst:'Sound',am_dlat:'Delay',am_dhp:'Headphones',am_ddev:'Devices',am_dnone:'no names shown',t_amp:'Amplifier',d_amp:'Voices and sounds louder in headphones',am_warn:'🎧 Headphones only! Through the phone speaker it will whistle.',am_hp1:'🎧 Headphones connected',am_hp0:'⚠️ No headphones seen — connect them',am_on:'▶ Turn on',am_off:'⏹ Turn off',am_st1:'● Amplifying',am_st0:'Off',am_voice:'🗣 Voice',am_tv:'📺 TV',am_quiet:'🤫 Quiet room',am_vol:'Volume',am_tre:'High sounds',am_ns:'Browser noise suppression',am_agc:'Browser auto gain',am_tm:'Turn off after',am_tmo:['never','15 min','30 min','60 min'],am_left:'Turns off at {t}',am_lost:'Headphones disconnected — amplifier off.',
 am_note:'Delay: wired headphones — barely noticeable, Bluetooth — more (the sound lags behind the lips a little). Start with a low volume; the limiter keeps it from getting too loud. While the amplifier is on, “Sounds nearby” pause; “Conversation” turns it off.'});
 HELP_KEYS.splice(HELP_KEYS.indexOf('snd')+1,0,'amp');
 HELP_CTX.amp=['amp'];
-HELP.uk.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Підсилювач','Телефон чує мікрофоном і подає звук у навушники гучніше та чіткіше: зрізає гул, підсилює високі звуки (їх гірше чути з віком), вирівнює тихе й гучне, а обмежувач береже слух. Режими: «🗣 Голос», «📺 Телевізор», «🤫 Тихо навколо»; повзунки «Гучність» і «Високі звуки»; шумозаглушення й автопідсилення браузера; таймер вимкнення.','Лише з навушниками — через динамік буде свист. Якщо навушники відключити, підсилювач вимкнеться сам (де телефон це повідомляє). Bluetooth додає помітну затримку. Це не слуховий апарат і не медичний прилад.']);
-HELP.ru.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Усилитель','Телефон слушает микрофоном и подаёт звук в наушники громче и чётче: срезает гул, усиливает высокие звуки (их хуже слышно с возрастом), выравнивает тихое и громкое, а ограничитель бережёт слух. Режимы: «🗣 Голос», «📺 Телевизор», «🤫 Тихо вокруг»; ползунки «Громкость» и «Высокие звуки»; шумоподавление и автоусиление браузера; таймер выключения.','Только с наушниками — через динамик будет свист. Если наушники отключить, усилитель выключится сам (где телефон это сообщает). Bluetooth добавляет заметную задержку. Это не слуховой аппарат и не медицинский прибор.']);
-HELP.en.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Amplifier','The phone listens with its microphone and plays the sound into headphones louder and clearer: it cuts rumble, boosts high sounds (harder to hear with age), evens out quiet and loud, and a limiter protects hearing. Modes: “🗣 Voice”, “📺 TV”, “🤫 Quiet room”; “Volume” and “High sounds” sliders; browser noise suppression and auto gain; a turn-off timer.','Headphones only — through the speaker it will whistle. If the headphones are unplugged, the amplifier turns off by itself (where the phone reports it). Bluetooth adds a noticeable delay. This is not a hearing aid or a medical device.']);
+HELP.uk.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Підсилювач','Телефон чує мікрофоном і подає звук у навушники гучніше та чіткіше: зрізає гул, підсилює високі звуки (їх гірше чути з віком), вирівнює тихе й гучне, а обмежувач береже слух. Режими: «🗣 Голос», «📺 Телевізор», «🤫 Тихо навколо»; повзунки «Гучність» і «Високі звуки»; шумозаглушення й автопідсилення браузера; таймер вимкнення.','Лише з навушниками — через динамік буде свист. Якщо навушники відключити, підсилювач вимкнеться сам (де телефон це повідомляє). Bluetooth додає помітну затримку. Це не слуховий апарат і не медичний прилад.','Немає звуку в Bluetooth-навушниках: 1) «🔈 Перевірити звук» — якщо сигналу не чути, звук іде не туди; 2) у «Мікрофон і куди йде звук» виберіть «Bluetooth-навушники» або «Мікрофон телефона» і перевірте знову; 3) у налаштуваннях Bluetooth телефона для цих навушників увімкніть «Дзвінки» («Звук телефонних викликів»); 4) у «ℹ️ Що бачить телефон» видно, який мікрофон узято й яка затримка.']);
+HELP.ru.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Усилитель','Телефон слушает микрофоном и подаёт звук в наушники громче и чётче: срезает гул, усиливает высокие звуки (их хуже слышно с возрастом), выравнивает тихое и громкое, а ограничитель бережёт слух. Режимы: «🗣 Голос», «📺 Телевизор», «🤫 Тихо вокруг»; ползунки «Громкость» и «Высокие звуки»; шумоподавление и автоусиление браузера; таймер выключения.','Только с наушниками — через динамик будет свист. Если наушники отключить, усилитель выключится сам (где телефон это сообщает). Bluetooth добавляет заметную задержку. Это не слуховой аппарат и не медицинский прибор.','Нет звука в Bluetooth-наушниках: 1) «🔈 Проверить звук» — если сигнала не слышно, звук идёт не туда; 2) в «Микрофон и куда идёт звук» выберите «Bluetooth-наушники» или «Микрофон телефона» и проверьте снова; 3) в настройках Bluetooth телефона для этих наушников включите «Звонки» («Звук телефонных вызовов»); 4) в «ℹ️ Что видит телефон» видно, какой микрофон взят и какая задержка.']);
+HELP.en.splice(HELP_KEYS.indexOf('amp'),0,['🎧 Amplifier','The phone listens with its microphone and plays the sound into headphones louder and clearer: it cuts rumble, boosts high sounds (harder to hear with age), evens out quiet and loud, and a limiter protects hearing. Modes: “🗣 Voice”, “📺 TV”, “🤫 Quiet room”; “Volume” and “High sounds” sliders; browser noise suppression and auto gain; a turn-off timer.','Headphones only — through the speaker it will whistle. If the headphones are unplugged, the amplifier turns off by itself (where the phone reports it). Bluetooth adds a noticeable delay. This is not a hearing aid or a medical device.','No sound in Bluetooth headphones: 1) “🔈 Test sound” — if you cannot hear the signal, the sound goes elsewhere; 2) in “Microphone and where the sound goes” choose “Bluetooth headphones” or “Phone microphone” and test again; 3) in the phone’s Bluetooth settings for these headphones turn on “Calls” (“Phone calls audio”); 4) “ℹ️ What the phone sees” shows which microphone is used and the delay.']);
 /* v5: картки для незнайомих, імпорт, навчання — строки */
 const SCN={pharm:'💊',taxi:'🚕',shop:'🛒',doc:'🩺',bus:'🚌',post:'📮'};
 Object.assign(S.uk,{t_card:'Картки',d_card:'Показати незнайомим: я не чую, аптека, таксі, лікар…',c_mute:'Я не можу говорити, але все розумію',
@@ -660,7 +661,7 @@ const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
   rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
   card:{name:'',main:'',dx:'',meds:'',allergy:'',notes:'',sos:true,theme:'light'},
-  sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,ampPreset:'voice',ampVol:50,ampTre:30,ampNs:false,ampAgc:false,ampTimer:0,
+  sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,ampPreset:'voice',ampVol:50,ampTre:30,ampNs:false,ampAgc:false,ampIn:'',ampTimer:0,
   tourOffer:true,selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSize:1,kbSys:false};
 /* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
 const PROFILES={
@@ -686,7 +687,7 @@ function loadSettings(){
   TOOLS.forEach(t=>{if(!o.order.includes(t)){const i=t==='amp'?o.order.indexOf('conv')+1:t==='snd'?Math.max(o.order.indexOf('conv'),o.order.indexOf('amp'))+1:t==='freq'?o.order.indexOf('say')+1:o.order.length;o.order.splice(i>0?i:o.order.length,0,t)}});
   ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
   if(![50,100,200,500].includes(o.freqKeep))o.freqKeep=100;if(![10,20,50,0].includes(o.freqShow))o.freqShow=20;if(!['n','a'].includes(o.freqSort))o.freqSort='n';
-  if(!AMP_P_KEYS.includes(o.ampPreset))o.ampPreset='voice';['ampVol','ampTre'].forEach(k=>{o[k]=Math.max(0,Math.min(100,+o[k]))||(o[k]===0?0:DEF[k])});if(![0,15,30,60].includes(o.ampTimer))o.ampTimer=0;
+  if(!AMP_P_KEYS.includes(o.ampPreset))o.ampPreset='voice';['ampVol','ampTre'].forEach(k=>{o[k]=Math.max(0,Math.min(100,+o[k]))||(o[k]===0?0:DEF[k])});if(![0,15,30,60].includes(o.ampTimer))o.ampTimer=0;if(typeof o.ampIn!=='string')o.ampIn='';
   o.sndThr=Math.max(20,Math.min(95,o.sndThr));o.sndSens=[0,1,2].includes(o.sndSens)?o.sndSens:1;
   if(!Array.isArray(o.sos))o.sos=DEF.sos;while(o.sos.length<2)o.sos.push({n:'',t:''});
   o.sos=o.sos.slice(0,2).map(c=>({n:String(c&&c.n||''),t:String(c&&c.t||'')}));
@@ -1047,7 +1048,11 @@ function kbRefresh(T,fromInput){
 /* ======================= 💬 Разговор ======================= */
 const CV={on:false,paused:false,hold:false,rec:null,lines:[],interim:'',st:'',bad:false,fails:0,t0:0,top:'',opt:false};
 const SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
-function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec&&!SND.on&&!AMP.on;d.textContent=CV.rec?'● 🎤':AMP.on?'● 🎧':SND.paused?'⏸ 🔔':'● 🔔';d.classList.toggle('pz',!CV.rec&&SND.paused);d.setAttribute('aria-label',CV.rec?uh('cv_on'):sndStatus())}
+// v6: название экрана — в одну строку, уменьшая шрифт до 13 px; не помещается и так — перенос по словам
+function fitTtl(){const e=$('#ttl .tt');if(!e)return;e.style.fontSize='';e.style.whiteSpace='nowrap';e.style.overflowWrap='';let f=parseFloat(getComputedStyle(e).fontSize);
+  while(e.scrollWidth>e.clientWidth+1&&f>13){f=Math.max(13,f-1);e.style.fontSize=f+'px'}if(e.scrollWidth>e.clientWidth+1){e.style.whiteSpace='normal';e.style.overflowWrap='anywhere'}}
+addEventListener('resize',()=>fitTtl());
+function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec&&!SND.on&&!AMP.on;d.textContent=CV.rec?'● 🎤':AMP.on?'● 🎧':SND.paused?'⏸ 🔔':'● 🔔';d.classList.toggle('pz',!CV.rec&&SND.paused);d.setAttribute('aria-label',CV.rec?uh('cv_on'):sndStatus());fitTtl()}
 function drawConv(m){
   const c=h('div','cv'+(KB.conv.open?' kbon':''));
   // верх — для собеседника (перевёрнут)
@@ -1713,15 +1718,21 @@ function drawFreq(m){
    Микрофон → срез низа (highpass) → полка высоких (highshelf 3 кГц) → «присутствие» голоса (peaking 2 кГц) →
    компрессор (выравнивает тихое и громкое) → громкость → ограничитель (−6 дБ, 20:1, защита слуха) → наушники.
    Только при открытом приложении; «Звуки поруч» на паузе, «Розмова» усилитель выключает. */
-const AMP={on:false,ctx:null,st:null,n:null,end:0,tm:null,hp:null,err:'',wl:null};
+const AMP={on:false,ctx:null,st:null,n:null,end:0,tm:null,hp:null,err:'',wl:null,ins:[],outs:[],mic:''};
 const AMP_P={voice:{hp:250,sh:10,pk:6,thr:-35,ra:4},tv:{hp:150,sh:6,pk:3,thr:-28,ra:3},quiet:{hp:120,sh:4,pk:0,thr:-45,ra:2}};
 const ampGain=()=>Math.pow(10,(settings.ampVol-50)/50*12/20)*2;   // 0..100 → −6…+18 дБ
 async function ampStart(){
   if(AMP.on)return;cvStopAll();AMP.on=true;AMP.err='';
+  // v6: звук создаётся в том же нажатии, до запроса микрофона — иначе Android может оставить его «на паузе» (тишина в навушниках)
+  const AC=window.AudioContext||window.webkitAudioContext;let c=null;
+  try{c=new AC({latencyHint:'interactive'});c.resume().catch(()=>{})}catch(_){}
   try{
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:!!settings.ampNs,autoGainControl:!!settings.ampAgc,latency:0}});
-    if(!AMP.on){st.getTracks().forEach(t=>t.stop());return}
-    const AC=window.AudioContext||window.webkitAudioContext,c=new AC({latencyHint:'interactive'});c.resume().catch(()=>{});
+    const a={echoCancellation:false,noiseSuppression:!!settings.ampNs,autoGainControl:!!settings.ampAgc},gum=x=>navigator.mediaDevices.getUserMedia(x);
+    if(settings.ampIn)a.deviceId={exact:settings.ampIn};
+    let st;
+    try{st=await gum({audio:a})}catch(e){if(!settings.ampIn)throw e;delete a.deviceId;st=await gum({audio:a});settings.ampIn='';saveSettings();AMP.err='am_inlost'}
+    if(!AMP.on||!c){st.getTracks().forEach(t=>t.stop());if(c)try{c.close()}catch(_){}if(!c)throw 0;return}
+    c.resume().catch(()=>{});const tr=st.getAudioTracks()[0];AMP.mic=tr&&tr.label||'';
     const n={src:c.createMediaStreamSource(st),hp:c.createBiquadFilter(),sh:c.createBiquadFilter(),pk:c.createBiquadFilter(),cmp:c.createDynamicsCompressor(),vol:c.createGain(),lim:c.createDynamicsCompressor(),an:c.createAnalyser()};
     n.hp.type='highpass';n.hp.Q.value=0.7;n.sh.type='highshelf';n.sh.frequency.value=3000;n.pk.type='peaking';n.pk.frequency.value=2000;n.pk.Q.value=1;
     n.cmp.knee.value=10;n.cmp.attack.value=0.005;n.cmp.release.value=0.25;
@@ -1732,13 +1743,13 @@ async function ampStart(){
     clearInterval(AMP.tm);AMP.tm=setInterval(ampTick,250);
     if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{AMP.wl=w}).catch(()=>{});
     ampHp();
-  }catch(e){AMP.on=false;AMP.err='snd_nomic'}
+  }catch(e){AMP.on=false;AMP.err='snd_nomic';if(c)try{c.close()}catch(_){}}
   if(scr==='amp')render();micDot();
 }
 function ampStop(msg){
   AMP.on=false;clearInterval(AMP.tm);AMP.tm=null;AMP.end=0;
   if(AMP.st)AMP.st.getTracks().forEach(t=>t.stop());if(AMP.ctx)try{AMP.ctx.close()}catch(_){}
-  AMP.st=AMP.ctx=AMP.n=null;if(AMP.wl){try{AMP.wl.release()}catch(_){}AMP.wl=null}
+  AMP.st=AMP.ctx=AMP.n=null;AMP.mic='';if(AMP.wl){try{AMP.wl.release()}catch(_){}AMP.wl=null}
   if(msg)AMP.err=msg;if(scr==='amp'||scr==='home')render();micDot();
 }
 // параметры пресета и ползунков — сразу, без перезапуска
@@ -1749,34 +1760,60 @@ function ampSet(){
 }
 function ampTick(){
   if(AMP.end&&Date.now()>=AMP.end){ampStop();return}
+  if(AMP.ctx&&AMP.ctx.state==='suspended')AMP.ctx.resume().catch(()=>{});
   const b=$('#ampBar');if(b&&AMP.n){const d=new Float32Array(AMP.n.an.fftSize);AMP.n.an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;b.style.width=Math.max(0,Math.min(100,10*Math.log10(s/d.length+1e-12)+100))+'%'}
 }
-// наушники: по названиям устройств вывода (видны после разрешения микрофона); null — неизвестно
-const HP_RE=/head|earph|earbud|buds|airpods|bluetooth|bt |наушн|навушн|гарнітур|гарнитур/i;
+// наушники: по названиям устройств (видны после разрешения микрофона). Выходы: есть названия → true/false.
+// Входы (v6): Chrome на Android выходы не показывает, зато среди микрофонов есть «Bluetooth headset» / «Wired headset» → true;
+// «Headset earpiece» — это разговорный динамик телефона, не наушники. Иначе null — телефон не сообщает.
+const HP_RE=/head|earph|earbud|buds|airpods|bluetooth|bt |наушн|навушн|гарнітур|гарнитур/i,NHP_RE=/earpiece|speaker|динамік|динамик/i;
+const isHp=l=>HP_RE.test(l)&&!NHP_RE.test(l);
 async function ampHp(){
   let v=null;
-  try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audiooutput'&&x.label);if(d.length)v=d.some(x=>HP_RE.test(x.label))}catch(_){}
+  try{const all=await navigator.mediaDevices.enumerateDevices(),o=all.filter(x=>x.kind==='audiooutput'&&x.label),i=all.filter(x=>x.kind==='audioinput'&&x.label);
+    AMP.outs=o.map(x=>x.label);AMP.ins=i.filter(x=>x.deviceId&&x.deviceId!=='default'&&x.deviceId!=='communications').map(x=>({id:x.deviceId,l:x.label}));
+    if(o.some(x=>isHp(x.label))||i.some(x=>isHp(x.label)))v=true;else if(o.length)v=false}catch(_){}
   const was=AMP.hp;AMP.hp=v;
-  if(AMP.on&&was===true&&v===false){ampStop('am_lost');return}
+  if(AMP.on&&was===true&&v!==true){ampStop('am_lost');return}
   if(scr==='amp')render();
 }
+// 🔈 проверка: три коротких тона в навушники — слышно ли, куда идёт звук, без микрофона
+function ampTest(){
+  try{const AC=window.AudioContext||window.webkitAudioContext,c=AMP.ctx||new AC();c.resume().catch(()=>{});const t=c.currentTime+0.05;
+    [523,659,784].forEach((f,k)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+k*0.3);g.gain.linearRampToValueAtTime(0.25,t+k*0.3+0.02);g.gain.linearRampToValueAtTime(0,t+k*0.3+0.25);o.connect(g);g.connect(c.destination);o.start(t+k*0.3);o.stop(t+k*0.3+0.27)});
+    if(!AMP.ctx)setTimeout(()=>{try{c.close()}catch(_){}},1400)}catch(_){}
+}
+// название микрофона по-человечески (Chrome на Android даёт английские имена)
+const ampInName=l=>/bluetooth/i.test(l)?'🎧 '+uh('am_ibt'):/wired|headphone|headset(?! earpiece)/i.test(l)&&!/earpiece/i.test(l)?'🎧 '+uh('am_iwr'):/speaker/i.test(l)?'📱 '+uh('am_isp'):/earpiece/i.test(l)?'📱 '+uh('am_iep'):/usb/i.test(l)?'🔌 USB':l;
 try{navigator.mediaDevices.addEventListener('devicechange',ampHp)}catch(_){}
 function drawAmp(m){
   m.append(h('p','amw'+(AMP.hp===true?' ok':''),AMP.hp===true?uh('am_hp1'):AMP.hp===false?uh('am_hp0'):uh('am_warn')));
   const st=h('div','sst'+(AMP.on?' on':''));st.append(h('div','ss1',AMP.on?uh('am_st1'):uh('am_st0')));
   if(AMP.err)st.append(h('p','note bad',uh(AMP.err)));
   if(AMP.on&&AMP.end){const e=new Date(AMP.end);st.append(h('p','note',uh('am_left').replace('{t}',pad2(e.getHours())+':'+pad2(e.getMinutes()))))}
-  const b=h('button',AMP.on?'snoff':'ok snon',AMP.on?uh('am_off'):uh('am_on'),()=>{AMP.on?ampStop():ampStart()});b.id='ampBtn';st.append(b);m.append(st);
+  const b=h('button',AMP.on?'snoff':'ok snon',AMP.on?uh('am_off'):uh('am_on'),()=>{AMP.on?ampStop():ampStart()});b.id='ampBtn';st.append(b);
+  const tb=h('button','amt',uh('am_test'),ampTest);tb.id='ampTest';st.append(tb);if(AMP.hp!==true)st.append(h('p','note amq',uh('am_hpq')));m.append(st);
   const mt=h('div','meter');const tr=h('div','track');const bar=h('div','bar');bar.id='ampBar';tr.append(bar);mt.append(tr);m.append(mt);
   const ps=h('div','row amps');['voice','tv','quiet'].forEach(k=>{const x=h('button','ap-'+k+(settings.ampPreset===k?' on':''),uh('am_'+k),()=>{settings.ampPreset=k;saveSettings();ampSet();render()});x.setAttribute('aria-pressed',settings.ampPreset===k);ps.append(x)});m.append(ps);
   const sl=(id,k,lab)=>{const l=h('label','fl');const t=h('span',null,uh(lab)+': '+settings[k]);const r=h('input');r.type='range';r.id=id;r.min=0;r.max=100;r.step=1;r.value=settings[k];
     r.addEventListener('input',()=>{settings[k]=+r.value;t.textContent=uh(lab)+': '+r.value;saveSettings();ampSet()});l.append(t,r);m.append(l)};
   sl('ampVol','ampVol','am_vol');sl('ampTre','ampTre','am_tre');
   const ck=(id,k,lab)=>{const l=h('label','fc');const c=h('input');c.type='checkbox';c.id=id;c.checked=!!settings[k];c.addEventListener('change',()=>{settings[k]=c.checked;saveSettings();if(AMP.on){ampStop();ampStart()}});l.append(c,h('span',null,uh(lab)));m.append(l)};
+  // v6: микрофон и маршрут звука — на Android выбор микрофона переключает и выход (Bluetooth / динамик телефона)
+  if(AMP.ins.length>1||settings.ampIn){const l=h('label','fl');const s=h('select');s.id='ampIn';const o0=h('option',null,uh('am_in0'));o0.value='';s.append(o0);
+    AMP.ins.forEach(d=>{const o=h('option',null,ampInName(d.l));o.value=d.id;s.append(o)});s.value=AMP.ins.some(d=>d.id===settings.ampIn)?settings.ampIn:'';
+    s.addEventListener('change',()=>{settings.ampIn=s.value;saveSettings();if(AMP.on){ampStop();ampStart()}else render()});l.append(h('span',null,uh('am_in')),s);m.append(l,h('p','note',uh('am_in_n')))}
   ck('ampNs','ampNs','am_ns');ck('ampAgc','ampAgc','am_agc');
   const l=h('label','fl');const s=h('select');s.id='ampTimer';[0,15,30,60].forEach((v,i)=>{const o=h('option',null,uh('am_tmo')[i]);o.value=v;s.append(o)});s.value=String(settings.ampTimer);
   s.addEventListener('change',()=>{settings.ampTimer=+s.value;saveSettings();AMP.end=AMP.on&&settings.ampTimer?Date.now()+settings.ampTimer*60000:0;render()});l.append(h('span',null,uh('am_tm')),s);m.append(l);
   m.append(h('p','note',uh('am_note')));
+  // v6: что видит телефон — чтобы пользователь мог сказать, где теряется звук
+  const d=h('details','amd');d.append(h('summary',null,uh('am_diag')));const ln=(k,v)=>d.append(h('p','note',uh(k)+': '+v));
+  ln('am_dmic',AMP.on?(AMP.mic?ampInName(AMP.mic)+(ampInName(AMP.mic)!==AMP.mic?' ('+AMP.mic+')':''):'—'):uh('am_st0'));
+  if(AMP.ctx){ln('am_dst',AMP.ctx.state+', '+AMP.ctx.sampleRate+' Hz');const lt=((AMP.ctx.baseLatency||0)+(AMP.ctx.outputLatency||0))*1000;if(lt)ln('am_dlat','≈ '+Math.round(lt)+' ms')}
+  ln('am_dhp',AMP.hp===true?'✔':AMP.hp===false?'✖':'?');
+  ln('am_ddev',[...AMP.ins.map(x=>'🎤 '+x.l),...AMP.outs.map(x=>'🔈 '+x)].join(' · ')||uh('am_dnone'));
+  m.append(d);
 }
 /* ======================= 🪪 Картки для незнайомих (v5) ======================= */
 const CD={scn:null,edit:false};

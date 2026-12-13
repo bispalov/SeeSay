@@ -34,7 +34,7 @@ with sync_playwright() as p:
     check('off at start; headphones warning shown', 'Вимкнено' in pg.inner_text('.sst') and 'Лише з навушниками' in pg.inner_text('.amw'))
     pg.evaluate(HP); pg.click('#ampBtn'); wait(pg, 500)
     c = pg.evaluate("__gumC.audio")
-    check('microphone without echo cancel / noise suppression / auto gain', c == {'echoCancellation': False, 'noiseSuppression': False, 'autoGainControl': False, 'latency': 0})
+    check('microphone without echo cancel / noise suppression / auto gain (no latency demand since v6)', c == {'echoCancellation': False, 'noiseSuppression': False, 'autoGainControl': False})
     n = pg.evaluate(N)
     check('graph «Голос»: highpass 250 Hz, high shelf 3 kHz +13.6 dB, presence +6, compressor −35/4, volume ×2, limiter −6 dB 20:1 fast',
           n == {'hp': 'highpass:250', 'sh': 'highshelf:3000:13.6', 'pk': 'peaking:6', 'cmp': '-35:4', 'vol': 2, 'lim': '-6:20:0.001'})
