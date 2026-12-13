@@ -34,8 +34,8 @@ with sync_playwright() as p:
     pg.evaluate("history.back()"); wait(pg, 250)
     check('Back on step 1 keeps the wizard', pg.locator('#setup').count() == 1)
     pg.context.close()
-    EXP = {'hoh': (['conv', 'snd', 'today', 'say', 'card'], 'listen'), 'deaf': (['conv', 'snd', 'card', 'today'], 'listen'), 'mute': (['say', 'yn', 'card', 'conv'], 'none'),
-           'both': (['conv', 'say', 'snd', 'card'], 'write'), 'simple': (['today', 'conv', 'say', 'sos'], 'listen')}
+    EXP = {'hoh': (['conv', 'snd', 'today', 'say', 'freq', 'card'], 'listen'), 'deaf': (['conv', 'snd', 'card', 'today'], 'listen'), 'mute': (['say', 'freq', 'yn', 'card', 'conv'], 'none'),
+           'both': (['conv', 'say', 'freq', 'snd', 'card'], 'write'), 'simple': (['today', 'conv', 'say', 'sos'], 'listen')}
     for pf, (tiles, lis) in EXP.items():
         for hm in ('tools', 'conv'):
             pg = mk(b, settings={'profile': None}, errors=errors)
@@ -358,12 +358,12 @@ with sync_playwright() as p:
     for L in ('uk', 'ru', 'en'):
         check(f'help {L}: items = HELP_KEYS', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length"))
     pg.click('#helpBtn'); wait(pg)
-    check('help on home: all items closed', pg.locator('#help details.hi').count() == 19 and pg.locator('#help details.hi[open]').count() == 0)
-    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 19)
+    check('help on home: all items closed', pg.locator('#help details.hi').count() == 20 and pg.locator('#help details.hi[open]').count() == 0)
+    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 20)
     pg.evaluate("history.back()"); wait(pg, 250); check('Back closes help', pg.locator('#help').count() == 0)
     pg.click('.tile.t-conv'); pg.click('#helpBtn'); wait(pg)
     check('help in Conversation: its 4 items open + «All help»', pg.locator('#help details.hi[open]').count() == 4 and pg.locator('#help .hall').count() == 1)
-    pg.click('#help .hall'); check('«All help» → 19', pg.locator('#help details.hi').count() == 19)
+    pg.click('#help .hall'); check('«All help» → 20', pg.locator('#help details.hi').count() == 20)
     pg.context.close()
 
     # ===== 11. Браузер =====

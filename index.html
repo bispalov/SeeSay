@@ -112,11 +112,12 @@ textarea.kbf{resize:none;user-select:text;font-weight:600}
 .kbopts button{flex:1 1 40%;min-height:44px;font-size:15px}
 .kb{display:flex;flex-direction:column;gap:5px}
 .kbr{display:flex;gap:4px}
-.kbr button{flex:1 1 0;min-width:0;min-height:var(--kh);height:var(--kh);padding:0;border-radius:10px;font-size:clamp(17px,5.4vw,24px);border-width:1px}
-.kb.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
-.kb.grid>button{min-height:var(--kh);height:var(--kh);padding:0;border-radius:10px;font-size:clamp(17px,5.4vw,24px);border-width:1px}
-.kb.small{--kh:38px}
-.kbr .wide{flex:3 1 0;font-size:15px}.kbr .mid{flex:1.4 1 0;font-size:15px}
+.kbr button{flex:1 1 0;min-width:0;min-height:0;height:calc(var(--kh) * var(--ks,1));padding:0;border-radius:10px;font-size:calc(clamp(17px,5.4vw,24px) * var(--ks,1));border-width:1px}
+.kb.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(38px * var(--ks,1)),1fr));gap:4px}
+.kb.grid>button{min-height:0;height:calc(var(--kh) * var(--ks,1));padding:0;border-radius:10px;font-size:calc(clamp(17px,5.4vw,24px) * var(--ks,1));border-width:1px}
+.kbw.ks0{--ks:.76}.kbw.ks2{--ks:1.28}
+.kbr .wide,.kbr .mid{font-size:calc(clamp(12px,3.8vw,15px) * var(--ks,1));overflow:hidden}
+.kbr .wide{flex:3 1 0}.kbr .mid{flex:1.4 1 0}
 .kbmy{display:flex;flex-direction:column;gap:6px}
 .kbmy .it{display:flex;gap:6px}
 .kbmy .it .p{flex:1;text-align:left;font-size:19px}
@@ -258,6 +259,13 @@ header .mic.pz{border-color:var(--mute);color:var(--mute)}
 #alert.flash{animation:alf .4s steps(2) 6}@keyframes alf{0%{background:#fff}100%{background:var(--bg)}}
 #night{z-index:72;background:#000;align-items:center;justify-content:center;text-align:center}
 #night .nt{color:#3E5B47;font-size:22px}#night .nx{color:#3A4450;font-size:16px;margin-top:8px}
+/* 📊 Часті фрази */
+.fqsort button{flex:1 1 0;min-width:0;font-size:clamp(14px,4.2vw,18px)}.fqsort button.on{border-color:var(--hi);color:var(--hit)}
+.fql{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.fqi{display:flex;gap:6px}.fqi .p{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;font-size:clamp(18px,5.4vw,22px)}
+.fqi .t{flex:1;overflow-wrap:break-word;min-width:0}.fqi .c{flex:none;font-size:15px;color:var(--mute)}.fqi .del{flex:none;min-width:52px}
+.fqadd{display:flex;gap:6px;margin:8px 0}.fqadd input{flex:1;min-width:0}.fqadd button{flex:none}
+.qs .fq{border-color:#2BB3A0}
 /* Мастер первого запуска */
 #setup{z-index:90;justify-content:flex-start}
 #setup h2{margin:4px 0;font-size:clamp(22px,7vw,30px)}
@@ -288,7 +296,7 @@ header .mic.pz{border-color:var(--mute);color:var(--mute)}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 2;
+const APP_VERSION = 3;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -520,30 +528,42 @@ HELP_CTX.snd=['snd'];
 HELP.uk.splice(HELP_KEYS.indexOf('snd'),0,['🔔 Звуки поруч','«▶ Почати слухати» — телефон слухає звуки навколо, поки застосунок відкритий. Смужка показує гучність; жовта риска — поріг. Гучний звук довший за задану тривалість — сигнал: кольорова рамка, що пульсує, великий значок і назва, вібрація. Після сигналу — пауза.','«➕ Записати свій звук»: назва, значок, потім тричі відтворіть звук (дзвінок у двері, домофон, телефон, чайник). Застосунок запам’ятовує, як він звучить (спектр, тривалість, ритм), і далі впізнає його. «🎯 Перевірити: впізнаю?» показує, чи впізнає й наскільки схоже. Усе зберігається лише на телефоні й потрапляє в копію даних.','Поки йде «Розмова», звуки на паузі (мікрофон один). «🌙 Нічний режим» затемнює екран; екран не гасне, поки слухаю. «🕘 Що звучало» — журнал із часом. Ліхтарик і яскравий спалах — у ⚙️ → «Звуки поруч» (за замовчуванням вимкнено).','Чесно: веб-застосунок слухає лише відкритим, у фоні — ні. Для фону увімкніть у телефоні «Звукові сповіщення» Android (Live Transcribe & Sound Notifications).']);
 HELP.ru.splice(HELP_KEYS.indexOf('snd'),0,['🔔 Звуки рядом','«▶ Начать слушать» — телефон слушает звуки вокруг, пока приложение открыто. Полоска показывает громкость; жёлтая черта — порог. Громкий звук дольше заданной длительности — сигнал: пульсирующая цветная рамка, крупный значок и название, вибрация. После сигнала — пауза.','«➕ Записать свой звук»: название, значок, потом трижды воспроизведите звук (звонок в дверь, домофон, телефон, чайник). Приложение запоминает, как он звучит (спектр, длительность, ритм), и дальше узнаёт его. «🎯 Проверить: узнаю?» показывает, узнаёт ли и насколько похоже. Всё хранится только на телефоне и входит в копию данных.','Пока идёт «Разговор», звуки на паузе (микрофон один). «🌙 Ночной режим» затемняет экран; экран не гаснет, пока слушаю. «🕘 Что звучало» — журнал со временем. Фонарик и яркая вспышка — в ⚙️ → «Звуки рядом» (по умолчанию выключены).','Честно: веб-приложение слушает только открытым, в фоне — нет. Для фона включите в телефоне «Звуковые уведомления» Android (Live Transcribe & Sound Notifications).']);
 HELP.en.splice(HELP_KEYS.indexOf('snd'),0,['🔔 Sounds nearby','“▶ Start listening” — the phone listens to sounds around while the app is open. The bar shows loudness; the yellow line is the threshold. A loud sound longer than the set duration gives an alert: a pulsing coloured frame, a big icon and name, vibration. Then a pause.','“➕ Record my sound”: a name, an icon, then play the sound three times (doorbell, intercom, phone, kettle). The app remembers how it sounds (spectrum, duration, rhythm) and recognises it later. “🎯 Test: do I recognise it?” shows whether and how close. Everything stays on the phone and is in the data backup.','While “Conversation” is on, sounds are paused (one microphone). “🌙 Night mode” dims the screen; the screen stays on while listening. “🕘 What sounded” is a log with times. Torch and bright flash are in ⚙️ → “Sounds nearby” (off by default).','Honestly: a web app listens only while open, not in the background. For the background, turn on Android “Sound Notifications” (Live Transcribe & Sound Notifications).']);
+/* v3: 📊 Часті фрази — строки и справка */
+Object.assign(S.uk,{t_freq:'Часті фрази',d_freq:'Що ви кажете найчастіше — одним натисканням',fq_byn:'📊 За частотою',fq_bya:'🔤 За назвою',fq_none:'Тут з’являться фрази, які ви кажете в «Розмові» й «Сказати». Можна додати й самому.',fq_ph:'Нова фраза…',fq_add:'➕ Додати',fq_edit:'✏️ Змінити список',fq_done:'✔ Готово',fq_shown:'Показано {k} з {n}',
+s_freqkeep:'Скільки фраз запам’ятовувати',s_freqshow:'Скільки фраз показувати',fq_all:'усі',s_freqsort:'Сортування за замовчуванням',srt_n:'за частотою',srt_a:'за назвою',s_freqstrip:'Часті фрази на початку смуги реплік'});
+Object.assign(S.ru,{t_freq:'Частые фразы',d_freq:'Что вы говорите чаще всего — одним нажатием',fq_byn:'📊 По частоте',fq_bya:'🔤 По названию',fq_none:'Здесь появятся фразы, которые вы говорите в «Разговоре» и «Сказать». Можно добавить и самому.',fq_ph:'Новая фраза…',fq_add:'➕ Добавить',fq_edit:'✏️ Изменить список',fq_done:'✔ Готово',fq_shown:'Показано {k} из {n}',
+s_freqkeep:'Сколько фраз запоминать',s_freqshow:'Сколько фраз показывать',fq_all:'все',s_freqsort:'Сортировка по умолчанию',srt_n:'по частоте',srt_a:'по названию',s_freqstrip:'Частые фразы в начале полосы реплик'});
+Object.assign(S.en,{t_freq:'Frequent phrases',d_freq:'What you say most often — with one tap',fq_byn:'📊 By frequency',fq_bya:'🔤 By name',fq_none:'Phrases you say in “Conversation” and “Say” will appear here. You can add your own too.',fq_ph:'New phrase…',fq_add:'➕ Add',fq_edit:'✏️ Edit the list',fq_done:'✔ Done',fq_shown:'Showing {k} of {n}',
+s_freqkeep:'How many phrases to remember',s_freqshow:'How many phrases to show',fq_all:'all',s_freqsort:'Default sorting',srt_n:'by frequency',srt_a:'by name',s_freqstrip:'Frequent phrases at the start of the quick replies'});
+HELP_KEYS.splice(HELP_KEYS.indexOf('say')+1,0,'freq');
+HELP_CTX.freq=['freq','say'];
+HELP.uk.splice(HELP_KEYS.indexOf('freq'),0,['📊 Часті фрази','Застосунок сам запам’ятовує, що ви кажете вголос у «Розмові» (набране, репліки, мої фрази) і в «Сказати», і рахує, скільки разів. Плитка «📊 Часті фрази» показує їх списком: натисніть — телефон скаже фразу. Угорі — сортування «📊 За частотою» або «🔤 За назвою».','Фразу можна додати й самому (поле «Нова фраза…» і «➕ Додати»); «✏️ Змінити список» — прибрати непотрібні. Найчастіші фрази (сказані хоча б двічі) стоять на початку смуги швидких реплік у «Розмові» й «Сказати».','У ⚙️ → «Сказати й голос»: скільки фраз запам’ятовувати й показувати, сортування за замовчуванням, часті фрази в смузі реплік. Фрази зберігаються для кожної мови окремо й входять у копію даних.']);
+HELP.ru.splice(HELP_KEYS.indexOf('freq'),0,['📊 Частые фразы','Приложение само запоминает, что вы говорите вслух в «Разговоре» (набранное, реплики, мои фразы) и в «Сказать», и считает, сколько раз. Плитка «📊 Частые фразы» показывает их списком: нажмите — телефон скажет фразу. Вверху — сортировка «📊 По частоте» или «🔤 По названию».','Фразу можно добавить и самому (поле «Новая фраза…» и «➕ Добавить»); «✏️ Изменить список» — убрать ненужные. Самые частые фразы (сказанные хотя бы дважды) стоят в начале полосы быстрых реплик в «Разговоре» и «Сказать».','В ⚙️ → «Сказать и голос»: сколько фраз запоминать и показывать, сортировка по умолчанию, частые фразы в полосе реплик. Фразы хранятся для каждого языка отдельно и входят в копию данных.']);
+HELP.en.splice(HELP_KEYS.indexOf('freq'),0,['📊 Frequent phrases','The app remembers what you say aloud in “Conversation” (typed text, quick replies, my phrases) and in “Say”, and counts how often. The “📊 Frequent phrases” tile shows them as a list: tap one and the phone says it. At the top — sorting “📊 By frequency” or “🔤 By name”.','You can add a phrase yourself (the “New phrase…” field and “➕ Add”); “✏️ Edit the list” removes ones you do not need. The most frequent phrases (said at least twice) come first in the quick replies strip of “Conversation” and “Say”.','In ⚙️ → “Say and voice”: how many phrases to remember and show, the default sorting, frequent phrases in the strip. Phrases are kept per language and are in the data backup.']);
 /* ======================= Основа ======================= */
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 const LANGS=['uk','ru','en'],LOC={uk:'uk-UA',ru:'ru-RU',en:'en-US'},LANG_NAME={uk:'Українська',ru:'Русский',en:'English'};
-const TOOLS=['conv','snd','say','yn','card','today','sos'],TOOL_E={conv:'💬',snd:'🔔',say:'🗣',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
-const TOOL_C={conv:'#3B82F6',snd:'#B983FF',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
+const TOOLS=['conv','snd','say','freq','yn','card','today','sos'],TOOL_E={conv:'💬',snd:'🔔',say:'🗣',freq:'📊',yn:'✋',card:'🪪',today:'📅',sos:'🆘'};
+const TOOL_C={conv:'#3B82F6',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D'};
 const RATES=[0.6,0.75,0.9,1.1];
 const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
-  tiles:{conv:1,snd:0,say:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
+  tiles:{conv:1,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0},order:TOOLS.slice(),size:'m',strip:true,resume:true,
   flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
-  rate:2,voices:{},autoBig:false,voiceHint:false,saidSize:1,
+  rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
   card:{name:'',main:'',dx:'',meds:'',allergy:'',notes:'',sos:true,theme:'light'},
   sndLoud:true,sndThr:65,sndMin:0.5,sndPause:10,sndSens:1,sndVib:true,sndTorch:false,sndFlash:false,sndAuto:false,sndWake:true,
-  selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSmall:false,kbSys:false};
+  selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSize:1,kbSys:false};
 /* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
 const PROFILES={
-  hoh:{order:['conv','snd','today','say','card','yn','sos'],tiles:{conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
-  deaf:{order:['conv','snd','card','today','say','yn','sos'],tiles:{conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  mute:{order:['say','yn','card','conv','today','snd','sos'],tiles:{snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  both:{order:['conv','say','snd','card','yn','today','sos'],tiles:{conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  simple:{order:['today','conv','say','sos','yn','card','snd'],tiles:{snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
+  hoh:{order:['conv','snd','today','say','freq','card','yn','sos'],tiles:{freq:1,conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
+  deaf:{order:['conv','snd','card','today','say','freq','yn','sos'],tiles:{freq:0,conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  mute:{order:['say','freq','yn','card','conv','today','snd','sos'],tiles:{freq:1,snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  both:{order:['conv','say','freq','snd','card','yn','today','sos'],tiles:{freq:1,conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
+  simple:{order:['today','conv','say','freq','sos','yn','card','snd'],tiles:{freq:0,snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
 };
 function loadSettings(){
   const s=ld('ss.settings',{});const o=Object.assign({},DEF,s&&typeof s==='object'?s:{});
@@ -551,10 +571,15 @@ function loadSettings(){
   // v2: новая плитка 🔔 — включена для «плохо слышу», «не слышу», «не слышу и не говорю», в порядке сразу после «Разговора»
   const had=s&&s.tiles&&typeof s.tiles==='object'&&'snd' in s.tiles;
   if(!had&&['hoh','deaf','both'].includes(o.profile))o.tiles.snd=1;
+  // v3: плитка 📊 «Часті фрази» — для hoh, mute, both (кто отвечает текстом), сразу после «Сказати»
+  const st=s&&s.tiles&&typeof s.tiles==='object'?s.tiles:null;
+  if(!st&&PROFILES[o.profile])o.tiles=Object.assign({},DEF.tiles,PROFILES[o.profile].tiles);   // плитки не сохранены — по варианту
+  else if(st&&!('freq' in st))o.tiles.freq=['hoh','mute','both'].includes(o.profile)?1:0;
   if(!Array.isArray(o.order))o.order=TOOLS.slice();
   o.order=o.order.filter((t,i,a)=>TOOLS.includes(t)&&a.indexOf(t)===i);
-  TOOLS.forEach(t=>{if(!o.order.includes(t)){const i=t==='snd'?o.order.indexOf('conv')+1:o.order.length;o.order.splice(i>0?i:o.order.length,0,t)}});
+  TOOLS.forEach(t=>{if(!o.order.includes(t)){const i=t==='snd'?o.order.indexOf('conv')+1:t==='freq'?o.order.indexOf('say')+1:o.order.length;o.order.splice(i>0?i:o.order.length,0,t)}});
   ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
+  if(![50,100,200,500].includes(o.freqKeep))o.freqKeep=100;if(![10,20,50,0].includes(o.freqShow))o.freqShow=20;if(!['n','a'].includes(o.freqSort))o.freqSort='n';
   o.sndThr=Math.max(20,Math.min(95,o.sndThr));o.sndSens=[0,1,2].includes(o.sndSens)?o.sndSens:1;
   if(!Array.isArray(o.sos))o.sos=DEF.sos;while(o.sos.length<2)o.sos.push({n:'',t:''});
   o.sos=o.sos.slice(0,2).map(c=>({n:String(c&&c.n||''),t:String(c&&c.t||'')}));
@@ -565,6 +590,8 @@ function loadSettings(){
   // v2: «включать микрофон» → «при входе в Разговор» (слушать / переписка / ничего)
   if(!['listen','write','none'].includes(s&&s.cvStart))o.cvStart=o.profile==='both'?'write':s&&s.autoListen?'listen':'none';
   delete o.autoListen;
+  // v3: размер клавиатуры — 3 ступени (0 мелкий, 1 обычный, 2 крупный); прежний флажок kbSmall → 0
+  if(![0,1,2].includes(s&&s.kbSize))o.kbSize=s&&s.kbSmall?0:1;delete o.kbSmall;
   if(!o.voices||typeof o.voices!=='object')o.voices={};
   return o;
 }
@@ -681,12 +708,13 @@ addEventListener('popstate',()=>{backArmed=false;if(appBack())armBack()});
 /* ======================= Экраны ======================= */
 let scr='home';
 const homeScr=()=>settings.home==='conv'?'conv':'home';
-const SCREENS=['home','conv','snd','say','today','ev'];
+const SCREENS=['home','conv','snd','say','freq','today','ev'];
 function go(s){if(scr==='conv'&&s!=='conv')cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter()}
 function screenBack(){
   if(scr==='conv'){if(CV.opt){CV.opt=false;render();return true}if(KB.conv.my){KB.conv.my=false;render();return true}}
   if(scr==='say'&&KB.say.my){KB.say.my=false;render();return true}
   if(scr==='ev'){go('today');return true}
+  if(scr==='freq'&&FQ.edit){FQ.edit=false;render();return true}
   if(scr!==homeScr()){go(homeScr());return true}
   return false;
 }
@@ -694,7 +722,7 @@ function openTool(t){
   hint('t_'+t);
   if(t==='yn')ynOpen();else if(t==='card')cardOpen();else if(t==='sos')sosOpen();else go(t);
 }
-function rememberScreen(){if(['conv','snd','say','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
+function rememberScreen(){if(['conv','snd','say','freq','today'].includes(scr)||scr===homeScr())sv('ss.lastScr',{v:scr})}
 function render(){
   document.documentElement.lang=uiL();
   document.title=uh('title');
@@ -705,7 +733,7 @@ function render(){
   $('#setBtn').setAttribute('aria-label',uh('set'));$('#helpBtn').setAttribute('aria-label',uh('help'));
   drawBottom();
   const m=$('#main');m.textContent='';m.className='sz-'+settings.size;
-  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='ev')drawEv(m);
+  if(scr==='home')drawHome(m);else if(scr==='conv')drawConv(m);else if(scr==='say')drawSay(m);else if(scr==='today')drawToday(m);else if(scr==='snd')drawSnd(m);else if(scr==='freq')drawFreq(m);else if(scr==='ev')drawEv(m);
   rememberScreen();micDot();
 }
 function drawBottom(){
@@ -837,7 +865,7 @@ function kbMount(el,T){T.el=el;kbDraw(T)}
 function kbSugN(){const w=($('#main')||document.body).clientWidth;return Math.max(2,Math.min(5,Math.floor(w/110)))}
 function kbDraw(T){
   const el=T.el;if(!el)return;el.textContent='';
-  const w=h('div','kbw kbw-'+T.k);
+  const w=h('div','kbw kbw-'+T.k+' ks'+settings.kbSize);
   const top=h('div','kbtop');
   let f;
   if(settings.kbSys){f=h('textarea','kbf');f.value=kbGet(T);f.placeholder=T.k==='wr'?u('wr_ph'):uh('sy_ph');f.rows=2;f.addEventListener('input',()=>{DRAFT[T.k]=f.value;draftSave();kbRefresh(T,true);if(T.k==='conv')cvTopDraw()})}
@@ -849,7 +877,8 @@ function kbDraw(T){
   if(T.opts){
     const o=h('div','kbopts');
     if(!settings.kbSys)o.append(h('button','o-lay',settings.kbLay==='qw'?uh('sy_abc'):uh('sy_qw'),()=>{settings.kbLay=settings.kbLay==='qw'?'abc':'qw';saveSettings();T.opts=false;kbDraw(T)}),
-      h('button','o-size',settings.kbSmall?uh('sy_big'):uh('sy_small'),()=>{settings.kbSmall=!settings.kbSmall;saveSettings();T.opts=false;kbDraw(T)}));
+      (()=>{const b=h('button','o-small',uh('sy_small'),()=>{settings.kbSize=Math.max(0,settings.kbSize-1);saveSettings();kbDraw(T)});b.disabled=settings.kbSize<=0;return b})(),
+      (()=>{const b=h('button','o-big',uh('sy_big'),()=>{settings.kbSize=Math.min(2,settings.kbSize+1);saveSettings();kbDraw(T)});b.disabled=settings.kbSize>=2;return b})());
     o.append(h('button','o-sys',settings.kbSys?uh('sy_app'):uh('sy_sys'),()=>{settings.kbSys=!settings.kbSys;saveSettings();T.opts=false;kbDraw(T)}));
     w.append(o);
   }
@@ -869,11 +898,11 @@ function myPanel(T){
   return p;
 }
 function kbKeys(T){
-  const kb=h('div','kb'+(settings.kbSmall?' small':''));
+  const kb=h('div','kb');
   const key=ch=>{const b=h('button','k',ch==="'"?'’':ch,()=>kbKey(T,ch==='’'?"'":ch));b.dataset.ch=ch;return b};
   if(T.num)TY_NUM.forEach(r=>{const row=h('div','kbr');[...r].forEach(c=>row.append(key(c)));kb.append(row)});
   else if(settings.kbLay==='qw')TY_QW[lang].forEach(r=>{const row=h('div','kbr');[...r].forEach(c=>row.append(key(c)));kb.append(row)});
-  else{const g=h('div','kb grid'+(settings.kbSmall?' small':''));[...ALPHA_FULL[lang]].forEach(c=>g.append(key(c)));kb.append(g)}
+  else{const g=h('div','kb grid');[...ALPHA_FULL[lang]].forEach(c=>g.append(key(c)));kb.append(g)}
   const bot=h('div','kbr bot');
   bot.append(h('button','mid num',T.num?(lang==='en'?'ABC':'АБВ'):'123',()=>{T.num=!T.num;kbDraw(T)}),key(','),
     h('button','wide sp','␣ '+uh('sy_space'),()=>kbSpace(T)),key('.'),key('?'),h('button','mid bk','⌫',()=>kbBack(T)));
@@ -929,7 +958,7 @@ function drawConv(m){
       h('button','o-wr',uh('wr_btn'),()=>{CV.opt=false;render();writeOpen()}),h('button','o-hist',uh('cv_hist'),oc(histOpen)),
       h('button','o-share',uh('cv_share'),oc(cvShare)),h('button','o-clear',uh('cv_clear'),()=>{CV.lines=[];CV.interim='';CV.top='';CV.opt=false;render()}));
   }
-  const qs=h('div','qs');u('q_conv').forEach(q=>qs.append(h('button','q',q,()=>{tyLearn(q);cvSay(q)})));
+  const qs=h('div','qs');qList(u('q_conv')).forEach(([q,f])=>qs.append(h('button','q'+(f?' fq':''),(f?'★ ':'')+q,()=>{tyLearn(q);cvSay(q)})));
   const r=h('div','cvr');
   r.append(h('button','kbt',KB.conv.open?uh('cv_kbhide'):uh('cv_type'),()=>{KB.conv.open=!KB.conv.open;if(KB.conv.open)KB.conv.my=false;render();cvKbView()}),
     h('button','myt'+(KB.conv.open&&KB.conv.my?' on':''),uh('cv_my'),()=>{const o=!(KB.conv.open&&KB.conv.my);KB.conv.open=o;KB.conv.my=o;render();cvKbView()}));
@@ -1029,7 +1058,7 @@ function cvEnter(){
   else if(settings.cvStart==='listen'&&!CV.on&&SRC()&&navigator.onLine!==false)cvStart();
 }
 function cvSay(t){
-  CV.top=t;cvTopDraw();histPush('me',t);CV.lines.push({w:'me',s:t});
+  freqAdd(t);CV.top=t;cvTopDraw();histPush('me',t);CV.lines.push({w:'me',s:t});
   speak(t);
   if(settings.autoBig)bigShow(t);
 }
@@ -1086,14 +1115,14 @@ function drawSay(m){
     L1.forEach(([c,e,l,s])=>{const b=h('button','l1t',null,()=>sayWin(s.split('|')[i]));b.style.setProperty('--c',c);b.append(h('span','e',e),h('span','l',l.split('|')[i]));g.append(b)});
     m.append(g);
   }
-  const qs=h('div','qs');u('q_say').forEach(q=>qs.append(h('button','q',q,()=>{tyLearn(q);sayWin(q)})));m.append(qs);
+  const qs=h('div','qs');qList(u('q_say')).forEach(([q,f])=>qs.append(h('button','q'+(f?' fq':''),(f?'★ ':'')+q,()=>{tyLearn(q);sayWin(q)})));m.append(qs);
   if(simple&&!KB.say.simpleOpen&&!DRAFT.say){m.append(h('button','kbt',uh('sy_write'),()=>{KB.say.simpleOpen=true;render()}));return}
   const k=h('div','saykb');k.style.marginTop='8px';m.append(k);kbMount(k,KB.say);
 }
 /* Окно «Сказано» (Govorim say()): крупно, A−/A+, «👁 Показать», ✉️ близким, повтор, медленно */
 const SAID_PX=[30,40,52,64],SAID_VW=[8.5,11,14,17];
 function sayWin(t){
-  speak(t);
+  freqAdd(t);speak(t);
   if(settings.autoBig){bigShow(t);return}
   closeEl('#said');
   const d=h('div','ov');d.id='said';d.setAttribute('role','dialog');
@@ -1524,6 +1553,46 @@ function sndRecPanel(){
 }
 function sndRecSave(){const R=SND.rec;SND.rec=null;clearTimeout(R.tm);const x={id:'s'+Date.now().toString(36),t:Date.now(),name:R.name,e:R.e,samples:R.samples};toast(uh('snd_saved').replace('{n}',R.name));sndPut(x)}
 sndLoad();
+/* ======================= 📊 Часті фрази (v3) =======================
+   Всё, что я сказал вслух («Розмова»: набранное, реплики, мои фразы; «Сказати»), считается в ss.freq.<язык>
+   [{s, n, t}] — фраза, сколько раз, когда последний раз. Хранится не больше freqKeep (выпадают самые редкие и старые). */
+const fqKey=()=>'ss.freq.'+lang;
+function fqList(){const a=ld(fqKey(),[]);return Array.isArray(a)?a.filter(x=>x&&typeof x.s==='string'&&x.s.trim()).map(x=>({s:x.s,n:+x.n>0?+x.n:1,t:+x.t||0})):[]}
+function fqSave(a){a.sort((x,y)=>y.n-x.n||y.t-x.t);sv(fqKey(),a.slice(0,settings.freqKeep))}
+function freqAdd(t,manual){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;
+  const a=fqList(),k=t.toLocaleLowerCase(lang),x=a.find(y=>y.s.toLocaleLowerCase(lang)===k);
+  if(x){if(!manual)x.n++;x.t=Date.now()}else a.push({s:t,n:1,t:Date.now()});
+  fqSave(a);
+}
+function fqSorted(by){const a=fqList();if(by==='a')a.sort((x,y)=>x.s.localeCompare(y.s,lang,{sensitivity:'base'}));else a.sort((x,y)=>y.n-x.n||y.t-x.t);return a}
+// в начало полосы реплик: сказанные хотя бы дважды и которых там ещё нет
+function freqTop(k){if(!settings.freqStrip)return [];return fqSorted('n').filter(x=>x.n>=2).slice(0,k).map(x=>x.s)}
+// полоса реплик: сначала частые (★), потом готовые без повторов → [[фраза, частая?]]
+function qList(q){const f=freqTop(3),low=new Set(f.map(x=>x.toLocaleLowerCase(lang)));return [...f.map(x=>[x,1]),...q.filter(x=>!low.has(x.toLocaleLowerCase(lang))).map(x=>[x,0])]}
+const FQ={by:null,edit:false};
+function drawFreq(m){
+  const by=FQ.by||settings.freqSort;
+  const r=h('div','row fqsort');
+  [['n','fq_byn'],['a','fq_bya']].forEach(([v,k])=>{const b=h('button','fq-'+v+(by===v?' on':''),uh(k),()=>{FQ.by=v;render()});b.setAttribute('aria-pressed',by===v);r.append(b)});
+  m.append(r);
+  const all=fqSorted(by),n=settings.freqShow?Math.min(all.length,settings.freqShow):all.length,a=all.slice(0,n);
+  if(!all.length)m.append(h('p','note',uh('fq_none')));
+  const l=h('div','fql');
+  a.forEach(x=>{
+    const it=h('div','fqi');
+    const b=h('button','p',null,()=>{if(FQ.edit)return;sayWin(x.s)});b.append(h('span','t',x.s),h('span','c','×'+x.n));it.append(b);
+    if(FQ.edit)it.append(h('button','del','✖',()=>{const z=fqList().filter(y=>y.s!==x.s);sv(fqKey(),z);render()}));
+    l.append(it);
+  });
+  m.append(l);
+  if(all.length>n)m.append(h('p','note',uh('fq_shown').replace('{k}',n).replace('{n}',all.length)));
+  const ad=h('div','fqadd');const i=h('input');i.type='text';i.id='fqIn';i.maxLength=200;i.placeholder=uh('fq_ph');i.setAttribute('aria-label',uh('fq_ph'));
+  const go=()=>{const t=i.value.trim();if(!t)return;freqAdd(t,true);tyLearn(t);render()};
+  i.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  ad.append(i,h('button','ok fqgo',uh('fq_add'),go));m.append(ad);
+  if(all.length)m.append(h('button','fqed',FQ.edit?uh('fq_done'):uh('fq_edit'),()=>{FQ.edit=!FQ.edit;render()}));
+}
 /* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (Govorim v72, MyVoice v4) ======================= */
 const SG=['main','home','conv','snd','say','sos','card','touch','data','about'];
 let settG='main';
@@ -1613,6 +1682,10 @@ const SB={
     F.btn(b,'setTest',uh('s_test'),()=>speak(u('s_test_t'),1,true));
     F.chk(b,'setAutoBig',uh('s_autobig'),()=>settings.autoBig,v=>{settings.autoBig=v;changed()});
     F.chk(b,'setVHint',uh('s_vhint'),()=>settings.voiceHint,v=>{settings.voiceHint=v;changed()});
+    F.sel(b,'setFreqKeep',uh('s_freqkeep'),[50,100,200,500].map(x=>[x,x]),()=>settings.freqKeep,v=>{settings.freqKeep=+v;changed();fqSave(fqList())});
+    F.sel(b,'setFreqShow',uh('s_freqshow'),[[10,10],[20,20],[50,50],[0,uh('fq_all')]],()=>settings.freqShow,v=>{settings.freqShow=+v;changed()});
+    F.sel(b,'setFreqSort',uh('s_freqsort'),[['n',uh('srt_n')],['a',uh('srt_a')]],()=>settings.freqSort,v=>{settings.freqSort=v;FQ.by=null;changed()});
+    F.chk(b,'setFreqStrip',uh('s_freqstrip'),()=>settings.freqStrip,v=>{settings.freqStrip=v;changed()});
   },
   sos(b){
     [0,1].forEach(i=>{
@@ -1773,14 +1846,14 @@ function brwCheck(){
 
 /* ======================= Запуск ======================= */
 $('#homeBtn').addEventListener('click',()=>go(homeScr()));
-$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'?'say':scr==='snd'?'snd':null));
+$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'||scr==='freq'?'say':scr==='snd'?'snd':null));
 $('#helpBtn').addEventListener('click',helpOpen);
 $('#micDot').addEventListener('click',()=>{const t=CV.rec?'conv':'snd';if(scr!==t)go(t)});
 function startScreen(open,fresh){
   let s=homeScr();
   const ls=ld('ss.lastScr',null);
   if(!fresh&&settings.resume&&ls&&SCREENS.includes(ls.v)&&ls.v!=='ev')s=ls.v;
-  if(['conv','snd','say','today'].includes(open))s=open;
+  if(['conv','snd','say','freq','today'].includes(open))s=open;
   scr=s;KB.conv.open=!!settings.cvKb;render();
   if(open==='sos')sosOpen();else if(open==='card')cardOpen();else if(open==='yn')ynOpen();
   if(scr==='conv')cvEnter();
