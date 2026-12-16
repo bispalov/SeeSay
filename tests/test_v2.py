@@ -133,10 +133,10 @@ with sync_playwright() as p:
     pg.click('.sadd'); wait(pg); pg.click('.snext'); wait(pg)
     check('record: empty name → message', 'Напишіть назву' in pg.inner_text('.srec'))
     pg.fill('#sndName', 'Дзвінок'); pg.click('.semo .se >> nth=1'); pg.click('.snext'); wait(pg)
-    check('record: «sample 1 of 3»', 'зразок 1 з 3' in pg.inner_text('.srec'))
+    check('record: «sample 1 of 3»', 'зразок 1 з 3' in pg.inner_text('.srec').lower())
     for i in range(3):
         pg.click('.srec1'); wait(pg)
-        check(f'sample {i+1}: waiting', 'Чекаю' in pg.inner_text('.srec1') and pg.locator('.srec1').is_disabled())
+        check(f'sample {i+1}: waiting', 'Записую' in pg.inner_text('.srec1') and pg.locator('.srec1').is_disabled())
         play(pg, 'bell', 0.5, 1600)
     check('3 samples → saved to IndexedDB', until(pg, "SND.list.length===1") and pg.evaluate(f"{IDB}.then(a=>a.length===1&&a[0].name==='Дзвінок'&&a[0].e==='🚪'&&a[0].samples.length===3)"))
     check('my sound listed', '🚪' in pg.inner_text('.sndi') and 'Дзвінок' in pg.inner_text('.sndi'))

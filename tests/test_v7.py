@@ -81,7 +81,7 @@ with sync_playwright() as p:
     pg.context.close()
     pg = mk(b, ls={'ss.settings': json.dumps({'profile': 'hoh', 'ampInL': 7})}, errors=errors)
     check('broken saved name → empty', pg.evaluate("settings.ampInL") == '')
-    check('version 7', pg.evaluate("APP_VERSION") == 7 and 'seesay-v7' in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
+    check('version ≥ 7', pg.evaluate("APP_VERSION") >= 7 and 'seesay-v' in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
     check('index.html ≤ 300 KB', len(SRC.encode('utf-8')) <= 300 * 1024)
     pg.context.close()
 

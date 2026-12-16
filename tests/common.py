@@ -104,7 +104,8 @@ MOCKS = r"""
     window.__gum++;window.__gumC=c;
     if(!window.__micAC){const ac=new AudioContext();window.__micAC=ac;window.__micDst=ac.createMediaStreamDestination()}
     try{window.__micAC.resume().catch(()=>{})}catch(e){}
-    return window.__micDst.stream;
+    // v8: каждый раз новый поток (копии дорожки) — как на телефоне; иначе после остановки приложения дорожка мертва навсегда
+    return new MediaStream(window.__micDst.stream.getAudioTracks().map(t=>t.clone()));
   }}catch(e){}
   try{Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async t=>{window.__wl=(window.__wl||0)+1;return {release(){window.__wlRel=(window.__wlRel||0)+1},addEventListener(){}}}}})}catch(e){}
   // устройства вывода: __devs (по умолчанию динамик); смена — __devs=[…] и __devchange()

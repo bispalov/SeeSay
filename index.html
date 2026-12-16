@@ -254,6 +254,10 @@ main .night{width:100%;margin-bottom:8px}
 .sli{font-size:18px;padding:4px 2px;border-bottom:1px solid var(--line)}
 .srec{display:flex;flex-direction:column;gap:10px;border:3px solid var(--hi);border-radius:16px;padding:10px}
 .srec .sq{font-size:26px;text-align:center}.srec .sq2{font-size:20px;text-align:center;color:var(--hit)}
+.sdots{display:flex;justify-content:center;gap:14px;font-size:26px;line-height:1}.sdots .d{color:#3A4654}.sdots .d.ok{color:var(--ok)}.sdots .d.cur{color:var(--hi)}
+.srst{border:2px solid #3A4654;border-radius:12px;padding:10px;font-size:19px;line-height:1.35;display:flex;flex-direction:column;gap:6px}
+.srec.recing{border-color:var(--no)}.srec.recing .srst{border-color:var(--no);color:var(--no)}.srst .scd{font-size:17px}.srec .meter{margin:0}
+@media (max-height:600px){.srec{gap:6px;padding:8px}.srec .sq{font-size:20px}.srec .sq2{font-size:17px}.sdots{font-size:18px;gap:10px}.srst{font-size:16px;padding:6px 8px;gap:3px}.srst .scd{font-size:15px}}@media (max-height:450px){.srec .sq2{display:none}.srec .sq{font-size:18px}}
 .semo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.semo .se{font-size:26px;padding:0}.semo .se.on{border-color:var(--hi);border-width:4px}
 .note.bad{color:var(--no)}.note.okt{color:var(--ok)}
 header .mic.pz{border-color:var(--mute);color:var(--mute)}
@@ -321,7 +325,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -522,7 +526,7 @@ Object.assign(S.uk,{tb_conv:'Розмова',tb_snd:'Звуки',t_snd:'Звук
 snd_on:'● Слухаю',snd_off:'Вимкнено',snd_pause:'⏸ Пауза — мікрофон зайнятий',snd_start:'▶ Почати слухати',snd_stop:'⏹ Зупинити',snd_nomic:'Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в Chrome.',
 snd_night:'🌙 Нічний режим',snd_nightx:'Торкніться, щоб вийти',snd_level:'Гучність зараз',snd_thr:'поріг',snd_my:'🔔 Свої звуки',snd_add:'➕ Записати свій звук',
 snd_none:'Своїх звуків поки немає. Запишіть дзвінок у двері, домофон, телефон — застосунок їх упізнає.',snd_name:'Назва (наприклад: «Дзвінок у двері»)',snd_pick:'Значок',snd_next:'Далі ➔',snd_cancel:'✕ Скасувати',
-snd_recq:'Відтворіть звук — зразок {i} з 3',snd_rec:'⏺ Записати зразок',snd_wait:'Чекаю на звук… (до 10 с)',snd_got:'✔ Зразок {i} записано',snd_tmo:'Звуку не було — спробуйте ще раз.',snd_saved:'Звук «{n}» збережено.',snd_noname:'Напишіть назву звуку.',
+snd_rdy:'🎤 Мікрофон готовий. Натисніть «🔴 Записати» і одразу ввімкніть звук.',snd_mwait:'⏳ Вмикаю мікрофон…',snd_recing:'⏺ Записую! Увімкніть звук зараз',snd_left:'залишилось {s} с',snd_cancq:'Скасувати запис? Записані зразки ({k}) буде втрачено.',snd_recq:'Зразок {i} з 3',snd_rec:'🔴 Записати зразок {i}',snd_wait:'⏺ Записую…',snd_got:'✔ Зразок {i} записано',snd_tmo:'Звуку не було — спробуйте ще раз.',snd_saved:'Звук «{n}» збережено.',snd_noname:'Напишіть назву звуку.',
 snd_test:'🎯 Перевірити: впізнаю?',snd_testq:'Відтворіть звук — я скажу, чи впізнав.',snd_hit:'Впізнав: {e} {n} ({p}%)',snd_miss:'Не впізнав',snd_like:' (найближче: {e} {n}, {p}%)',snd_del:'Видалити звук «{n}»?',
 snd_loud:'Гучний звук',snd_ok:'✔ Зрозуміло',snd_log:'🕘 Що звучало',snd_nolog:'Поки нічого.',snd_clr:'🗑 Очистити журнал',snd_samples:'зразків: {k}',
 snd_note:'Працює, лише поки застосунок відкритий і екран увімкнено (краще на зарядці). Щоб отримувати сигнали у фоні, увімкніть системні «Звукові сповіщення» Android (застосунок Live Transcribe & Sound Notifications).',
@@ -532,7 +536,7 @@ Object.assign(S.ru,{tb_conv:'Разговор',tb_snd:'Звуки',t_snd:'Зву
 snd_on:'● Слушаю',snd_off:'Выключено',snd_pause:'⏸ Пауза — микрофон занят',snd_start:'▶ Начать слушать',snd_stop:'⏹ Остановить',snd_nomic:'Нет доступа к микрофону. Разрешите микрофон для этого сайта в Chrome.',
 snd_night:'🌙 Ночной режим',snd_nightx:'Коснитесь, чтобы выйти',snd_level:'Громкость сейчас',snd_thr:'порог',snd_my:'🔔 Свои звуки',snd_add:'➕ Записать свой звук',
 snd_none:'Своих звуков пока нет. Запишите звонок в дверь, домофон, телефон — приложение их узнает.',snd_name:'Название (например: «Звонок в дверь»)',snd_pick:'Значок',snd_next:'Далее ➔',snd_cancel:'✕ Отмена',
-snd_recq:'Воспроизведите звук — образец {i} из 3',snd_rec:'⏺ Записать образец',snd_wait:'Жду звук… (до 10 с)',snd_got:'✔ Образец {i} записан',snd_tmo:'Звука не было — попробуйте ещё раз.',snd_saved:'Звук «{n}» сохранён.',snd_noname:'Напишите название звука.',
+snd_rdy:'🎤 Микрофон готов. Нажмите «🔴 Записать» и сразу включите звук.',snd_mwait:'⏳ Включаю микрофон…',snd_recing:'⏺ Записываю! Включите звук сейчас',snd_left:'осталось {s} с',snd_cancq:'Отменить запись? Записанные образцы ({k}) будут потеряны.',snd_recq:'Образец {i} из 3',snd_rec:'🔴 Записать образец {i}',snd_wait:'⏺ Записываю…',snd_got:'✔ Образец {i} записан',snd_tmo:'Звука не было — попробуйте ещё раз.',snd_saved:'Звук «{n}» сохранён.',snd_noname:'Напишите название звука.',
 snd_test:'🎯 Проверить: узнаю?',snd_testq:'Воспроизведите звук — я скажу, узнал ли.',snd_hit:'Узнал: {e} {n} ({p}%)',snd_miss:'Не узнал',snd_like:' (ближе всего: {e} {n}, {p}%)',snd_del:'Удалить звук «{n}»?',
 snd_loud:'Громкий звук',snd_ok:'✔ Понятно',snd_log:'🕘 Что звучало',snd_nolog:'Пока ничего.',snd_clr:'🗑 Очистить журнал',snd_samples:'образцов: {k}',
 snd_note:'Работает, только пока приложение открыто и экран включён (лучше на зарядке). Чтобы получать сигналы в фоне, включите системные «Звуковые уведомления» Android (приложение Live Transcribe & Sound Notifications).',
@@ -542,7 +546,7 @@ Object.assign(S.en,{tb_conv:'Talk',tb_snd:'Sounds',t_snd:'Sounds nearby',d_snd:'
 snd_on:'● Listening',snd_off:'Off',snd_pause:'⏸ Paused — microphone busy',snd_start:'▶ Start listening',snd_stop:'⏹ Stop',snd_nomic:'No microphone access. Allow the microphone for this site in Chrome.',
 snd_night:'🌙 Night mode',snd_nightx:'Touch to leave',snd_level:'Loudness now',snd_thr:'threshold',snd_my:'🔔 My sounds',snd_add:'➕ Record my sound',
 snd_none:'No sounds of your own yet. Record the doorbell, intercom, phone — the app will recognise them.',snd_name:'Name (for example: “Doorbell”)',snd_pick:'Icon',snd_next:'Next ➔',snd_cancel:'✕ Cancel',
-snd_recq:'Play the sound — sample {i} of 3',snd_rec:'⏺ Record a sample',snd_wait:'Waiting for the sound… (up to 10 s)',snd_got:'✔ Sample {i} recorded',snd_tmo:'There was no sound — try again.',snd_saved:'Sound “{n}” saved.',snd_noname:'Type a name for the sound.',
+snd_rdy:'🎤 Microphone ready. Tap «🔴 Record», then play the sound at once.',snd_mwait:'⏳ Turning the microphone on…',snd_recing:'⏺ Recording! Play the sound now',snd_left:'{s} s left',snd_cancq:'Cancel recording? The recorded samples ({k}) will be lost.',snd_recq:'Sample {i} of 3',snd_rec:'🔴 Record sample {i}',snd_wait:'⏺ Recording…',snd_got:'✔ Sample {i} recorded',snd_tmo:'There was no sound — try again.',snd_saved:'Sound “{n}” saved.',snd_noname:'Type a name for the sound.',
 snd_test:'🎯 Test: do I recognise it?',snd_testq:'Play a sound — I will tell you whether I recognise it.',snd_hit:'Recognised: {e} {n} ({p}%)',snd_miss:'Not recognised',snd_like:' (closest: {e} {n}, {p}%)',snd_del:'Delete the sound “{n}”?',
 snd_loud:'Loud sound',snd_ok:'✔ OK',snd_log:'🕘 What sounded',snd_nolog:'Nothing yet.',snd_clr:'🗑 Clear the log',snd_samples:'samples: {k}',
 snd_note:'Works only while the app is open and the screen is on (best on a charger). For alerts in the background, turn on Android’s own “Sound Notifications” (Live Transcribe & Sound Notifications app).',
@@ -812,6 +816,7 @@ function appBack(){
   if(closeEl('#card'))return true;
   if(closeEl('#yn'))return true;
   if($('#sos')){sosClose();return true}
+  if(SND.rec&&scr==='snd'){if(!SND.rec.samples.length||confirm(uh('snd_cancq').replace('{k}',SND.rec.samples.length)))sndRecEnd();return true}   // v8: «Назад» — выйти из записи своего звука
   return screenBack();
 }
 addEventListener('popstate',()=>{backArmed=false;if(appBack())armBack()});
@@ -1050,7 +1055,7 @@ const CV={on:false,paused:false,hold:false,rec:null,lines:[],interim:'',st:'',ba
 const SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 // v6: название экрана — в одну строку, уменьшая шрифт до 13 px; не помещается и так — перенос по словам
 function fitTtl(){const e=$('#ttl .tt');if(!e)return;e.style.fontSize='';e.style.whiteSpace='nowrap';e.style.overflowWrap='';let f=parseFloat(getComputedStyle(e).fontSize);
-  while(e.scrollWidth>e.clientWidth+1&&f>13){f=Math.max(13,f-1);e.style.fontSize=f+'px'}if(e.scrollWidth>e.clientWidth+1){e.style.whiteSpace='normal';e.style.overflowWrap='anywhere'}}
+  while(e.scrollWidth>e.clientWidth+1&&f>13){f=Math.max(13,f-1);e.style.fontSize=f+'px'}if(e.scrollWidth>e.clientWidth+1&&e.clientWidth>=60){e.style.whiteSpace='normal';e.style.overflowWrap='anywhere'}}   // v8: в узкой щели (значок 🎤/🔔 в шапке на 240 px) — многоточие, а не буквы столбиком
 addEventListener('resize',()=>fitTtl());
 function micDot(){const d=$('#micDot');if(!d)return;d.hidden=!CV.rec&&!SND.on&&!AMP.on;d.textContent=CV.rec?'● 🎤':AMP.on?'● 🎧':SND.paused?'⏸ 🔔':'● 🔔';d.classList.toggle('pz',!CV.rec&&SND.paused);d.setAttribute('aria-label',CV.rec?uh('cv_on'):sndStatus());fitTtl()}
 function drawConv(m){
@@ -1585,7 +1590,8 @@ function sndSim(a,b){
 function sndMatch(f){let best=null;SND.list.forEach((x,i)=>{x.samples.forEach(s=>{const p=sndSim(f,s);if(!best||p>best.p)best={x,i,p}})});return best}
 function sndEvent(e){
   const f=sndFeat(e),now=Date.now();
-  if(SND.rec&&SND.rec.step==='wait'){SND.rec.samples.push(f);SND.rec.step='got';clearTimeout(SND.rec.tm);if(SND.rec.samples.length>=3)sndRecSave();else render();return}
+  if(SND.rec&&SND.rec.step==='wait'){const R=SND.rec;R.samples.push(f);R.step='got';clearTimeout(R.tm);clearInterval(R.cd);if(R.samples.length>=3)sndRecSave();else render();return}
+  if(SND.rec)return;   // v8: пока записываю свой звук — без оповещений
   if(SND.test){const m=sndMatch(f),ok=m&&m.p>=SENS[settings.sndSens];SND.test={res:ok?uh('snd_hit').replace('{e}',m.x.e).replace('{n}',m.x.name).replace('{p}',Math.round(m.p*100)):uh('snd_miss')+(m?uh('snd_like').replace('{e}',m.x.e).replace('{n}',m.x.name).replace('{p}',Math.round(m.p*100)):''),ok};if(scr==='snd')render();return}
   if(now-SND.last<settings.sndPause*1000)return;
   const m=sndMatch(f);
@@ -1634,19 +1640,19 @@ function sndLogDraw(){
   a.forEach(x=>{const t=new Date(x.t);l.append(h('div','sli',pad2(t.getHours())+':'+pad2(t.getMinutes())+'  '+x.e+' '+x.n))});
 }
 function drawSnd(m){
+  // v8: во время записи своего звука на экране только мастер записи — без «Слухаю / Зупинити», журнала и настроек
+  if(SND.rec){m.append(sndRecPanel());sndMeter();return}
   const st=h('div','sst'+(SND.on&&!SND.paused?' on':''));st.append(h('div','ss1',sndStatus()));
   if(SND.err)st.append(h('p','note bad',uh(SND.err)));
   const btn=h('button',SND.on?'snoff':'ok snon',SND.on?uh('snd_stop'):uh('snd_start'),()=>{SND.on?sndStop():sndStart()});btn.id='sndBtn';st.append(btn);
   m.append(st);
   const mt=h('div','meter');mt.append(h('div','lab',uh('snd_level')));const tr=h('div','track');const bar=h('div','bar');bar.id='sndBar';const th=h('div','thr');th.style.left=settings.sndThr+'%';th.title=uh('snd_thr');tr.append(bar,th);mt.append(tr);m.append(mt);
   if(SND.on)m.append(h('button','night',uh('snd_night'),sndNight));
-  // запись своего звука
-  if(SND.rec){m.append(sndRecPanel());return}
   m.append(h('h3','sh',uh('snd_my')));
   if(!SND.list.length)m.append(h('p','note',uh('snd_none')));
   SND.list.forEach((x,i)=>{const r=h('div','sndi');r.style.setProperty('--c',SND_C[i%SND_C.length]);r.append(h('span','e',x.e),h('span','n',x.name),h('span','k note',uh('snd_samples').replace('{k}',x.samples.length)));
     r.append(h('button','del','✖',()=>{if(confirm(uh('snd_del').replace('{n}',x.name)))sndDel(x.id)}));m.append(r)});
-  const r=h('div','row');r.append(h('button','sadd',uh('snd_add'),()=>{SND.test=null;SND.rec={step:'name',name:'',e:SND_E[0],samples:[]};render()}));
+  const r=h('div','row');r.append(h('button','sadd',uh('snd_add'),()=>{SND.test=null;SND.rec={step:'name',name:'',e:SND_E[0],samples:[],was:SND.on};render()}));
   if(SND.list.length)r.append(h('button','stest'+(SND.test?' on':''),uh('snd_test'),()=>{SND.test=SND.test?null:{res:''};if(SND.test&&!SND.on)sndStart();render()}));
   m.append(r);
   if(SND.test)m.append(h('div','sres'+(SND.test.ok?' ok':''),SND.test.res||uh('snd_testq')));
@@ -1655,24 +1661,35 @@ function drawSnd(m){
   m.append(h('p','note',uh('snd_note')));
   sndMeter();
 }
+// v8: мастер записи. Шаги ●○○, состояние словами: мікрофон вмикається → готовий (натисніть і ввімкніть звук) →
+// ⏺ записую (красная рамка, шкала, отсчёт) → ✔ записано. Прослушивание после записи возвращается в прежнее состояние (R.was).
+function sndRecEnd(){const R=SND.rec;if(!R)return;clearTimeout(R.tm);clearInterval(R.cd);SND.rec=null;if(!R.was&&SND.on)sndStop();else render()}
 function sndRecPanel(){
-  const R=SND.rec,p=h('div','srec');
+  const R=SND.rec,p=h('div','srec'+(R.step==='wait'?' recing':''));
   if(R.step==='name'){
     const l=h('label','fl');const i=h('input');i.type='text';i.id='sndName';i.maxLength=40;i.value=R.name;i.addEventListener('input',()=>{R.name=i.value});l.append(h('span',null,uh('snd_name')),i);p.append(l);
     p.append(h('span','fl',uh('snd_pick')));const g=h('div','semo');SND_E.forEach(e=>g.append(h('button','se'+(R.e===e?' on':''),e,()=>{R.e=e;render()})));p.append(g);
     if(R.msg)p.append(h('p','note bad',R.msg));
-    const r=h('div','row');r.append(h('button','x',uh('snd_cancel'),()=>{SND.rec=null;render()}),h('button','ok snext',uh('snd_next'),()=>{R.name=R.name.trim();if(!R.name){R.msg=uh('snd_noname');render();return}R.msg='';R.step='ready';if(!SND.on)sndStart();render()}));p.append(r);
-  }else{
-    const k=R.samples.length;
-    p.append(h('div','sq',R.e+' '+R.name),h('div','sq2',uh('snd_recq').replace('{i}',Math.min(3,k+1))));
-    if(R.step==='got')p.append(h('p','note okt',uh('snd_got').replace('{i}',k)));
-    if(R.msg)p.append(h('p','note bad',R.msg));
-    const b=h('button','ok srec1',R.step==='wait'?uh('snd_wait'):uh('snd_rec'),()=>{if(R.step==='wait')return;R.msg='';R.step='wait';SND.ev=null;clearTimeout(R.tm);R.tm=setTimeout(()=>{if(SND.rec===R&&R.step==='wait'){R.step='ready';R.msg=uh('snd_tmo');render()}},10000);render()});b.disabled=R.step==='wait';
-    const r=h('div','row');r.append(h('button','x',uh('snd_cancel'),()=>{clearTimeout(R.tm);SND.rec=null;render()}),b);p.append(r);
+    const r=h('div','row');r.append(h('button','x',uh('snd_cancel'),sndRecEnd),h('button','ok snext',uh('snd_next'),()=>{R.name=R.name.trim();if(!R.name){R.msg=uh('snd_noname');render();return}R.msg='';R.step='ready';if(!SND.on)sndStart();render()}));p.append(r);
+    return p;
   }
+  const k=R.samples.length,cur=Math.min(3,k+1),dots=h('div','sdots');
+  for(let n=1;n<=3;n++)dots.append(h('span',n<=k?'d ok':n===cur?'d cur':'d','●'));
+  p.append(h('div','sq',R.e+' '+R.name),dots,h('div','sq2',uh('snd_recq').replace('{i}',cur)));
+  const ready=SND.on&&!!SND.stream&&!SND.busy,box=h('div','srst');
+  if(SND.err)box.append(h('p','note bad',uh(SND.err)));
+  else if(R.step==='wait')box.append(h('b',null,uh('snd_recing')),h('span','scd',uh('snd_left').replace('{s}',R.left)));
+  else{if(R.step==='got')box.append(h('p','note okt',uh('snd_got').replace('{i}',k)));if(R.msg&&ready)box.append(h('p','note bad',R.msg));else box.append(h('span',null,ready?uh('snd_rdy'):uh('snd_mwait')))}   // «звука не было — ещё раз» заменяет подсказку
+  p.append(box);
+  const b=h('button','ok srec1',R.step==='wait'?uh('snd_wait'):uh('snd_rec').replace('{i}',cur),()=>{if(R.step==='wait'||!ready)return;R.msg='';R.step='wait';R.left=10;SND.ev=null;clearTimeout(R.tm);clearInterval(R.cd);
+    R.cd=setInterval(()=>{if(SND.rec!==R||R.step!=='wait'){clearInterval(R.cd);return}R.left=Math.max(0,R.left-1);const c=$('.srec .scd');if(c)c.textContent=uh('snd_left').replace('{s}',R.left)},1000);
+    R.tm=setTimeout(()=>{if(SND.rec===R&&R.step==='wait'){clearInterval(R.cd);R.step='ready';R.msg=uh('snd_tmo');render()}},10000);render()});
+  b.disabled=R.step==='wait'||!ready;
+  const r=h('div','row');r.append(b,h('button','x',uh('snd_cancel'),()=>{if(R.samples.length&&!confirm(uh('snd_cancq').replace('{k}',R.samples.length)))return;sndRecEnd()}));p.append(r);
+  const mt=h('div','meter');const tr=h('div','track');const bar=h('div','bar');bar.id='sndBar';tr.append(bar);mt.append(tr);p.append(mt);   // шкала: слышит ли микрофон звук
   return p;
 }
-function sndRecSave(){const R=SND.rec;SND.rec=null;clearTimeout(R.tm);const x={id:'s'+Date.now().toString(36),t:Date.now(),name:R.name,e:R.e,samples:R.samples};toast(uh('snd_saved').replace('{n}',R.name));sndPut(x)}
+function sndRecSave(){const R=SND.rec;const x={id:'s'+Date.now().toString(36),t:Date.now(),name:R.name,e:R.e,samples:R.samples};sndRecEnd();toast(uh('snd_saved').replace('{n}',R.name));sndPut(x)}
 sndLoad();
 /* ======================= 📊 Часті фрази (v3) =======================
    Всё, что я сказал вслух («Розмова»: набранное, реплики, мои фразы; «Сказати»), считается в ss.freq.<язык>
