@@ -87,7 +87,7 @@ with sync_playwright() as p:
     pg = mk(b, errors=errors)
     for L in ('ru', 'en'): check(f'{L}: new and changed strings', pg.evaluate(f"['snd_rdy','snd_mwait','snd_recing','snd_left','snd_cancq','snd_recq','snd_rec','snd_wait'].every(k=>S['{L}'][k]&&S['{L}'][k]!==S.uk[k])"))
     check('all languages: {i} in «Record sample», {s} in countdown, {k} in cancel question', pg.evaluate("['uk','ru','en'].every(L=>S[L].snd_rec.includes('{i}')&&S[L].snd_left.includes('{s}')&&S[L].snd_cancq.includes('{k}'))"))
-    check('version 8', pg.evaluate("APP_VERSION") == 8 and 'seesay-v8' in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
+    check('version ≥ 8', pg.evaluate("APP_VERSION") >= 8 and 'seesay-v' in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
     check('index.html ≤ 300 KB', len(SRC.encode('utf-8')) <= 300 * 1024)
     pg.context.close()
 

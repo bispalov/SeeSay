@@ -35,7 +35,7 @@ with sync_playwright() as p:
     check('Back on step 1 keeps the wizard', pg.locator('#setup').count() == 1)
     pg.context.close()
     EXP = {'hoh': (['conv', 'amp', 'snd', 'today', 'say', 'freq', 'card'], 'listen'), 'deaf': (['conv', 'snd', 'card', 'today'], 'listen'), 'mute': (['say', 'freq', 'yn', 'card', 'conv'], 'none'),
-           'both': (['conv', 'say', 'freq', 'snd', 'card'], 'write'), 'simple': (['today', 'conv', 'say', 'sos'], 'listen')}
+           'both': (['conv', 'say', 'freq', 'snd', 'card'], 'write'), 'simple': (['today', 'conv', 'say', 'sos'], 'listen')}   # новые инструменты (v11+) отфильтрованы
     for pf, (tiles, lis) in EXP.items():
         for hm in ('tools', 'conv'):
             pg = mk(b, settings={'profile': None}, errors=errors)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
             s = ST(pg)
             ok = s['profile'] == pf and s['home'] == hm and s['cvStart'] == lis and 'autoListen' not in s and pg.locator('#setup').count() == 0
             if hm == 'tools':
-                got = pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t)")
+                got = pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).filter(t=>['conv','amp','snd','say','freq','yn','card','today','sos'].includes(t))")
                 ok = ok and got == tiles and not pg.locator('#bar').is_hidden() and pg.locator('#tabs').is_hidden()
                 if pf == 'simple': ok = ok and pg.locator('.tile .d').count() == 0
             else:
@@ -358,12 +358,12 @@ with sync_playwright() as p:
     for L in ('uk', 'ru', 'en'):
         check(f'help {L}: items = HELP_KEYS', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length"))
     pg.click('#helpBtn'); wait(pg)
-    check('help on home: all items closed', pg.locator('#help details.hi').count() == 22 and pg.locator('#help details.hi[open]').count() == 0)
-    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == 22)
+    check('help on home: all items closed', pg.locator('#help details.hi').count() == pg.evaluate('HELP_KEYS.length') and pg.locator('#help details.hi[open]').count() == 0)
+    pg.click('#help .hexp'); check('open all', pg.locator('#help details.hi[open]').count() == pg.evaluate('HELP_KEYS.length'))
     pg.evaluate("history.back()"); wait(pg, 250); check('Back closes help', pg.locator('#help').count() == 0)
     pg.click('.tile.t-conv'); pg.click('#helpBtn'); wait(pg)
     check('help in Conversation: its 4 items open + «All help»', pg.locator('#help details.hi[open]').count() == 4 and pg.locator('#help .hall').count() == 1)
-    pg.click('#help .hall'); check('«All help» → 22', pg.locator('#help details.hi').count() == 22)
+    pg.click('#help .hall'); check('«All help» → all items', pg.locator('#help details.hi').count() == pg.evaluate('HELP_KEYS.length'))
     pg.context.close()
 
     # ===== 11. Браузер =====

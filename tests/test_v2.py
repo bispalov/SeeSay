@@ -88,7 +88,7 @@ with sync_playwright() as p:
 
     # ===== 3. Звуки поруч: плитка, вкладка, перенос =====
     pg = mk(b, ls={'ss.settings': json.dumps({'profile': 'hoh', 'tiles': {'conv': 1, 'say': 1, 'yn': 0, 'card': 1, 'today': 1, 'sos': 0}, 'order': ['conv', 'today', 'say', 'card', 'yn', 'sos']})}, errors=errors)
-    got = pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t)")
+    got = pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).filter(t=>['conv','amp','snd','say','freq','yn','card','today','sos'].includes(t))")
     check('v1 user «hard of hearing»: 🔔 tile appears right after Conversation', got == ['conv', 'amp', 'snd', 'today', 'say', 'freq', 'card'])
     pg.context.close()
     pg = mk(b, ls={'ss.settings': json.dumps({'profile': 'mute'})}, errors=errors)

@@ -138,7 +138,7 @@ def mk(b, L='uk', W=360, H=640, settings=None, ls=None, theme='dark', url_q='', 
     s = {'profile': 'hoh', 'theme': theme}
     if settings is not None: s.update(settings)
     # обучение уже предлагалось на всех экранах — иначе его окно перекрывает нажатия (test_v5 проверяет его отдельно)
-    data = {'ss.lang': L, 'ss.settings': json.dumps(s), 'ss.brw.seen': '', 'ss.tour.seen': json.dumps({k: 1 for k in ['home', 'conv', 'snd', 'amp', 'say', 'freq', 'today', 'cards']})}
+    data = {'ss.lang': L, 'ss.settings': json.dumps(s), 'ss.brw.seen': '', 'ss.tour.seen': json.dumps({k: 1 for k in ['home', 'conv', 'snd', 'amp', 'say', 'freq', 'today', 'cards', 'pain', 'subs', 'hear', 'mag']})}   # v12: и новые экраны (иначе обучение перехватывает нажатия)
     if settings is not None and settings.get('profile', 1) is None: data['ss.settings'] = json.dumps({k: v for k, v in s.items() if k != 'profile'})
     data.update(ls or {})
     init = (MOCKS if mocks else '') + ";if(!sessionStorage.__i){" + ''.join(

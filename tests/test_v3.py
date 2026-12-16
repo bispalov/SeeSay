@@ -50,7 +50,7 @@ with sync_playwright() as p:
 
     # ===== 2. Часті фрази =====
     pg = mk(b, settings={'tiles': None}, errors=errors)
-    check('tile 📊 right after «Сказати»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).join()").find('say,freq') >= 0)
+    check('tile 📊 right after «Сказати»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).filter(t=>['conv','amp','snd','say','freq','yn','card','today','sos'].includes(t)).join()").find('say,freq') >= 0)
     pg.click('.tile.t-freq'); wait(pg)
     check('empty list explains itself', 'Тут з’являться фрази' in pg.inner_text('#main'))
     pg.click('#homeBtn'); pg.click('.tile.t-conv')
@@ -104,7 +104,7 @@ with sync_playwright() as p:
     check('a new phrase still fits (rarest replaced)', len(FQ(pg)) == 50 and any(x['s'] == '★ Фраза 60' or x['s'] == 'Фраза 60' for x in FQ(pg)))
     pg.context.close()
     pg = mk(b, ls={'ss.settings': json.dumps({'profile': 'mute', 'tiles': {'say': 1, 'yn': 1, 'card': 1, 'conv': 1, 'today': 0}, 'order': ['say', 'yn', 'card', 'conv', 'today', 'sos']})}, errors=errors)
-    check('v2 user «can’t speak»: 📊 appears right after «Сказати»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).join()") == 'say,freq,yn,card,conv')
+    check('v2 user «can’t speak»: 📊 appears right after «Сказати»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).filter(t=>['conv','amp','snd','say','freq','yn','card','today','sos'].includes(t)).join()") == 'say,freq,yn,card,conv')
     pg.context.close()
     pg = mk(b, ls={'ss.settings': json.dumps({'profile': 'simple'})}, errors=errors)
     check('simple view: no 📊 tile', pg.locator('.tile.t-freq').count() == 0)

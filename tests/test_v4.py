@@ -18,14 +18,14 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # ===== 1. Плитка и перенос настроек =====
     pg = mk(b, errors=errors)
-    check('«hard of hearing»: 🎧 tile right after «Розмова»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).slice(0,2).join()") == 'conv,amp')
+    check('«hard of hearing»: 🎧 tile right after «Розмова»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).filter(t=>['conv','amp','snd','say','freq','yn','card','today','sos'].includes(t)).slice(0,2).join()") == 'conv,amp')
     pg.context.close()
     for prof in ('deaf', 'both', 'mute', 'simple'):
         pg = mk(b, ls={'ss.settings': json.dumps({'profile': prof})}, errors=errors)
         check(f'{prof}: no 🎧 tile', pg.locator('.tile.t-amp').count() == 0)
         pg.context.close()
     pg = mk(b, ls={'ss.settings': json.dumps({'profile': 'hoh', 'tiles': {'conv': 1, 'snd': 1, 'say': 1, 'freq': 1, 'card': 1, 'today': 1, 'yn': 0, 'sos': 0}, 'order': ['conv', 'snd', 'today', 'say', 'freq', 'card', 'yn', 'sos']})}, errors=errors)
-    check('v3 user «hard of hearing»: 🎧 appears after «Розмова»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).join()") == 'conv,amp,snd,today,say,freq,card')
+    check('v3 user «hard of hearing»: 🎧 appears after «Розмова»', pg.evaluate("[...document.querySelectorAll('.tile')].map(e=>e.dataset.t).filter(t=>['conv','amp','snd','say','freq','yn','card','today','sos'].includes(t)).join()") == 'conv,amp,snd,today,say,freq,card')
     pg.context.close()
 
     # ===== 2. Граф и параметры =====
