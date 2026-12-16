@@ -60,15 +60,15 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:c
 .tctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.tile.big .tctl,.sz-xl .tctl{grid-template-columns:repeat(4,1fr)}.tm{min-width:44px;min-height:44px;padding:2px;font-size:20px}.tm:disabled{opacity:.3}.tm.on{border-color:var(--hi)}
 .tenote{margin:0 0 10px}
 .magw{height:calc(100dvh - 340px);min-height:150px;overflow:hidden;border-radius:14px;background:#000;display:flex;align-items:center;justify-content:center}.magv{width:100%;height:100%;object-fit:cover;transform-origin:center}.mc1{filter:grayscale(1) contrast(1.9)}.mc2{filter:grayscale(1) invert(1) contrast(1.7)}
-.magc{margin-top:8px}.magc{gap:6px}.magc button{min-height:50px;font-size:16px;flex:1 1 auto;padding:4px 8px}.magz{display:flex;align-items:center;gap:6px;flex:1 1 100%}.magz button{flex:0 0 64px;font-size:26px}.mgzt{flex:1;text-align:center;font-size:22px;font-weight:700}.mgf.on,.mgt.on{border-color:var(--hi);color:var(--hi)}@media (max-height:500px){.magw{height:calc(100dvh - 330px);min-height:84px}.magc button{min-height:46px}}
+.magc{margin-top:8px;display:flex;flex-direction:column;gap:6px}.magz{display:grid;grid-template-columns:minmax(40px,56px) 1fr minmax(40px,56px) minmax(40px,56px) minmax(40px,56px);gap:6px;align-items:center}.magz button{height:52px;min-height:0;font-size:24px;padding:0}.mgzt{text-align:center;font-size:22px;font-weight:700}.magr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.magr button{height:56px;min-height:0;font-size:16px;line-height:1.1;padding:2px 6px;overflow:hidden}.mgf.on,.mgt.on{border-color:var(--hi);color:var(--hi)}@media (max-height:500px){.magw{height:calc(100dvh - 330px);min-height:84px}.magr button,.magz button{height:48px}}
 .hrintro{font-size:18px;line-height:1.4;margin:4px 0 12px}.hrgo{width:100%;min-height:60px;font-size:21px}.hrtest{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.hrprog{color:var(--mute);font-size:17px}.hrear{font-size:clamp(26px,8vw,40px);font-weight:800;color:var(--hi)}.hrf{font-size:20px}
 .hrlv{display:flex;gap:4px}.hrlv span{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}.hrlv span.on{background:var(--hi);border-color:var(--hi)}.hrans{width:100%}.hrans button{flex:1 1 0;min-height:84px;font-size:clamp(22px,7vw,32px)}.hrsub button{min-height:48px}@media (max-height:500px){.hrtest{gap:6px}.hrans button{min-height:64px;font-size:20px}.hrear{font-size:24px}}
 .hrres{margin-top:16px}.hrres h3{font-size:19px;margin:0 0 8px}.hrrow{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;margin:4px 0}.hrk{font-size:16px;color:var(--mute)}.hrw{height:16px;background:#1E2833;border-radius:8px;overflow:hidden}.hrb{display:block;height:100%;border-radius:8px}.hrL{background:#5B8DEF}.hrR{background:#E5484D}.hreq{font-size:16px}.hrapp{width:100%;min-height:56px;font-size:19px}
 .callov{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;border:10px solid #F2B705;animation:clp 1.2s infinite}@keyframes clp{50%{border-color:#E5484D}}@media (prefers-reduced-motion:reduce){.callov{animation:none}}
 .cle{font-size:clamp(56px,20vw,110px);line-height:1}.clt{font-size:clamp(26px,8vw,46px);font-weight:800;text-align:center;color:var(--hi)}.clch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.clc{min-height:44px;font-size:16px;border-radius:22px;padding:6px 12px}.clc.on{border-color:var(--hi);color:var(--hi)}
 .clgo{width:min(100%,420px);min-height:84px;font-size:clamp(26px,8vw,40px)}.clx{min-height:48px;font-size:18px}.callov{overflow-y:auto}@media (max-height:520px){.callov{gap:8px;padding:10px}.cle{font-size:44px}.clt{font-size:24px}.clc{min-height:40px;font-size:14px;padding:4px 10px}.clgo{min-height:64px}}
-#cvSub.subsb{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);height:calc(100dvh - 250px);min-height:180px;max-height:none;overflow-y:auto;overscroll-behavior:contain;font-size:var(--sf,46px);line-height:1.2;overflow-wrap:break-word}.subsb .im{opacity:.55}.subsb .st{display:block;font-size:17px;font-weight:500;color:var(--mute);margin-top:6px}.subsb .st.bad{color:var(--no)}
-.subsc{margin-top:8px;flex-wrap:nowrap}.subsc button{min-height:54px;flex:1 1 0;min-width:0;font-size:20px;padding:2px}.subsc #subsBtn{flex:2.4 1 0;font-size:19px}@media (max-width:300px){.subsc{flex-wrap:wrap}.subsc #subsBtn{flex:1 1 100%}}
+#cvSub.subsb{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);height:calc(100dvh - 300px);min-height:150px;max-height:none;overflow-y:auto;overscroll-behavior:contain;font-size:var(--sf,46px);line-height:1.2;overflow-wrap:break-word}.subsb .im{opacity:.55}.subsb .st{display:block;font-size:17px;font-weight:500;color:var(--mute);margin-top:6px}.subsb .st.bad{color:var(--no)}
+.subsc{margin-top:8px;flex-wrap:nowrap}.sbtv{font-size:15px;margin:6px 2px 0}.subsc button{min-height:54px;flex:1 1 0;min-width:0;font-size:20px;padding:2px}.subsc #subsBtn{flex:2.4 1 0;font-size:19px}@media (max-width:300px){.subsc{flex-wrap:wrap}.subsc #subsBtn{flex:1 1 100%}}
 .pnv button{flex:1 1 0;min-height:48px;font-size:18px}.pnv button.on{border-color:var(--hi);color:var(--hi)}.pnwrap{display:flex;justify-content:center;margin:6px 0}.pnbody{height:min(56vh,440px);width:auto;max-width:100%;touch-action:manipulation}
 .pzn{fill:#2A3644;stroke:#6B7B8F;stroke-width:1.5;cursor:pointer}.pzn.on{fill:#E5484D;stroke:#FFB4B4;stroke-width:2.5}.pzn:focus{outline:none;stroke:var(--hi);stroke-width:3}
 .pnsel,.pnchips{display:flex;flex-wrap:wrap;gap:6px}.pnc{min-height:44px;padding:6px 12px;font-size:17px;border-radius:22px}.pnc.on{border-color:#FF8A4C;color:#FFC9A8;background:#3A2418}
@@ -348,7 +348,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -601,7 +601,7 @@ const TOOL_SCR=['conv','amp','snd','say','freq','today','cards','pain','subs','h
 const TOOL_C={conv:'#3B82F6',amp:'#F49AC2',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D',pain:'#FF8A4C',call:'#F2B705',subs:'#5B8DEF',hear:'#C38BF7',mag:'#9AD15B'};
 const RATES=[0.6,0.75,0.9,1.1],AMP_P_KEYS=['voice','tv','quiet'];
 const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
-  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,ampEq:null,ampEqOn:false,magC:0,size:'m',strip:true,resume:true,
+  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,ampEq:null,ampEqOn:false,magC:0,magZ:1,magTorch:false,size:'m',strip:true,resume:true,
   flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
   rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
@@ -634,7 +634,7 @@ function loadSettings(){
   // v10: ⭐ важные плитки (во всю ширину, первыми)
   if(!o.star||typeof o.star!=='object'||Array.isArray(o.star))o.star={};o.star=Object.fromEntries(Object.entries(o.star).filter(([k,v])=>TOOLS.includes(k)&&v).map(([k])=>[k,1]));
   if(![0,1,2,3,4].includes(o.subsSize))o.subsSize=2;
-  if(!(Array.isArray(o.ampEq)&&o.ampEq.length===6&&o.ampEq.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=18)))o.ampEq=null;o.ampEqOn=!!(o.ampEqOn&&o.ampEq);if(![0,1,2].includes(o.magC))o.magC=0;
+  if(!(Array.isArray(o.ampEq)&&o.ampEq.length===6&&o.ampEq.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=18)))o.ampEq=null;o.ampEqOn=!!(o.ampEqOn&&o.ampEq);if(![0,1,2].includes(o.magC))o.magC=0;if(!(Number.isInteger(o.magZ)&&o.magZ>=1&&o.magZ<=8))o.magZ=1;o.magTorch=o.magTorch===true;
   ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
   if(![50,100,200,500].includes(o.freqKeep))o.freqKeep=100;if(![10,20,50,0].includes(o.freqShow))o.freqShow=20;if(!['n','a'].includes(o.freqSort))o.freqSort='n';
   if(!AMP_P_KEYS.includes(o.ampPreset))o.ampPreset='voice';['ampVol','ampTre'].forEach(k=>{o[k]=Math.max(0,Math.min(100,+o[k]))||(o[k]===0?0:DEF[k])});if(![0,15,30,60].includes(o.ampTimer))o.ampTimer=0;if(typeof o.ampIn!=='string')o.ampIn='';if(typeof o.ampInL!=='string')o.ampInL='';
@@ -2057,13 +2057,13 @@ function drawSubs(m){
   am.setAttribute('aria-label',uh('sb_smaller'));ap.setAttribute('aria-label',uh('sb_bigger'));
   const cl=h('button','sbx','🗑',()=>{if(CV.lines.length&&confirm(uh('sb_clrq'))){CV.lines=CV.lines.filter(l=>l.w==='me');CV.interim='';cvSubDraw()}});cl.setAttribute('aria-label',uh('sb_clr'));
   const sh=h('button','sbs','📤',cvShare);sh.setAttribute('aria-label',uh('sb_share'));
-  r.append(b,am,ap,cl,sh);m.append(r);cvSubDraw();
+  r.append(b,am,ap,cl,sh);m.append(r,h('p','note sbtv',uh('sb_tv')));cvSubDraw();
 }
 
 /* строки «Покликати» и «Субтитри» */
-Object.assign(S.uk,{t_call:"Покликати",d_call:"Покликати близьких звуком і голосом",t_subs:"Субтитри",d_subs:"Телевізор, лекція, збори — текстом на весь екран",cl_p0:"Підійдіть, будь ласка!",cl_p1:"Мені погано!",cl_p2:"Допоможіть встати",cl_p3:"Хочу пити",cl_p4:"Потрібно в туалет",cl_go:"✔ Іду!",cl_stop:"✕ Зупинити",sb_go:"▶ Слухати",sb_stop:"⏸ Пауза",sb_smaller:"Дрібніше",sb_bigger:"Крупніше",sb_clr:"Очистити",sb_clrq:"Стерти субтитри з екрана?",sb_share:"Поділитися текстом"});
-Object.assign(S.ru,{t_call:"Позвать",d_call:"Позвать близких звуком и голосом",t_subs:"Субтитры",d_subs:"Телевизор, лекция, собрание — текстом на весь экран",cl_p0:"Подойдите, пожалуйста!",cl_p1:"Мне плохо!",cl_p2:"Помогите встать",cl_p3:"Хочу пить",cl_p4:"Нужно в туалет",cl_go:"✔ Иду!",cl_stop:"✕ Остановить",sb_go:"▶ Слушать",sb_stop:"⏸ Пауза",sb_smaller:"Мельче",sb_bigger:"Крупнее",sb_clr:"Очистить",sb_clrq:"Стереть субтитры с экрана?",sb_share:"Поделиться текстом"});
-Object.assign(S.en,{t_call:"Call someone",d_call:"Call your family with sound and voice",t_subs:"Captions",d_subs:"TV, a lecture, a meeting — as text on the whole screen",cl_p0:"Please come here!",cl_p1:"I feel bad!",cl_p2:"Help me get up",cl_p3:"I want a drink",cl_p4:"I need the toilet",cl_go:"✔ Coming!",cl_stop:"✕ Stop",sb_go:"▶ Listen",sb_stop:"⏸ Pause",sb_smaller:"Smaller",sb_bigger:"Larger",sb_clr:"Clear",sb_clrq:"Erase the captions from the screen?",sb_share:"Share the text"});
+Object.assign(S.uk,{t_call:"Покликати",d_call:"Покликати близьких звуком і голосом",t_subs:"Субтитри",d_subs:"Телевізор, лекція, збори — текстом на весь екран",cl_p0:"Підійдіть, будь ласка!",cl_p1:"Мені погано!",cl_p2:"Допоможіть встати",cl_p3:"Хочу пити",cl_p4:"Потрібно в туалет",cl_go:"✔ Іду!",cl_stop:"✕ Зупинити",sb_go:"▶ Слухати",sb_stop:"⏸ Пауза",sb_smaller:"Дрібніше",sb_bigger:"Крупніше",sb_clr:"Очистити",sb_clrq:"Стерти субтитри з екрана?",sb_share:"Поділитися текстом",sb_tv:"📺 Телевізор чути гірше, ніж голос поруч: покладіть телефон ближче до динаміка (30–50 см)."});
+Object.assign(S.ru,{t_call:"Позвать",d_call:"Позвать близких звуком и голосом",t_subs:"Субтитры",d_subs:"Телевизор, лекция, собрание — текстом на весь экран",cl_p0:"Подойдите, пожалуйста!",cl_p1:"Мне плохо!",cl_p2:"Помогите встать",cl_p3:"Хочу пить",cl_p4:"Нужно в туалет",cl_go:"✔ Иду!",cl_stop:"✕ Остановить",sb_go:"▶ Слушать",sb_stop:"⏸ Пауза",sb_smaller:"Мельче",sb_bigger:"Крупнее",sb_clr:"Очистить",sb_clrq:"Стереть субтитры с экрана?",sb_share:"Поделиться текстом",sb_tv:"📺 Телевизор слышно хуже, чем голос рядом: положите телефон ближе к динамику (30–50 см)."});
+Object.assign(S.en,{t_call:"Call someone",d_call:"Call your family with sound and voice",t_subs:"Captions",d_subs:"TV, a lecture, a meeting — as text on the whole screen",cl_p0:"Please come here!",cl_p1:"I feel bad!",cl_p2:"Help me get up",cl_p3:"I want a drink",cl_p4:"I need the toilet",cl_go:"✔ Coming!",cl_stop:"✕ Stop",sb_go:"▶ Listen",sb_stop:"⏸ Pause",sb_smaller:"Smaller",sb_bigger:"Larger",sb_clr:"Clear",sb_clrq:"Erase the captions from the screen?",sb_share:"Share the text",sb_tv:"📺 TV is heard worse than a voice nearby: put the phone closer to the TV speaker (30–50 cm)."});
 S.uk.tr.subs=["Тут крупно з’являється те, що говорять поруч: телевізор, лектор, співрозмовник.", "«▶ Слухати» / «⏸ Пауза». Поки слухає, екран не гасне.", "A− / A+ — розмір літер.", "📤 — поділитися текстом, 🗑 — очистити екран."];
 S.ru.tr.subs=["Здесь крупно появляется то, что говорят рядом: телевизор, лектор, собеседник.", "«▶ Слушать» / «⏸ Пауза». Пока слушает, экран не гаснет.", "A− / A+ — размер букв.", "📤 — поделиться текстом, 🗑 — очистить экран."];
 S.en.tr.subs=["What is said nearby appears here in large letters: TV, a lecturer, a person.", "“▶ Listen” / “⏸ Pause”. While listening the screen stays on.", "A− / A+ — letter size.", "📤 — share the text, 🗑 — clear the screen."];
@@ -2128,38 +2128,52 @@ S.en.tr.hear=["How to do the check — read here.", "Start: tones in the left an
 /* ======================= 🔍 Лупа (v14) =======================
    Задняя камера: увеличение 1–8× (zoom камеры, если есть, иначе цифровое — масштаб видео), контраст: обычный /
    чёткий (ч/б) / белое на чёрном, фонарик (если камера умеет), стоп-кадр. Камера выключается при уходе с экрана. */
-const MAG={st:null,z:1,fr:false,torch:false,err:''};
+const MAG={st:null,z:0,fr:false,torch:false,err:'',snap:null,zf:1};   // v15: snap — снимок кадра при остановке (холст), zf — увеличение в нём
 const magTrack=()=>MAG.st&&MAG.st.getVideoTracks()[0];
 const magCap=()=>{try{return magTrack().getCapabilities()||{}}catch(_){return {}}};
 async function magOn(){
-  if(MAG.st)return;MAG.err='';MAG.fr=false;MAG.torch=false;
+  if(MAG.st)return;MAG.err='';MAG.fr=false;MAG.torch=false;MAG.snap=null;
   try{MAG.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false})}catch(e){MAG.err=e&&e.name==='NotAllowedError'?'mg_deny':'mg_nocam'}
-  if(scr!=='mag'){magOff();return}render();
+  if(scr!=='mag'){magOff();return}
+  if(MAG.st&&settings.magTorch&&magCap().torch){MAG.torch=true;magTrack().applyConstraints({advanced:[{torch:true}]}).catch(()=>{})}
+  render();
 }
-function magOff(){if(MAG.st){MAG.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});MAG.st=null}MAG.fr=false;MAG.torch=false}
+function magOff(){if(MAG.st){MAG.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});MAG.st=null}MAG.fr=false;MAG.torch=false;MAG.snap=null}
 function magZoom(){
   const c=magCap().zoom,v=$('#magV');if(!v)return;
+  if(MAG.fr){v.style.transform='scale('+Math.max(1,MAG.z/MAG.zf)+')';return}   // стоп-кадр: увеличиваем снимок
   if(c&&c.max>c.min){const z=Math.min(c.max,c.min+(MAG.z-1)*(c.max-c.min)/7);magTrack().applyConstraints({advanced:[{zoom:z}]}).catch(()=>{});v.style.transform=''}
   else v.style.transform='scale('+MAG.z+')';
 }
+// v15: сохранить остановленный кадр — как на экране (увеличение и контраст), JPEG в «Завантаження»
+function magSave(){
+  const v=MAG.snap;if(!v)return;const z=Math.max(1,MAG.z/MAG.zf),W=v.width,H=v.height,w=W/z,hh=H/z;
+  const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(hh);const x=c.getContext('2d');
+  x.filter=['none','grayscale(1) contrast(1.9)','grayscale(1) invert(1) contrast(1.7)'][settings.magC];x.drawImage(v,(W-w)/2,(H-hh)/2,w,hh,0,0,c.width,c.height);
+  c.toBlob(b=>{if(!b)return;const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);a.download='SeeSay-lupa-'+dayYmd(d)+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(uh('mg_saved'))},'image/jpeg',0.92);
+}
 function drawMag(m){
+  if(!MAG.z)MAG.z=settings.magZ;   // v15: увеличение и фонарик запоминаются (settings.magZ, magTorch)
   const w=h('div','magw');
   if(MAG.err)w.append(h('p','note bad',uh(MAG.err)));
+  else if(MAG.fr&&MAG.snap){const v=MAG.snap;v.id='magV';v.className='magv mc'+settings.magC;w.append(v)}
   else{const v=document.createElement('video');v.id='magV';v.className='magv mc'+settings.magC;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;
-    if(MAG.st){v.srcObject=MAG.st;if(MAG.fr)v.addEventListener('loadeddata',()=>v.pause(),{once:true});else v.play().catch(()=>{})}w.append(v);if(!MAG.st)magOn()}
+    if(MAG.st){v.srcObject=MAG.st;v.play().catch(()=>{})}w.append(v);if(!MAG.st)magOn()}
   m.append(w);if(MAG.st)setTimeout(magZoom,0);
   const r=h('div','row magc'),zl=h('div','magz');
-  const zb=(t,d,c)=>{const b=h('button',c,t,()=>{MAG.z=Math.max(1,Math.min(8,MAG.z+d));zt.textContent=MAG.z+'×';magZoom();zm.disabled=MAG.z<=1;zp.disabled=MAG.z>=8});return b};
+  const zb=(t,d,c)=>{const b=h('button',c,t,()=>{MAG.z=Math.max(1,Math.min(8,MAG.z+d));settings.magZ=MAG.z;saveSettings();zt.textContent=MAG.z+'×';magZoom();zm.disabled=MAG.z<=1;zp.disabled=MAG.z>=8});return b};
   const zm=zb('−',-1,'mgm'),zp=zb('+',1,'mgp'),zt=h('span','mgzt',MAG.z+'×');zm.disabled=MAG.z<=1;zp.disabled=MAG.z>=8;zm.setAttribute('aria-label',uh('mg_out'));zp.setAttribute('aria-label',uh('mg_in'));zl.append(zm,zt,zp);
   const ct=h('button','mgc',['◐','◑','●'][settings.magC]+' '+uh('mg_c'+settings.magC),()=>{settings.magC=(settings.magC+1)%3;saveSettings();render()});
-  const fz=h('button','mgf'+(MAG.fr?' on':''),MAG.fr?uh('mg_go'):uh('mg_fr'),()=>{const v=$('#magV');MAG.fr=!MAG.fr;if(v){MAG.fr?v.pause():v.play().catch(()=>{})}render()});fz.disabled=!MAG.st;
-  r.append(zl,ct,fz);
-  if(MAG.st&&magCap().torch){const tb=h('button','mgt'+(MAG.torch?' on':''),'🔦',()=>{MAG.torch=!MAG.torch;magTrack().applyConstraints({advanced:[{torch:MAG.torch}]}).catch(()=>{});render()});tb.setAttribute('aria-label',uh('mg_torch'));r.append(tb)}
-  m.append(r);
+  const fz=h('button','mgf'+(MAG.fr?' on':''),MAG.fr?uh('mg_go'):uh('mg_fr'),()=>{const v=$('#magV');if(!MAG.fr&&v&&v.videoWidth){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);MAG.snap=c;const hz=magCap().zoom;MAG.zf=hz&&hz.max>hz.min?MAG.z:1;MAG.fr=true}else{MAG.fr=false;MAG.snap=null}render()});fz.disabled=!MAG.st;
+  // v15: кнопки в сетке с постоянными местами (не прыгают от длины подписи); нет фонарика — пустое место
+  const tb=h('button','mgt'+(MAG.torch?' on':''),'🔦',()=>{MAG.torch=!MAG.torch;settings.magTorch=MAG.torch;saveSettings();magTrack().applyConstraints({advanced:[{torch:MAG.torch}]}).catch(()=>{});render()});tb.setAttribute('aria-label',uh('mg_torch'));
+  if(!(MAG.st&&magCap().torch)){tb.disabled=true;tb.style.visibility='hidden'}
+  const sb=h('button','mgs','💾',magSave);sb.setAttribute('aria-label',uh('mg_save'));sb.disabled=!(MAG.fr&&MAG.snap);
+  zl.append(tb,sb);const r2=h('div','magr');r2.append(ct,fz);r.append(zl,r2);m.append(r);
 }
-Object.assign(S.uk,{t_mag:"Лупа",d_mag:"Збільшити дрібний текст камерою",mg_c0:"Звичайно",mg_c1:"Чітко",mg_c2:"Біле на чорному",mg_fr:"⏸ Зупинити кадр",mg_go:"▶ Далі",mg_in:"Більше",mg_out:"Менше",mg_torch:"Ліхтарик",mg_nocam:"Камери не знайдено або вона зайнята.",mg_deny:"Немає дозволу на камеру — дозвольте в налаштуваннях браузера."});
-Object.assign(S.ru,{t_mag:"Лупа",d_mag:"Увеличить мелкий текст камерой",mg_c0:"Обычно",mg_c1:"Чётко",mg_c2:"Белое на чёрном",mg_fr:"⏸ Остановить кадр",mg_go:"▶ Дальше",mg_in:"Больше",mg_out:"Меньше",mg_torch:"Фонарик",mg_nocam:"Камера не найдена или занята.",mg_deny:"Нет разрешения на камеру — разрешите в настройках браузера."});
-Object.assign(S.en,{t_mag:"Magnifier",d_mag:"Enlarge small text with the camera",mg_c0:"Normal",mg_c1:"Sharp",mg_c2:"White on black",mg_fr:"⏸ Freeze",mg_go:"▶ Live",mg_in:"Larger",mg_out:"Smaller",mg_torch:"Torch",mg_nocam:"No camera found or it is busy.",mg_deny:"No camera permission — allow it in the browser settings."});
+Object.assign(S.uk,{t_mag:"Лупа",d_mag:"Збільшити дрібний текст камерою",mg_c0:"Звичайно",mg_c1:"Чітко",mg_c2:"Біле на чорному",mg_fr:"⏸ Стоп-кадр",mg_go:"▶ Далі",mg_in:"Більше",mg_out:"Менше",mg_torch:"Ліхтарик",mg_save:"Зберегти кадр",mg_saved:"Кадр збережено в «Завантаження»",mg_nocam:"Камери не знайдено або вона зайнята.",mg_deny:"Немає дозволу на камеру — дозвольте в налаштуваннях браузера."});
+Object.assign(S.ru,{t_mag:"Лупа",d_mag:"Увеличить мелкий текст камерой",mg_c0:"Обычно",mg_c1:"Чётко",mg_c2:"Белое на чёрном",mg_fr:"⏸ Стоп-кадр",mg_go:"▶ Дальше",mg_in:"Больше",mg_out:"Меньше",mg_torch:"Фонарик",mg_save:"Сохранить кадр",mg_saved:"Кадр сохранён в «Загрузки»",mg_nocam:"Камера не найдена или занята.",mg_deny:"Нет разрешения на камеру — разрешите в настройках браузера."});
+Object.assign(S.en,{t_mag:"Magnifier",d_mag:"Enlarge small text with the camera",mg_c0:"Normal",mg_c1:"Sharp",mg_c2:"White on black",mg_fr:"⏸ Freeze",mg_go:"▶ Live",mg_in:"Larger",mg_out:"Smaller",mg_torch:"Torch",mg_save:"Save the frame",mg_saved:"Frame saved to Downloads",mg_nocam:"No camera found or it is busy.",mg_deny:"No camera permission — allow it in the browser settings."});
 S.uk.tr.mag=["Наведіть камеру на текст — тут він видно збільшеним.", "− / + — менше або більше.", "Контраст: звичайно, чітко (чорно-білий) або біле на чорному.", "Зупинити кадр — зручно роздивитися; ▶ — далі."];
 S.ru.tr.mag=["Наведите камеру на текст — здесь он виден увеличенным.", "− / + — меньше или больше.", "Контраст: обычно, чётко (чёрно-белый) или белое на чёрном.", "Остановить кадр — удобно рассмотреть; ▶ — дальше."];
 S.en.tr.mag=["Point the camera at text — here it is enlarged.", "− / + — smaller or larger.", "Contrast: normal, sharp (black and white) or white on black.", "Freeze the frame to look closely; ▶ — live again."];
