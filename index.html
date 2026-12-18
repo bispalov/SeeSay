@@ -349,7 +349,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 16;
+const APP_VERSION = 17;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -2140,7 +2140,7 @@ async function magOn(){
   if(MAG.st&&settings.magTorch&&magCap().torch){MAG.torch=true;magTrack().applyConstraints({advanced:[{torch:true}]}).catch(()=>{})}
   render();
 }
-function magOff(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}if(MAG.st){MAG.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});MAG.st=null}MAG.fr=false;MAG.torch=false;MAG.snap=null}
+function magOff(){if(MAG.st){MAG.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});MAG.st=null}MAG.fr=false;MAG.torch=false;MAG.snap=null}
 function magZoom(){
   const c=magCap().zoom,v=$('#magV');if(!v)return;
   if(MAG.fr){v.style.transform='scale('+Math.max(1,MAG.z/MAG.zf)+')';return}   // стоп-кадр: увеличиваем снимок
@@ -2154,11 +2154,9 @@ function magSave(){
   x.filter=['none','grayscale(1) contrast(1.9)','grayscale(1) invert(1) contrast(1.7)'][settings.magC];x.drawImage(v,(W-w)/2,(H-hh)/2,w,hh,0,0,c.width,c.height);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);a.download='SeeSay-lupa-'+dayYmd(d)+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(uh('mg_saved'))},'image/jpeg',0.92);
 }
-// v16: полноэкранный режим — картинка на весь экран, кнопки внизу поверх; системные панели прячет Fullscreen API (если можно)
-function magFs(on){settings.magFs=on;saveSettings();
-  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-    if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}
-  render()}
+// v16: полноэкранный режим — картинка на весь экран приложения, кнопки внизу поверх.
+// v17: без Fullscreen API — Chrome при нём всегда показывает подсказку «как выйти» (убрать её нельзя); строка состояния Android остаётся
+function magFs(on){settings.magFs=on;saveSettings();render()}
 function drawMag(m){
   if(!MAG.z)MAG.z=settings.magZ;   // v15: увеличение и фонарик запоминаются (settings.magZ, magTorch)
   const w=h('div','magw');
