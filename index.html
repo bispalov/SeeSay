@@ -58,7 +58,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:c
 #main .tgedit{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}#main.sz-xl .tgedit{grid-template-columns:1fr}
 #main .tgedit .tile{justify-content:flex-start;align-items:center;flex-direction:column;text-align:center;gap:6px;padding:8px 6px;min-height:0}#main .tgedit .tile .e{font-size:34px}#main .tgedit .tile .l{font-size:17px}#main .tgedit .tile.off{opacity:.55;border-style:dashed}
 .tctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.tile.big .tctl,.sz-xl .tctl{grid-template-columns:repeat(4,1fr)}.tm{min-width:44px;min-height:44px;padding:2px;font-size:20px}.tm:disabled{opacity:.3}.tm.on{border-color:var(--hi)}
-.tenote{margin:0 0 10px}
+.tenote{margin:0 0 10px}.wrnew{background:#3A3010;box-shadow:0 0 0 3px #3A3010;border-radius:4px}
 .magw{height:calc(100dvh - 340px);min-height:150px;overflow:hidden;border-radius:14px;background:#000;display:flex;align-items:center;justify-content:center}.magv{width:100%;height:100%;object-fit:cover;transform-origin:center}.mc1{filter:grayscale(1) contrast(1.9)}.mc2{filter:grayscale(1) invert(1) contrast(1.7)}
 .magc{margin-top:8px;display:flex;flex-direction:column;gap:6px}.magz{display:grid;grid-template-columns:minmax(40px,56px) 1fr minmax(40px,56px) minmax(40px,56px) minmax(40px,56px);gap:6px;align-items:center}.magz button{height:52px;min-height:0;font-size:24px;padding:0}.mgzt{text-align:center;font-size:22px;font-weight:700}.magr{display:grid;grid-template-columns:1fr 1fr minmax(40px,56px);gap:6px}.mgx{font-size:24px!important;padding:0!important}@media (max-width:300px){.magc .magr{grid-template-columns:1fr 1fr 40px;gap:4px}.magc .magr button{font-size:13px;padding:2px 3px}}@media (max-width:260px){.magc .magr button{font-size:12px;padding:1px 2px;letter-spacing:-.2px}}.mgx.on{border-color:var(--hi);color:var(--hi)}
 .magbox.fs{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;gap:6px;padding:6px 6px max(6px,env(safe-area-inset-bottom))}.magbox.fs .magw{flex:1;height:auto;min-height:0;border-radius:8px}.magbox.fs .magc{margin-top:0}.magr button{height:56px;min-height:0;font-size:16px;line-height:1.1;padding:2px 6px;overflow:hidden}.mgf.on,.mgt.on{border-color:var(--hi);color:var(--hi)}@media (max-height:500px){.magw{height:calc(100dvh - 330px);min-height:84px}.magr button,.magz button{height:48px}}
@@ -349,7 +349,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 19;
+const APP_VERSION = 20;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -1067,7 +1067,8 @@ function cvSubDraw(){
   let st=CV.st?uh(CV.st):CV.on?(CV.paused?uh('cv_paused'):CV.rec?uh('cv_on'):''):(ls.length?'':uh('cv_off'));
   if(CV.on&&!ls.length&&!CV.interim&&!CV.paused&&!CV.st)st=uh('cv_on')+' '+uh('cv_wait');
   if(st)s.append(h('span','st'+(CV.bad?' bad':''),st));
-  s.scrollTop=s.scrollHeight;
+  const w=CV.pin>Date.now()&&[...s.querySelectorAll('.wr')].pop();
+  if(w){w.classList.add('wrnew');s.scrollTop+=w.getBoundingClientRect().top-s.getBoundingClientRect().top-6}else s.scrollTop=s.scrollHeight;
 }
 function cvStatus(k,bad){CV.st=k;CV.bad=!!bad;cvSubDraw()}
 function cvAdd(t,w){
@@ -1243,7 +1244,10 @@ function writeOpen(note){
   KB.wr.my=false;KB.wr.opts=false;kbMount(k,KB.wr);
   if(settings.kbSys)setTimeout(()=>{const t=$('#write textarea');if(t)try{t.focus()}catch(_){}},50);
 }
-function writeDone(t){t=String(t||'').trim();writeClose();if(t){if(scr!=='conv')go('conv');cvAdd(t,'wr')}}
+// v20: написанное собеседником должно быть видно сразу: своя клавиатура сворачивается, текст показывается с начала и
+// подсвечивается; ~20 с субтитры не прокручиваются вниз от него (CV.pin), даже если приходит распознанная речь
+function writeDone(t){t=String(t||'').trim();writeClose();if(t){if(scr!=='conv')go('conv');CV.pin=Date.now()+20000;
+  if(KB.conv.open){KB.conv.open=false;KB.conv.my=false;render()}cvAdd(t,'wr');const s=$('#cvSub');if(s)try{s.scrollIntoView({block:'nearest'})}catch(_){}}}
 function writeClose(){closeEl('#write')}
 /* ======================= ✋ Да / Нет и шкалы 0–10 (MyVoice ynOpen) ======================= */
 let ynTab='yn';

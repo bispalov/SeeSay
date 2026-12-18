@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pg.click('.tile.t-conv'); wait(pg)
     check('«can’t hear or speak»: conversation opens «Write here» at once', pg.locator('#write .kbw').count() == 1 and pg.evaluate("__srStarts") == 0)
     pg.evaluate("DRAFT.wr='Привіт';kbRefresh(KB.wr)"); pg.click('#write .kbsay'); wait(pg)
-    check('…then my reply keyboard is open', pg.locator('.cvkb .kbw').count() == 1 and 'Привіт' in pg.inner_text('#cvSub'))
+    check('…then the written text is shown, my keyboard folded (v20: the text must be visible)', pg.locator('.cvkb .kbw').count() == 0 and 'Привіт' in pg.inner_text('#cvSub .wrnew'))
     pg.click('#setBtn'); wait(pg)
     opts = pg.evaluate("[...document.querySelectorAll('#setCvStart option')].map(o=>o.value)")
     check('setting «When Conversation opens»: listen / write / none', opts == ['listen', 'write', 'none'] and pg.input_value('#setCvStart') == 'write')
