@@ -349,7 +349,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -1087,7 +1087,7 @@ function srWire(r){
       const res=e.results[i],t=String(res&&res[0]&&res[0].transcript||'').trim();if(!t)continue;
       if(res.isFinal!==false){cvAdd(t,'them');CV.fails=0;st.interim=''}else im+=(im?' ':'')+t;
     }
-    st.interim=im;CV.interim=im;if(CV.st&&!CV.bad)CV.st='';cvSubDraw();
+    st.interim=im;CV.interim=im;CV.heard=Date.now();if(CV.st&&!CV.bad)CV.st='';cvSubDraw();
   };
   r.onnomatch=e=>{let t='';try{t=e.results[0][0].transcript}catch(_){}t=t||st.interim;if(t)cvAdd(t,'them');st.interim='';CV.interim='';cvSubDraw()};
   r.onerror=e=>{
@@ -1111,7 +1111,7 @@ function cvRun(){
   if(CV.rec)return;
   let r;try{r=new SR()}catch(_){return}
   r.lang=LOC[lang];r.continuous=true;r.maxAlternatives=1;srWire(r);
-  CV.rec=r;CV.t0=Date.now();
+  CV.rec=r;CV.t0=CV.heard=Date.now();
   try{r.start()}catch(_){CV.rec=null}
   micDot();cvSubDraw();
 }
@@ -2047,6 +2047,12 @@ function callClose(){CALL.on=false;clearTimeout(CALL.tm);closeEl('#callov');try{
    Только субтитры, крупно, на весь экран — телевизор, лекция, собрание. Тот же движок, что в «Розмові» (CV, srWire,
    автоперезапуск); при входе слушает сразу; экран не гаснет, пока слушает; размер — settings.subsSize (0–4). */
 let SUBS_WL=null;
+// v19: «сторож тишины». Отзыв: речь телевизора то распознаётся почти идеально, то совсем нет. Похоже, при старте приёма
+// Android подстраивается под фон и, если в этот момент громко говорит ТВ, принимает его за шум до следующего перезапуска.
+// Поэтому: если CV_IDLE мс нет ни одного слова (и ничего не распознаётся прямо сейчас) — тихо перезапускаем приём.
+const CV_IDLE=9000;CV.wd=0;
+setInterval(()=>{if(!CV.on||!CV.rec||CV.paused||CV.hold||CV.interim||!isCv(scr)||document.hidden)return;
+  if(Date.now()-(CV.heard||0)>CV_IDLE){CV.wd++;cvStopRec();setTimeout(()=>{if(CV.on&&!CV.paused&&!CV.hold&&!CV.rec&&isCv(scr))cvRun()},250)}},1000);
 function subsWake(on){if(on&&!SUBS_WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{SUBS_WL=w}).catch(()=>{});if(!on&&SUBS_WL){try{SUBS_WL.release()}catch(_){}SUBS_WL=null}}
 function subsEnter(){if(!CV.on)subsStart()}
 function subsStart(){cvStart();if(CV.on)subsWake(true)}
