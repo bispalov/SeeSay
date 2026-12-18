@@ -2,7 +2,7 @@
 <html lang="uk" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#12181F">
 <meta name="color-scheme" content="dark light">
 <title>Бачу і кажу</title>
@@ -16,6 +16,7 @@
 [data-theme="dark"]{color-scheme:dark}
 [data-theme="light"]{color-scheme:light;--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--okbg:#E3F6EA;--no:#9B1C13;--nobg:#FDE7E4;--mute:#4B5866}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:pan-x pan-y}/* v21: без масштабирования двумя пальцами и двойным касанием — интерфейс не «ломается» случайно */
 html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:600 20px/1.25 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -349,7 +350,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 20;
+const APP_VERSION = 21;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
