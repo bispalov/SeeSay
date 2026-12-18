@@ -349,7 +349,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -2130,16 +2130,24 @@ S.en.tr.hear=["How to do the check — read here.", "Start: tones in the left an
 /* ======================= 🔍 Лупа (v14) =======================
    Задняя камера: увеличение 1–8× (zoom камеры, если есть, иначе цифровое — масштаб видео), контраст: обычный /
    чёткий (ч/б) / белое на чёрном, фонарик (если камера умеет), стоп-кадр. Камера выключается при уходе с экрана. */
-const MAG={st:null,z:0,fr:false,torch:false,err:'',snap:null,zf:1};   // v15: snap — снимок кадра при остановке (холст), zf — увеличение в нём
+const MAG={busy:false,st:null,z:0,fr:false,torch:false,err:'',snap:null,zf:1};   // v15: snap — снимок кадра при остановке (холст), zf — увеличение в нём
 const magTrack=()=>MAG.st&&MAG.st.getVideoTracks()[0];
 const magCap=()=>{try{return magTrack().getCapabilities()||{}}catch(_){return {}}};
 async function magOn(){
-  if(MAG.st)return;MAG.err='';MAG.fr=false;MAG.torch=false;MAG.snap=null;
+  if(MAG.st||MAG.busy||document.hidden)return;MAG.busy=true;MAG.err='';MAG.fr=false;MAG.torch=false;MAG.snap=null;
   try{MAG.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false})}catch(e){MAG.err=e&&e.name==='NotAllowedError'?'mg_deny':'mg_nocam'}
-  if(scr!=='mag'){magOff();return}
+  MAG.busy=false;
+  if(scr!=='mag'||document.hidden){magOff();return}
+  // v18: камеру отобрала система (другое приложение, звонок) — открыть заново, увеличение и фонарик вернутся сами
+  const t=magTrack();if(t)t.addEventListener('ended',()=>{if(MAG.st&&MAG.st.getVideoTracks()[0]===t){MAG.st=null;if(scr==='mag'&&!MAG.fr)magOn()}});
   if(MAG.st&&settings.magTorch&&magCap().torch){MAG.torch=true;magTrack().applyConstraints({advanced:[{torch:true}]}).catch(()=>{})}
   render();
 }
+// v18: ушли в другое приложение — камеру отпускаем (Android всё равно её останавливает, а при возврате сбрасывает zoom
+// или оставляет «замёрзший» кадр); вернулись — открываем заново с сохранённым увеличением и фонариком. Стоп-кадр сохраняется.
+document.addEventListener('visibilitychange',()=>{if(scr!=='mag')return;
+  if(document.hidden){if(MAG.st){MAG.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});MAG.st=null}MAG.torch=false}
+  else if(!MAG.fr){render()}});
 function magOff(){if(MAG.st){MAG.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});MAG.st=null}MAG.fr=false;MAG.torch=false;MAG.snap=null}
 function magZoom(){
   const c=magCap().zoom,v=$('#magV');if(!v)return;
@@ -2163,13 +2171,13 @@ function drawMag(m){
   if(MAG.err)w.append(h('p','note bad',uh(MAG.err)));
   else if(MAG.fr&&MAG.snap){const v=MAG.snap;v.id='magV';v.className='magv mc'+settings.magC;w.append(v)}
   else{const v=document.createElement('video');v.id='magV';v.className='magv mc'+settings.magC;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;
-    if(MAG.st){v.srcObject=MAG.st;v.play().catch(()=>{})}w.append(v);if(!MAG.st)magOn()}
+    if(MAG.st){v.srcObject=MAG.st;v.addEventListener('playing',()=>setTimeout(magZoom,150),{once:true});v.play().catch(()=>{})}w.append(v);if(!MAG.st)magOn()}
   const box=h('div','magbox'+(settings.magFs?' fs':''));box.append(w);m.append(box);if(MAG.st)setTimeout(magZoom,0);   // v16: .fs — на весь экран (запоминается)
   const r=h('div','row magc'),zl=h('div','magz');
   const zb=(t,d,c)=>{const b=h('button',c,t,()=>{MAG.z=Math.max(1,Math.min(8,MAG.z+d));settings.magZ=MAG.z;saveSettings();zt.textContent=MAG.z+'×';magZoom();zm.disabled=MAG.z<=1;zp.disabled=MAG.z>=8});return b};
   const zm=zb('−',-1,'mgm'),zp=zb('+',1,'mgp'),zt=h('span','mgzt',MAG.z+'×');zm.disabled=MAG.z<=1;zp.disabled=MAG.z>=8;zm.setAttribute('aria-label',uh('mg_out'));zp.setAttribute('aria-label',uh('mg_in'));zl.append(zm,zt,zp);
   const ct=h('button','mgc',['◐','◑','●'][settings.magC]+' '+uh('mg_c'+settings.magC),()=>{settings.magC=(settings.magC+1)%3;saveSettings();render()});
-  const fz=h('button','mgf'+(MAG.fr?' on':''),MAG.fr?uh('mg_go'):uh('mg_fr'),()=>{const v=$('#magV');if(!MAG.fr&&v&&v.videoWidth){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);MAG.snap=c;const hz=magCap().zoom;MAG.zf=hz&&hz.max>hz.min?MAG.z:1;MAG.fr=true}else{MAG.fr=false;MAG.snap=null}render()});fz.disabled=!MAG.st;
+  const fz=h('button','mgf'+(MAG.fr?' on':''),MAG.fr?uh('mg_go'):uh('mg_fr'),()=>{const v=$('#magV');if(!MAG.fr&&v&&v.videoWidth){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);MAG.snap=c;const hz=magCap().zoom;MAG.zf=hz&&hz.max>hz.min?MAG.z:1;MAG.fr=true}else{MAG.fr=false;MAG.snap=null}render()});   /* без камеры (после возврата) drawMag откроет её сама */fz.disabled=!MAG.st&&!MAG.fr;
   // v15: кнопки в сетке с постоянными местами (не прыгают от длины подписи); нет фонарика — пустое место
   const tb=h('button','mgt'+(MAG.torch?' on':''),'🔦',()=>{MAG.torch=!MAG.torch;settings.magTorch=MAG.torch;saveSettings();magTrack().applyConstraints({advanced:[{torch:MAG.torch}]}).catch(()=>{});render()});tb.setAttribute('aria-label',uh('mg_torch'));
   if(!(MAG.st&&magCap().torch)){tb.disabled=true;tb.style.visibility='hidden'}
