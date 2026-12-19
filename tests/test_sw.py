@@ -37,7 +37,7 @@ with sync_playwright() as p:
     check(f'own cache seesay-v{VER}:/SeeSay/', f'seesay-v{VER}:/SeeSay/' in keys)
     check('neighbours’ caches in place', all(f'{v}:/{a}/' in keys for a, v in NB.items()))
     files = pg.evaluate(f"caches.open('seesay-v{VER}:/SeeSay/').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname).filter(x=>!x.includes('/lex/')).sort())")
-    check('precache: page, help (v9), manifest, icons', files == sorted(['/SeeSay/', '/SeeSay/index.html', '/SeeSay/help.js', '/SeeSay/manifest.json', '/SeeSay/icon-192.png', '/SeeSay/icon-512.png']))
+    check('precache: page, help (v9), manifest, icons', files == sorted(['/SeeSay/', '/SeeSay/index.html', '/SeeSay/tools.js', '/SeeSay/help.js', '/SeeSay/manifest.json', '/SeeSay/icon-192.png', '/SeeSay/icon-512.png']))
     regs = pg.evaluate("navigator.serviceWorker.getRegistrations().then(r=>r.map(x=>new URL(x.scope).pathname).sort())")
     check('four registrations, one per folder', regs == ['/Govorim/', '/MyVoice/', '/SeeSay/', '/SpeechRehab/'])
     st = pg.evaluate("fetch('lex/uk.txt').then(r=>r.status)")

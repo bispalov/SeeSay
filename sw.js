@@ -1,6 +1,6 @@
 // Версия кэша. При каждом изменении файлов приложения увеличивайте число —
 // тогда установленное приложение скачает новые файлы и обновится само.
-const V = 'seesay-v21';
+const V = 'seesay-v23';
 
 // Папка приложения берётся из адреса самого sw.js (на GitHub Pages — /SeeSay/),
 // поэтому копию можно разместить в любой папке любого сайта без правки путей.
@@ -8,7 +8,7 @@ const BASE = new URL('./', self.location).pathname,
       PAGE = BASE + 'index.html',
       // Имя кэша включает папку: копии в разных папках одного сайта не мешают друг другу
       CN = V + ':' + BASE,
-      F = ['', 'index.html', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => BASE + f);
+      F = ['', 'index.html', 'tools.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => BASE + f);
 
 // Удаляем только свои старые кэши (seesay-vNN:/папка/). Кэши Govorim, MyVoice, SpeechRehab на том же сайте не трогаем.
 const isOld = k => k !== CN && k.startsWith('seesay-') && k.endsWith(':' + BASE);
