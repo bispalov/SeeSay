@@ -351,7 +351,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 23;
+const APP_VERSION = 24;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -2129,6 +2129,7 @@ function aboutRender(x){
   const c=brwCaps();
   x.append(h('p','fn abbrw',uh('ab_brw')+' '+uh('ab_sr')+' '+(c.sr===2?'✔':c.sr===1?'— '+uh('ab_part'):'✖')+', '+uh('ab_tts')+' '+(c.tts?'✔':'✖')));
   x.append(h('p','fn',uh('ab_lic')));
+  if(window.NATIVE)NATIVE.about(x);   // лише в APK: версія й «Перевірити оновлення» (app/native.js)
 }
 /* 💾 Копия данных: все ключи ss. (app:'seesay') */
 async function backupSave(){

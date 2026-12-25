@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.bispalov.seesay",
+  "appName": "Бачу і кажу",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}

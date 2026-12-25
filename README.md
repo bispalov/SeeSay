@@ -4,7 +4,7 @@
 
 Мультитул на кожен день для людей, які погано чують або не можуть говорити, — і для їхніх близьких. Кожен інструмент відкривається одним натисканням і робить одну справу. Безкоштовно, без реклами й реєстрації, працює без інтернету (крім субтитрів розмови). Відкрити: **https://bispalov.github.io/SeeSay/**
 
-## Що вміє (версія 23)
+## Що вміє (версія 24)
 - **🚀 Перший запуск**: мова → «Що вам важче?» (погано чую / не чую, але говорю / чую, але не можу говорити / не чую й не говорю / простий вигляд для близької людини) → що відкривати при запуску: «▦ Інструменти» або «💬 Одразу розмова». Варіант задає лише початкові значення, усе змінюється в ⚙️.
 - **💬 Розмова**: мовлення співрозмовника текстом (розпізнавання в Chrome, само вмикається знову після паузи, незакінчена фраза блідіша); верхня половина — для співрозмовника навпроти, перевернута; відповідь — швидкі репліки, «⭐ Мої фрази» або клавіатура з підказками слів, «🔊 Сказати» — уголос і великими літерами нагорі; «🗣 Я говорю» ставить мікрофон на паузу; «✍️ Напишіть тут» — співрозмовник пише на вашому телефоні; «📋 Скопійоване» з месенджера; «👁 На весь екран»; історія й «📤 Поділитися». Без інтернету — повідомлення й одразу «Напишіть тут». Співрозмовник пише клавіатурою застосунку, яка перевертається разом із вікном (для того, хто навпроти); угорі видно вашу останню відповідь. Що робити при вході в розмову — вмикати мікрофон, одразу «Напишіть тут» (для «Не чую й не говорю») або нічого.
 - **🔔 Звуки поруч**: поки застосунок відкритий — сигнал про гучні звуки (поріг, тривалість, пауза) і про **свої звуки**: запишіть тричі дзвінок у двері, домофон, телефон — застосунок їх упізнає (під час запису на екрані лише запис: зразок 1 з 3 ●○○, «🔴 Записати» → «⏺ Записую! Увімкніть звук зараз» із відліком → «✔ Зразок записано») (відбиток спектра, тривалість, ритм; лише на телефоні, у копії даних). Сигнал — кольорова рамка, великий значок і назва, вібрація своїм ритмом; ліхтарик і яскравий спалах — лише якщо ввімкнути. «🎯 Перевірити: впізнаю?», журнал «Що звучало», нічний режим, екран не гасне. Поки йде розмова — пауза. У фоні веб-застосунок не слухає: для фону — системні «Звукові сповіщення» Android.
@@ -34,7 +34,16 @@
 - **✏️ Свої плитки**: «✏️ Налаштувати плитки» під плитками (або ⚙️ → Головний екран) — ◀ ▶ пересунути, 👁 показувати чи сховати, ⭐ важлива (першою, на всю ширину); «↺ Як було у профілі».
 - Заголовок із логотипом застосунку на головному екрані, на інших — значок і назва інструмента.
 
-## Встановлення на телефон
+## 📱 Застосунок для Android (APK)
+<img src="apk-qr.png" width="180" alt="QR-код посилання на APK">
+
+**Завантажити останню версію: https://github.com/bispalov/SeeSay/releases/latest/download/SeeSay.apk** (або наведіть камеру на QR-код). Відкрийте завантажений файл → дозвольте встановлення з браузера → «Встановити». Далі нові версії застосунок знаходить сам і пропонує встановити (⚙️ → «ℹ️ Про застосунок» → «🔄 Перевірити оновлення»). Потрібен Android 8 або новіший.
+
+- Мовлення в «Розмові» й «Субтитрах» розпізнає сам Android (служба Google, як голосове введення); після пауз слухання триває саме. Щоб працювало без інтернету, завантажте мовний пакет у налаштуваннях голосового введення Google.
+- Дані APK і сайту — окремі. Перенести: ⚙️ → «💾 Дані» → «💾 Зберегти копію даних», потім в APK — «📂 Завантажити копію даних».
+- На Xiaomi/HyperOS: Налаштування → Програми → «Бачу і кажу» → Економія заряду → «Немає обмежень».
+
+## Встановлення на телефон (з Chrome, без APK)
 Відкрийте адресу в **Chrome** → меню ⋮ → «Додати на головний екран» / «Встановити застосунок». Довге натискання на значок — ярлики: Розмова, Звуки поруч, Сказати, Допомога, Картка. Заставка й ярлики встановленого застосунку оновлюються не одразу.
 
 ## 🌐 Браузери
@@ -59,9 +68,11 @@
 | `sw.js` | service worker: кеш `seesay-vN:/папка/`, видаляє лише свої старі кеші, чужі папки не перехоплює, `lex/` — спершу мережа |
 | `manifest.json` | `id "/SeeSay/"`, ярлики `?open=conv|snd|say|sos|card` |
 | `lex/` | частотні словники для підказок слів (FrequencyWords, CC BY-SA 4.0), `tools/build-lexicon.py` |
-| `tests/` | автоматичні перевірки Playwright |
+| `tests/` | автоматичні перевірки Playwright; `test_native.py` — міст APK із заглушкою Android; `android-e2e.*` — справжній APK в емуляторі (GitHub Actions) |
+| `app/` | Android (Capacitor 9): `build-www.js` копіює файли сайту в `www/` і додає `native.js` (розпізнавання, голос, файли, оновлення); `android/` — проєкт Android із модулем `SeeSayNativePlugin.java` |
+| `.github/workflows/` | `android.yml` — збірка APK (push — пробна, реліз `vN` — підписаний `SeeSay-vN.apk`); `release-draft.yml` — чернетка релізу з `CHANGELOG.md`; `android-e2e.yml` — емулятор |
 
-Реліз: збільшити `V = 'seesay-vN'` у `sw.js` і `APP_VERSION` в `index.html`. Тести: `pip install playwright && playwright install chromium`, потім `python3 tests/run_all.py` (сервер піднімається сам). Ключі сховища мають префікс `ss.`.
+Реліз: збільшити `V = 'seesay-vN'` у `sw.js` і `APP_VERSION` в `index.html`, дописати розділ `## vN` у `CHANGELOG.md` і надіслати в main — чернетка релізу `vN` з’явиться сама; лишається натиснути «Publish release», APK додасться за 5–10 хвилин. Тести: `pip install playwright && playwright install chromium`, потім `python3 tests/run_all.py` (сервер піднімається сам). Ключі сховища мають префікс `ss.`.
 
 Ліцензія MIT. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора (@bispalov).
 
@@ -70,7 +81,7 @@
 ## Русский
 Мультитул на каждый день для людей, которые плохо слышат или не могут говорить, — и для их близких. Каждый инструмент открывается одним нажатием и делает одно дело. Бесплатно, без рекламы и регистрации, работает без интернета (кроме субтитров разговора). Адрес: **https://bispalov.github.io/SeeSay/**
 
-**Что умеет (версия 23):**
+**Что умеет (версия 24):**
 - **🚀 Первый запуск**: язык → «Что вам труднее?» (плохо слышу / не слышу, но говорю / слышу, но не могу говорить / не слышу и не говорю / простой вид для близкого) → что открывать при запуске: «▦ Инструменты» или «💬 Сразу разговор». Вариант задаёт только начальные значения.
 - **💬 Разговор**: речь собеседника текстом (распознавание в Chrome, само включается снова после паузы, незаконченная фраза бледнее); верхняя половина перевёрнута для собеседника напротив; ответ — быстрые реплики, «⭐ Мои фразы» или клавиатура с подсказками, «🔊 Сказать» — вслух и крупно наверху; «🗣 Я говорю» — пауза микрофона; «✍️ Напишите здесь»; «📋 Скопированное»; «👁 На весь экран»; история и «📤 Поделиться». Без интернета — сообщение и сразу «Напишите здесь». Собеседник пишет клавиатурой приложения, которая переворачивается вместе с окном; для «Не слышу и не говорю» разговор сразу открывается перепиской.
 - **🔔 Звуки рядом**: пока приложение открыто — сигнал о громких звуках и о своих записанных звуках (звонок в дверь, домофон, телефон): пульсирующая рамка, значок, вибрация; проверка «узнаю?», журнал, ночной режим. Во время разговора — пауза; в фоне не слушает (для фона — системные «Звуковые уведомления» Android).
@@ -95,7 +106,9 @@
 - **✏️ Свои плитки**: «✏️ Настроить плитки» — ◀ ▶ передвинуть, 👁 показать/скрыть, ⭐ важная (первой, во всю ширину); «↺ Как было в профиле».
 - Тёмная/светлая тема, языки фраз и меню отдельно, нажатие касанием/удержанием/задержкой, вибрация и звук нажатия, «Назад», запуск с последнего экрана, копия данных, справка по экрану.
 
-**Установка**: Chrome → ⋮ → «Добавить на главный экран». **Браузеры**: субтитры полностью — в Chrome (нужен интернет), в Samsung Internet и Safari — с ограничениями, в Firefox/Opera/Edge на телефоне — нет; озвучка — почти везде. Данные у каждого браузера свои; четыре приложения на bispalov.github.io делят хранилище — перед очисткой данных сайта сохраните копию в каждом. **Свой сайт**: пути относительные, при другой папке поменять только `id` в `manifest.json`. **Тесты**: `python3 tests/run_all.py`.
+**📱 Приложение для Android (APK)**: https://github.com/bispalov/SeeSay/releases/latest/download/SeeSay.apk (QR-код — [apk-qr.png](apk-qr.png)). Откройте файл → разрешите установку из браузера → «Установить»; новые версии приложение находит само. Речь в «Разговоре» и «Субтитрах» распознаёт сам Android и после пауз слушает дальше. Данные APK и сайта раздельные: перенести — ⚙️ → «💾 Данные» → сохранить копию, в APK — загрузить.
+
+**Установка из Chrome, без APK**: Chrome → ⋮ → «Добавить на главный экран». **Браузеры**: субтитры полностью — в Chrome (нужен интернет), в Samsung Internet и Safari — с ограничениями, в Firefox/Opera/Edge на телефоне — нет; озвучка — почти везде. Данные у каждого браузера свои; четыре приложения на bispalov.github.io делят хранилище — перед очисткой данных сайта сохраните копию в каждом. **Свой сайт**: пути относительные, при другой папке поменять только `id` в `manifest.json`. **Тесты**: `python3 tests/run_all.py`.
 
 Лицензия MIT. Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.
 
@@ -104,7 +117,7 @@
 ## English
 An everyday multitool for people who are hard of hearing or cannot speak, and for their loved ones. Each tool opens with one tap and does one job. Free, no ads, no sign-up, works offline (except conversation captions). Open: **https://bispalov.github.io/SeeSay/**
 
-**Version 23:**
+**Version 24:**
 - **🚀 First start**: language → “What is harder for you?” (five options) → start with “▦ Tools” or “💬 Conversation at once”. The option only sets starting values.
 - **💬 Conversation**: the other person’s speech as text (Chrome speech recognition, restarts after a pause, an unfinished sentence is paler); the upper half is turned over for the person opposite; reply with quick replies, “⭐ My phrases” or a keyboard with word suggestions; “🔊 Say” speaks and shows the reply at the top; “🗣 I’m speaking” pauses the microphone; “✍️ Write here”; “📋 Copied text”; “👁 Full screen”; history and “📤 Share”. Without internet the app says so and opens “Write here”. The other person types on the app keyboard, which turns over with the window; for “can’t hear or speak” the conversation opens as a written chat.
 - **🔔 Sounds nearby**: while the app is open — alerts for loud sounds and for your own recorded sounds (doorbell, intercom, phone): pulsing frame, icon, vibration; “do I recognise it?” test, log, night mode. Paused during a conversation; not in the background (use Android “Sound Notifications” for that).
@@ -128,6 +141,8 @@ An everyday multitool for people who are hard of hearing or cannot speak, and fo
 - **✏️ Your own tiles**: “✏️ Arrange tiles” — ◀ ▶ move, 👁 show/hide, ⭐ important (first, full width); “↺ As in the profile”.
 - Dark/light theme, separate languages for phrases and menus (uk, ru, en), tap/hold/dwell selection, vibration and press sound, Back button, start on the last screen, data backup, help per screen.
 
-**Install**: Chrome → ⋮ → “Add to Home screen”. **Browsers**: captions fully work in Chrome (needs internet), with limitations in Samsung Internet and Safari, not in Firefox/Opera/Edge on phones; speech output works almost everywhere. **Hosting**: relative paths; for another folder change only `id` in `manifest.json`. **Tests**: `python3 tests/run_all.py`.
+**📱 Android app (APK)**: https://github.com/bispalov/SeeSay/releases/latest/download/SeeSay.apk (QR code — [apk-qr.png](apk-qr.png)). Open the file → allow installing from the browser → “Install”; the app then finds new versions itself. Captions use Android’s own speech recognition and keep listening after pauses. The APK and the website keep separate data: ⚙️ → “💾 Data” → save a backup, then load it in the APK.
+
+**Install from Chrome, without the APK**: Chrome → ⋮ → “Add to Home screen”. **Browsers**: captions fully work in Chrome (needs internet), with limitations in Samsung Internet and Safari, not in Firefox/Opera/Edge on phones; speech output works almost everywhere. **Hosting**: relative paths; for another folder change only `id` in `manifest.json`. **Tests**: `python3 tests/run_all.py`.
 
 MIT licence. Written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.
