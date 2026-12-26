@@ -16,7 +16,7 @@ STUB = r"""
 const P={
  srStart:async a=>{log.push(['srStart',a]);if(window.__deny){const e=new Error('denied');e.code=window.__deny;throw e}},
  srStop:async a=>{log.push(['srStop',a])},srAbort:async a=>{log.push(['srAbort',a])},
- getInfo:async()=>({versionCode:50,versionName:'50',sdk:35,speech:true}),
+ getInfo:async()=>({versionCode:50,versionName:'50',sdk:35,speech:true,tv:true}),
  saveFile:async a=>{log.push(['saveFile',a]);return{path:'Download'}},share:async a=>{log.push(['share',a])},
  readClipboard:async()=>({text:'з буфера'}),writeClipboard:async a=>{log.push(['writeClipboard',a])},
  keepAwake:async a=>{log.push(['keepAwake',a])},openUrl:async a=>{log.push(['openUrl',a])},print:async a=>{log.push(['print',a])},
@@ -28,6 +28,7 @@ const P={
  getSupportedLanguages:async()=>({languages:[]}),
  addListener:async(n,f)=>{(L[n]=L[n]||[]).push(f);return{remove(){L[n]=L[n].filter(x=>x!==f)}}}};
 window.__sr=(type,o)=>{const s=log.filter(x=>x[0]==='srStart').pop();(L.sr||[]).forEach(f=>f(Object.assign({id:s[1].id,type},o||{})))};
+window.__lvl=v=>(L.srLevel||[]).forEach(f=>f({v}));
 window.Capacitor={isNativePlatform:()=>true,registerPlugin:()=>P};})();
 """
 REC = r"""
@@ -136,6 +137,33 @@ with sync_playwright() as p:
     st = ev("__calls.filter(x=>x[0]==='srStart').map(x=>!!x[1].restart)")
     ck('«Субтитри» в тиші: лише перший запуск із сигналом, решта тихі', st == [False, True, True, True] and ev("CV.on&&CV.wd===0"), st)
     ev("cvStopAll();go('home')"); W(100)
+    # --- режим для телевізора (v26) ---
+    LAST = "__calls.filter(x=>x[0]==='srStart').pop()[1]"
+    ck('режим для телевізора типово вимкнено', ev("settings.subsTv===false") and ev("__calls.filter(x=>x[0]==='srStart').every(x=>!x[1].tv)"))
+    ev("settings.subsTv=true;__calls.length=0;go('conv')"); W(200); ev("CV.on||cvStart()"); W(100)
+    ck('«Розмова» режиму не використовує', ev(LAST + ".tv") is False)
+    ev("go('subs')"); W(300)
+    ck('«Субтитри»: режим увімкнено, є смужка рівня', ev(LAST + ".tv") is True and ev("!!document.querySelector('#sbLv')"))
+    n0 = ev("__n('srStart')"); ev("CV.lines=[];__sr('ready');__sr('partial',{texts:['добрий']});__sr('seg',{texts:['добрий вечір']});__sr('partial',{texts:['у ефірі']});__sr('seg',{texts:['у ефірі новини']})"); W(100)
+    ck('багато фраз за один сеанс, без перезапуску', ev("CV.lines.map(x=>x.s).join('|')") == 'Добрий вечір|У ефірі новини' and ev("__n('srStart')") == n0, ev("CV.lines.map(x=>x.s).join('|')"))
+    ev("__sr('partial',{texts:['довга мова']});__sr('final',{})"); W(300)
+    ck('кінець сеансу: проміжне збережено, тихий новий сеанс у тому ж режимі', ev("CV.lines[2].s") == 'Довга мова' and ev("__n('srStart')") == n0 + 1 and ev("(a=>a.tv&&a.restart)(" + LAST + ")"))
+    ev("__lvl(50)"); ck('рівень звуку видно на смужці', '0.5' in ev("document.querySelector('#sbLv i').style.transform"))
+    ev("for(let i=0;i<200;i++)__lvl(80)"); W(250)
+    ck('текст уже був — тиша в тексті режим не вимикає', ev(LAST + ".tv") is True)
+    ev("__sr('ready');__sr('tvbad')"); W(300); ck('служба не читає звук, але текст уже був → лише новий сеанс', ev(LAST + ".tv") is True)
+    for nm, js in (('служба не читає звук', "__sr('ready');__sr('tvbad')"), ('звук є, тексту немає 60 с', "for(let i=0;i<125;i++)__lvl(80)"), ('мікрофон не відкрився', "__sr('error',{code:3})")):
+        ev("cvStopAll();NATIVE.tvRetry();cvStart()"); W(100); ok1 = ev(LAST + ".tv") is True
+        ev(js); W(350)
+        ck(nm + ' → звичайний спосіб, субтитри тривають, є пояснення', ok1 and ev(LAST + ".tv") is False and ev("CV.on&&!!CV.rec") and 'не спрацював' in ev("(document.querySelector('#apkMsg')||{}).textContent||''"))
+        ev("document.querySelector('#apkMsg')?.remove()")
+    ev("cvStopAll();NATIVE.tvRetry();window.__deny='tv';cvStart()"); W(50); ev("window.__deny=null"); W(300)
+    ck('модуль відмовив → звичайний спосіб', ev(LAST + ".tv") is False and ev("CV.on&&!!CV.rec"))
+    ev("document.querySelector('#apkMsg')?.remove();cvStopAll();NATIVE.tvRetry();go('home')"); W(100)
+    s1 = ev("(()=>{const d=document.createElement('div');SB.conv(d);const a=!!d.querySelector('#setSubsTv');NATIVE.tv=false;const e=document.createElement('div');SB.conv(e);const b=!!e.querySelector('#setSubsTv');return[a,b]})()")
+    ck('перемикач є лише там, де телефон це вміє', s1 == [True, False], s1)
+    ev("__calls.length=0;go('subs')"); W(200); ck('Android 12 і старіші: без режиму й смужки', ev(LAST + ".tv") is False and not ev("!!document.querySelector('#sbLv')"))
+    ev("cvStopAll();go('home');NATIVE.tv=true;settings.subsTv=false"); W(100)
     ev("window.__deny='not-allowed';__mk({})"); W(80)
     ck('немає дозволу → not-allowed', ev("__ev.join()") == 'err:not-allowed,end', ev("__ev.join()"))
     ev("window.__deny='no-service';__mk({})"); W(80)

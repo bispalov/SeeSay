@@ -80,7 +80,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:c
 .cle{font-size:clamp(56px,20vw,110px);line-height:1}.clt{font-size:clamp(26px,8vw,46px);font-weight:800;text-align:center;color:var(--hi)}.clch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.clc{min-height:44px;font-size:16px;border-radius:22px;padding:6px 12px}.clc.on{border-color:var(--hi);color:var(--hi)}
 .clgo{width:min(100%,420px);min-height:84px;font-size:clamp(26px,8vw,40px)}.clx{min-height:48px;font-size:18px}.callov{overflow-y:auto}@media (max-height:520px){.callov{gap:8px;padding:10px}.cle{font-size:44px}.clt{font-size:24px}.clc{min-height:40px;font-size:14px;padding:4px 10px}.clgo{min-height:64px}}
 #cvSub.subsb{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);height:calc(100dvh - 300px);min-height:150px;max-height:none;overflow-y:auto;overscroll-behavior:contain;font-size:var(--sf,46px);line-height:1.2;overflow-wrap:break-word}.subsb .im{opacity:.55}.subsb .st{display:block;font-size:17px;font-weight:500;color:var(--mute);margin-top:6px}.subsb .st.bad{color:var(--no)}
-.subsc{margin-top:8px;flex-wrap:nowrap}.sbtv{font-size:15px;margin:6px 2px 0}.subsc button{min-height:54px;flex:1 1 0;min-width:0;font-size:20px;padding:2px}.subsc #subsBtn{flex:2.4 1 0;font-size:19px}@media (max-width:300px){.subsc{flex-wrap:wrap}.subsc #subsBtn{flex:1 1 100%}}
+#cvSub.subsb.tv{height:calc(100dvh - 318px)}.sblv{height:10px;border-radius:5px;margin-top:8px;background:var(--card);border:1px solid var(--line);overflow:hidden}.sblv i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--mute);transition:transform .5s linear}.subsc{margin-top:8px;flex-wrap:nowrap}.sbtv{font-size:15px;margin:6px 2px 0}.subsc button{min-height:54px;flex:1 1 0;min-width:0;font-size:20px;padding:2px}.subsc #subsBtn{flex:2.4 1 0;font-size:19px}@media (max-width:300px){.subsc{flex-wrap:wrap}.subsc #subsBtn{flex:1 1 100%}}
 .pnv button{flex:1 1 0;min-height:48px;font-size:18px}.pnv button.on{border-color:var(--hi);color:var(--hi)}.pnwrap{display:flex;justify-content:center;margin:6px 0}.pnbody{height:min(56vh,440px);width:auto;max-width:100%;touch-action:manipulation}
 .pzn{fill:#2A3644;stroke:#6B7B8F;stroke-width:1.5;cursor:pointer}.pzn.on{fill:#E5484D;stroke:#FFB4B4;stroke-width:2.5}.pzn:focus{outline:none;stroke:var(--hi);stroke-width:3}
 .pnsel,.pnchips{display:flex;flex-wrap:wrap;gap:6px}.pnc{min-height:44px;padding:6px 12px;font-size:17px;border-radius:22px}.pnc.on{border-color:#FF8A4C;color:#FFC9A8;background:#3A2418}
@@ -360,7 +360,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 25;
+const APP_VERSION = 26;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -613,7 +613,7 @@ const TOOL_SCR=['conv','amp','snd','say','freq','today','cards','pain','subs','h
 const TOOL_C={conv:'#3B82F6',amp:'#F49AC2',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D',pain:'#FF8A4C',call:'#F2B705',subs:'#5B8DEF',hear:'#C38BF7',mag:'#9AD15B'};
 const RATES=[0.6,0.75,0.9,1.1],AMP_P_KEYS=['voice','tv','quiet'];
 const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
-  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,ampEq:null,ampEqOn:false,magC:0,magZ:1,magTorch:false,magFs:false,size:'m',strip:true,resume:true,
+  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,subsTv:false,ampEq:null,ampEqOn:false,magC:0,magZ:1,magTorch:false,magFs:false,size:'m',strip:true,resume:true,
   flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
   rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
@@ -646,6 +646,7 @@ function loadSettings(){
   // v10: ⭐ важные плитки (во всю ширину, первыми)
   if(!o.star||typeof o.star!=='object'||Array.isArray(o.star))o.star={};o.star=Object.fromEntries(Object.entries(o.star).filter(([k,v])=>TOOLS.includes(k)&&v).map(([k])=>[k,1]));
   if(![0,1,2,3,4].includes(o.subsSize))o.subsSize=2;
+  o.subsTv=o.subsTv===true;
   if(!(Array.isArray(o.ampEq)&&o.ampEq.length===6&&o.ampEq.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=18)))o.ampEq=null;o.ampEqOn=!!(o.ampEqOn&&o.ampEq);if(![0,1,2].includes(o.magC))o.magC=0;if(!(Number.isInteger(o.magZ)&&o.magZ>=1&&o.magZ<=8))o.magZ=1;o.magTorch=o.magTorch===true;o.magFs=o.magFs===true;
   ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
   if(![50,100,200,500].includes(o.freqKeep))o.freqKeep=100;if(![10,20,50,0].includes(o.freqShow))o.freqShow=20;if(!['n','a'].includes(o.freqSort))o.freqSort='n';
@@ -1128,7 +1129,7 @@ function cvRun(){
   const SR=SRC();if(!SR)return;
   if(CV.rec)return;
   let r;try{r=new SR()}catch(_){return}
-  r.lang=LOC[lang];r.continuous=true;r.maxAlternatives=1;srWire(r);
+  r.lang=LOC[lang];r.continuous=true;r.maxAlternatives=1;if(window.NATIVE&&scr==='subs')r.tvMode=settings.subsTv;srWire(r);   // v26: режим для телевизора — только APK
   CV.rec=r;CV.t0=CV.heard=Date.now();
   try{r.start()}catch(_){CV.rec=null}
   micDot();cvSubDraw();
@@ -2050,6 +2051,7 @@ const SB={
     F.chk(b,'setMeBtn',uh('s_mebtn'),()=>settings.meBtn,v=>{settings.meBtn=v;changed();render()});
     F.chk(b,'setCvKb',uh('s_cvkb'),()=>settings.cvKb,v=>{settings.cvKb=v;KB.conv.open=v;changed();render()});
     F.sel(b,'setSubSize',uh('s_subsize'),uh('size_n').map((x,i)=>[i,x]),()=>settings.subSize,v=>{settings.subSize=+v;changed();render()});
+    if(window.NATIVE&&NATIVE.tv){F.chk(b,'setSubsTv',uh('s_subtv'),()=>settings.subsTv,v=>{settings.subsTv=v;NATIVE.tvRetry();changed();if(scr==='subs'&&CV.rec){cvStopRec();if(CV.on&&!CV.paused)cvRun()}render()});b.append(h('p','note',uh('s_subtvn')))}
     F.sel(b,'setHist',uh('s_hist'),[[0,uh('h_0')],[50,uh('h_50')],[200,uh('h_200')]],()=>+settings.hist||0,v=>{settings.hist=+v;if(!+v){try{localStorage.removeItem('ss.conv')}catch(_){}}changed()});
     const c=F.chk(b,'setClipAuto',uh('s_clipauto'),()=>settings.clipAuto,v=>{settings.clipAuto=v;changed();
       if(v&&navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{const x=clipClean(t);if(x)try{localStorage.setItem('ss.clipLast',clipHash(x))}catch(_){}}).catch(()=>{})});
