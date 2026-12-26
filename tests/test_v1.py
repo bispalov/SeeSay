@@ -289,7 +289,7 @@ with sync_playwright() as p:
     # ===== 9. Настройки =====
     pg = mk(b, errors=errors)
     pg.click('#setBtn'); wait(pg)
-    check('10 setting groups, one open', pg.locator('#sett .sg').count() == 10 and pg.locator('#sett .sg.open').count() == 1)
+    check('11 setting groups, one open', pg.locator('#sett .sg').count() == 11 and pg.locator('#sett .sg.open').count() == 1)
     pg.click('#sett .sg[data-g="sos"] .sgh'); wait(pg)
     pg.click('#setSosN0'); pg.keyboard.type('Оля');
     pg.evaluate("document.querySelector('#sett .sg[data-g=card] .sgh').scrollIntoView({block:'center'})"); wait(pg, 100)

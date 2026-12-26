@@ -69,9 +69,6 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:c
 #main .tgedit .tile{justify-content:flex-start;align-items:center;flex-direction:column;text-align:center;gap:6px;padding:8px 6px;min-height:0}#main .tgedit .tile .e{font-size:34px}#main .tgedit .tile .l{font-size:calc(17px*var(--ts,1))}#main .tgedit .tile.off{opacity:.55;border-style:dashed}
 .tctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.tile.big .tctl,.sz-xl .tctl{grid-template-columns:repeat(4,1fr)}.tm{min-width:44px;min-height:44px;padding:2px;font-size:20px}.tm:disabled{opacity:.3}.tm.on{border-color:var(--hi)}
 .tenote{margin:0 0 10px}.wrnew{background:#3A3010;box-shadow:0 0 0 3px #3A3010;border-radius:4px}
-.magw{height:calc(100dvh - 340px);min-height:150px;overflow:hidden;border-radius:14px;background:#000;display:flex;align-items:center;justify-content:center}.magv{width:100%;height:100%;object-fit:cover;transform-origin:center}.mc1{filter:grayscale(1) contrast(1.9)}.mc2{filter:grayscale(1) invert(1) contrast(1.7)}
-.magc{margin-top:8px;display:flex;flex-direction:column;gap:6px}.magz{display:grid;grid-template-columns:minmax(40px,56px) 1fr minmax(40px,56px) minmax(40px,56px) minmax(40px,56px);gap:6px;align-items:center}.magz button{height:52px;min-height:0;font-size:24px;padding:0}.mgzt{text-align:center;font-size:calc(22px*var(--ts,1));font-weight:700}.magr{display:grid;grid-template-columns:1fr 1fr minmax(40px,56px);gap:6px}.mgx{font-size:24px!important;padding:0!important}@media (max-width:300px){.magc .magr{grid-template-columns:1fr 1fr 40px;gap:4px}.magc .magr button{font-size:calc(13px*var(--ts,1));padding:2px 3px}}@media (max-width:260px){.magc .magr button{font-size:calc(12px*var(--ts,1));padding:1px 2px;letter-spacing:-.2px}}.mgx.on{border-color:var(--hi);color:var(--hi)}
-.magbox.fs{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;gap:6px;padding:6px 6px max(6px,env(safe-area-inset-bottom))}.magbox.fs .magw{flex:1;height:auto;min-height:0;border-radius:8px}.magbox.fs .magc{margin-top:0}.magr button{height:56px;min-height:0;font-size:calc(16px*var(--ts,1));line-height:1.1;padding:2px 6px;overflow:hidden}.mgf.on,.mgt.on{border-color:var(--hi);color:var(--hi)}@media (max-height:500px){.magw{height:calc(100dvh - 330px);min-height:84px}.magr button,.magz button{height:48px}}
 .hrintro{font-size:calc(18px*var(--ts,1));line-height:1.4;margin:4px 0 12px}.hrgo{width:100%;min-height:60px;font-size:calc(21px*var(--ts,1))}.hrtest{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.hrprog{color:var(--mute);font-size:calc(17px*var(--ts,1))}.hrear{font-size:clamp(26px,8vw,40px);font-weight:800;color:var(--hi)}.hrf{font-size:calc(20px*var(--ts,1))}
 .hrlv{display:flex;gap:4px}.hrlv span{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}.hrlv span.on{background:var(--hi);border-color:var(--hi)}.hrans{width:100%}.hrans button{flex:1 1 0;min-height:84px;font-size:calc(clamp(22px,7vw,32px)*var(--ts,1))}.hrsub button{min-height:48px}@media (max-height:500px){.hrtest{gap:6px}.hrans button{min-height:64px;font-size:calc(20px*var(--ts,1))}.hrear{font-size:24px}}
 .hrres{margin-top:16px}.hrres h3{font-size:calc(19px*var(--ts,1));margin:0 0 8px}.hrrow{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;margin:4px 0}.hrk{font-size:calc(16px*var(--ts,1));color:var(--mute)}.hrw{height:16px;background:#1E2833;border-radius:8px;overflow:hidden}.hrb{display:block;height:100%;border-radius:8px}.hrL{background:#5B8DEF}.hrR{background:#E5484D}.hreq{font-size:calc(16px*var(--ts,1))}.hrapp{width:100%;min-height:56px;font-size:calc(19px*var(--ts,1))}
@@ -364,7 +361,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 28;
+const APP_VERSION = 29;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
@@ -617,7 +614,7 @@ const TOOL_SCR=['conv','amp','snd','say','freq','today','cards','pain','subs','h
 const TOOL_C={conv:'#3B82F6',amp:'#F49AC2',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D',pain:'#FF8A4C',call:'#F2B705',subs:'#5B8DEF',hear:'#C38BF7',mag:'#9AD15B'};
 const RATES=[0.6,0.75,0.9,1.1],AMP_P_KEYS=['voice','tv','quiet'];
 const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
-  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,subsTv:false,ampEq:null,ampEqOn:false,magC:0,magZ:1,magTorch:false,magFs:false,size:'m',txt:'m',strip:true,resume:true,
+  tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,subsTv:false,ampEq:null,ampEqOn:false,magC:0,magZ:2,magTorch:false,magFs:false,magCam:'',magMF:false,magTapFr:true,ocrLang:'auto',ocrPrep:true,ocrAuto:true,ocrSel:true,ocrFs:28,size:'m',txt:'m',strip:true,resume:true,
   flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
   rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
   sos:[{n:'',t:''},{n:'',t:''}],msg:'off',sosSound:false,
@@ -626,11 +623,11 @@ const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
   tourOffer:true,selMode:'tap',dwellMs:1200,vib:true,tapSound:0,kbLay:'abc',kbSize:1,kbSys:false};
 /* Варианты «Что вам труднее?» — только начальные значения (как PROFILES в MyVoice); всё меняется в настройках */
 const PROFILES={
-  hoh:{order:['conv','subs','amp','hear','snd','today','say','freq','card','pain','yn','sos','call','mag'],tiles:{amp:1,freq:1,conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0,pain:0,subs:1,call:0,hear:1,mag:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',voiceHint:false,tapSound:1},
-  deaf:{order:['conv','subs','snd','card','pain','today','say','freq','yn','sos','hear','call','amp','mag'],tiles:{amp:0,freq:0,conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0,pain:0,subs:1,call:0,hear:0,mag:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  mute:{order:['say','call','freq','yn','card','pain','conv','today','snd','sos','hear','subs','amp','mag'],tiles:{amp:0,freq:1,snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0,pain:1,call:1,subs:0,hear:0,mag:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  both:{order:['conv','subs','say','call','freq','snd','card','pain','yn','today','sos','hear','amp','mag'],tiles:{amp:0,freq:1,conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0,pain:1,subs:1,call:1,hear:0,mag:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',voiceHint:false,tapSound:0},
-  simple:{order:['today','conv','call','say','pain','freq','sos','hear','subs','yn','card','snd','amp','mag'],tiles:{amp:0,freq:0,snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0,pain:1,call:1,subs:0,hear:0,mag:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',voiceHint:true,tapSound:2,saidSize:3}
+  hoh:{order:['conv','subs','amp','hear','snd','today','say','freq','card','pain','yn','sos','call','mag'],tiles:{amp:1,freq:1,conv:1,snd:1,today:1,say:1,card:1,yn:0,sos:0,pain:0,subs:1,call:0,hear:1,mag:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:3,size:'m',ocrAuto:true,voiceHint:false,tapSound:1},
+  deaf:{order:['conv','subs','snd','card','pain','today','say','freq','yn','sos','hear','call','amp','mag'],tiles:{amp:0,freq:0,conv:1,snd:1,card:1,today:1,say:0,yn:0,sos:0,pain:0,subs:1,call:0,hear:0,mag:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:2,size:'m',ocrAuto:false,voiceHint:false,tapSound:0},
+  mute:{order:['say','call','freq','yn','card','pain','conv','today','snd','sos','hear','subs','amp','mag'],tiles:{amp:0,freq:1,snd:0,say:1,yn:1,card:1,conv:1,today:0,sos:0,pain:1,call:1,subs:0,hear:0,mag:0},cvStart:'none',meBtn:false,cvKb:true,subSize:2,size:'m',ocrAuto:true,voiceHint:false,tapSound:0},
+  both:{order:['conv','subs','say','call','freq','snd','card','pain','yn','today','sos','hear','amp','mag'],tiles:{amp:0,freq:1,conv:1,snd:1,say:1,card:1,yn:0,today:0,sos:0,pain:1,subs:1,call:1,hear:0,mag:0},cvStart:'write',meBtn:false,cvKb:true,subSize:2,size:'m',ocrAuto:false,voiceHint:false,tapSound:0},
+  simple:{order:['today','conv','call','say','pain','freq','sos','hear','subs','yn','card','snd','amp','mag'],tiles:{amp:0,freq:0,snd:0,today:1,conv:1,say:1,sos:1,yn:0,card:0,pain:1,call:1,subs:0,hear:0,mag:0},cvStart:'listen',meBtn:true,cvKb:false,subSize:4,size:'l',ocrAuto:true,voiceHint:true,tapSound:2,saidSize:3}
 };
 const TXT={m:1,l:1.15,xl:1.3};   // v28: «Размер текста» — множитель --ts
 function loadSettings(){
@@ -652,7 +649,10 @@ function loadSettings(){
   if(!o.star||typeof o.star!=='object'||Array.isArray(o.star))o.star={};o.star=Object.fromEntries(Object.entries(o.star).filter(([k,v])=>TOOLS.includes(k)&&v).map(([k])=>[k,1]));
   if(![0,1,2,3,4].includes(o.subsSize))o.subsSize=2;
   o.subsTv=o.subsTv===true;
-  if(!(Array.isArray(o.ampEq)&&o.ampEq.length===6&&o.ampEq.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=18)))o.ampEq=null;o.ampEqOn=!!(o.ampEqOn&&o.ampEq);if(![0,1,2].includes(o.magC))o.magC=0;if(!(Number.isInteger(o.magZ)&&o.magZ>=1&&o.magZ<=8))o.magZ=1;o.magTorch=o.magTorch===true;o.magFs=o.magFs===true;
+  if(!(Array.isArray(o.ampEq)&&o.ampEq.length===6&&o.ampEq.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=18)))o.ampEq=null;o.ampEqOn=!!(o.ampEqOn&&o.ampEq);if(![0,1,2].includes(o.magC))o.magC=0;if(!(Number.isInteger(o.magZ)&&o.magZ>=1&&o.magZ<=8))o.magZ=DEF.magZ;o.magTorch=o.magTorch===true;o.magFs=o.magFs===true;
+  // v29: Лупа как в SeeColor. Читать текст вслух сразу — кроме вариантов «не слышу» (по кнопке 🔊 — всегда)
+  if(typeof o.magCam!=='string')o.magCam='';o.magMF=o.magMF===true;['magTapFr','ocrPrep','ocrSel'].forEach(k=>{o[k]=o[k]!==false});if(!['auto'].concat(LANGS).includes(o.ocrLang))o.ocrLang='auto';
+  if(typeof(s&&s.ocrAuto)!=='boolean')o.ocrAuto=!['deaf','both'].includes(o.profile);if(!(o.ocrFs>=16&&o.ocrFs<=60))o.ocrFs=28;
   ['sndThr','sndMin','sndPause','sndSens'].forEach(k=>{if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=DEF[k]});
   if(![50,100,200,500].includes(o.freqKeep))o.freqKeep=100;if(![10,20,50,0].includes(o.freqShow))o.freqShow=20;if(!['n','a'].includes(o.freqSort))o.freqSort='n';
   if(!AMP_P_KEYS.includes(o.ampPreset))o.ampPreset='voice';['ampVol','ampTre'].forEach(k=>{o[k]=Math.max(0,Math.min(100,+o[k]))||(o[k]===0?0:DEF[k])});if(![0,15,30,60].includes(o.ampTimer))o.ampTimer=0;if(typeof o.ampIn!=='string')o.ampIn='';if(typeof o.ampInL!=='string')o.ampInL='';
@@ -767,7 +767,7 @@ function armBack(){if(backArmed)return;try{history.pushState({ss:1},'');backArme
 function closeEl(sel){const d=$(sel);if(d){d.remove();return true}return false}
 function appBack(){
   if($('#callov')){callClose();return true}
-  if(scr==='mag'&&settings.magFs){magFs(false);return true}   // v16: «Назад» — выйти из полного экрана «Лупи»
+  if(magBack())return true;   // «Лупа»: окно с текстом, рамка выделения, полный экран
   if(tourEnd())return true;
   if(closeEl('#scard'))return true;
   if($('#brw')){brwRemember();closeEl('#brw');return true}
@@ -798,7 +798,7 @@ let scr='home';
 const homeScr=()=>settings.home==='conv'?'conv':'home';
 const SCREENS=['home','ev'].concat(TOOL_SCR);
 const isCv=s=>s==='conv'||s==='subs';   // v12: распознавание речи — в «Розмові» и «Субтитрах»
-function go(s){tourEnd();if(scr==='hear'&&s!=='hear')hrStop();if(scr==='mag'&&s!=='mag')magOff();if(s==='mag')MAG.err='';if(isCv(scr)&&s!==scr)cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter();else if(s==='subs')subsEnter()}
+function go(s){tourEnd();if(scr==='hear'&&s!=='hear')hrStop();if(scr==='mag'&&s!=='mag')magOff();if(s==='mag')magEnter();if(isCv(scr)&&s!==scr)cvStopAll();scr=s;render();const m=$('#main');if(m)m.scrollTop=0;if(s==='conv')cvEnter();else if(s==='subs')subsEnter()}
 function screenBack(){
   if(scr==='conv'){if(CV.opt){CV.opt=false;render();return true}if(KB.conv.my){KB.conv.my=false;render();return true}}
   if(scr==='say'&&KB.say.my){KB.say.my=false;render();return true}
@@ -1911,7 +1911,7 @@ const TOUR_S={home:[['#todayStrip',0],['.tg',1],['#bar,#tabs',2],['#setBtn',3],[
   conv:[['#cvTop',0],['#cvSub',1],['#cvLis',2],['.qs',3],['.cvr',4]],snd:[['#sndBtn',0],['.meter',1],['.sadd',2]],
   amp:[['.amw',0],['#ampBtn',1],['.amps',2],['#ampVol',3]],say:[['.qs',0],['.kbf',1],['.kbsay',2],['.kbact',3],['.kb',4]],
   freq:[['.fqsort',0],['.fql',1],['.fqadd',2]],today:[['.dcard',0],['.listen',1],['.dcal',2],['.evb',3]],cards:[['.cdl0',0],['.cstd',1],['.cscn',2],['.cmy',3]],
-  pain:[['.pnbody',0],['.pnlvl',1],['.pnk',2],['.pnres',3]],subs:[['#cvSub',0],['#subsBtn',1],['.sba',2],['.sbs',3]],hear:[['.hrintro',0],['#hrStart',1],['.hrres',2]],mag:[['.magw',0],['.magz',1],['.mgc',2],['.mgf',3]]};
+  pain:[['.pnbody',0],['.pnlvl',1],['.pnk',2],['.pnres',3]],subs:[['#cvSub',0],['#subsBtn',1],['.sba',2],['.sbs',3]],hear:[['.hrintro',0],['#hrStart',1],['.hrres',2]],mag:[['.magw',0],['.magz',1],['.magr',2],['#magOcr',3]]};
 let TOUR=null,tourT=null;
 const tvis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.closest('[hidden]')};
 const tScr=()=>scr==='cards'&&CD.scn?null:TOUR_S[scr]?scr:null;
@@ -1998,9 +1998,10 @@ function drawTileEdit(m){
 
 </script>
 <script src="tools.js"></script>
+<script src="mag.js"></script>
 <script>
 'use strict';/* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (Govorim v72, MyVoice v4) ======================= */
-const SG=['main','home','conv','snd','say','sos','card','touch','data','about'];
+const SG=['main','home','conv','snd','say','mag','sos','card','touch','data','about'];
 let settG='main';
 const yesNo=v=>v?uh('on'):uh('off');
 function settSum(g){
@@ -2010,6 +2011,7 @@ function settSum(g){
   if(g==='conv')return '⟳ '+yesNo(s.flip)+' · '+({listen:'🎤',write:'✍️',none:'—'})[s.cvStart]+' · 🕘 '+(+s.hist?s.hist:uh('off'));
   if(g==='snd')return (s.sndLoud?'🔊 '+s.sndThr:'—')+' · 🔔 '+SND.list.length;
   if(g==='say')return uh('rt')[s.rate]+(s.autoBig?' · 👁':'');
+  if(g==='mag')return magSum();
   if(g==='sos'){const n=s.sos.filter(c=>c.t).map(c=>c.n||c.t);return (n.length?'📞 '+n.join(', '):'—')+(s.msg!=='off'?' · ✉️ '+uh('msg_'+s.msg).replace(/ \(.*$/,''):'')}
   if(g==='card')return s.card.name.trim()||'—';
   if(g==='touch')return uh('sel_'+s.selMode)+(s.tapSound?' · 🔊 '+uh('tap_'+s.tapSound):'');
@@ -2127,12 +2129,13 @@ const SB={
     F.chk(b,'setVib',uh('s_vib'),()=>settings.vib,v=>{settings.vib=v;changed()});
     F.sel(b,'setTap',uh('s_tap'),[0,1,2].map(x=>[x,uh('tap_'+x)]),()=>settings.tapSound,v=>{settings.tapSound=+v;changed();if(+v)tapClick(+v)},uh('s_tapnote'));
   },
+  mag(b){magSett(b)},
   data(b){
     F.btn(b,'bSave',uh('b_save'),backupSave);
     const fi=h('input');fi.type='file';fi.accept='.json,application/json';fi.id='bFile';fi.hidden=true;fi.addEventListener('change',()=>{if(fi.files[0])backupLoad(fi.files[0]);fi.value=''});
     b.append(fi);F.btn(b,'bLoad',uh('b_load'),()=>fi.click());
     b.append(h('p','fn',uh('b_note')));
-    F.btn(b,'bImp',uh('s_imp'),importOther);b.append(h('p','fn',uh('s_impnote')));
+    F.btn(b,'bImp',uh('s_imp'),importOther);b.append(h('p','fn',uh('s_impnote')));ocrSett(b);
   },
   about(b){const x=h('div');x.id='aboutBox';b.append(x);aboutRender(x)}
 };
@@ -2163,7 +2166,7 @@ function aboutRender(x){
 }
 /* 💾 Копия данных: все ключи ss. (app:'seesay') */
 async function backupSave(){
-  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.'))data[k]=localStorage.getItem(k)}
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.')&&k!=='ss.ocr')data[k]=localStorage.getItem(k)}
   await sndLoad();data['idb:ss-snd']=JSON.stringify(SND.list);
   const j=JSON.stringify({app:'seesay',v:APP_VERSION,date:new Date().toISOString(),data},null,1);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='seesay-backup-'+dayYmd(new Date())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
@@ -2174,7 +2177,7 @@ function backupLoad(file){
   r.onload=()=>{
     let o=null;try{o=JSON.parse(r.result)}catch(_){}
     if(!o||o.app!=='seesay'||!o.data||typeof o.data!=='object'){toast(uh('b_bad'));return}
-    const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.'))old.push(k)}
+    const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ss.')&&k!=='ss.ocr')old.push(k)}
     old.forEach(k=>localStorage.removeItem(k));
     Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('ss.')&&typeof v==='string')try{localStorage.setItem(k,v)}catch(_){}});
     let sn=[];try{sn=JSON.parse(o.data['idb:ss-snd']||'[]')}catch(_){}sndReplace(Array.isArray(sn)?sn:[]);
@@ -2266,7 +2269,7 @@ function brwCheck(){
 
 /* ======================= Запуск ======================= */
 $('#homeBtn').addEventListener('click',()=>go(homeScr()));
-$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'||scr==='freq'?'say':scr==='snd'?'snd':null));
+$('#setBtn').addEventListener('click',()=>settOpen(scr==='conv'?'conv':scr==='say'||scr==='freq'?'say':scr==='snd'?'snd':scr==='mag'?'mag':null));
 $('#helpBtn').addEventListener('click',helpOpen);
 $('#micDot').addEventListener('click',()=>{const t=CV.rec?'conv':AMP.on?'amp':'snd';if(scr!==t)go(t)});
 function startScreen(open,fresh){

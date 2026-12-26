@@ -7,8 +7,8 @@ from playwright.sync_api import sync_playwright
 check = Res(); errors = []
 def wait(pg, ms=150): pg.wait_for_timeout(ms)
 TJ = open(os.path.join(APP, 'tools.js'), encoding='utf-8').read()
-check(f'index.html {len(SRC.encode())//1024} KB (room again), tools.js {len(TJ.encode())//1024} KB with pain/call/subs/hearing/magnifier', len(SRC.encode()) <= 270 * 1024 and all(f in TJ for f in ('function drawPain', 'function callOpen', 'function drawSubs', 'function drawHear', 'function drawMag')) and 'function drawPain' not in SRC)
-check('index.html: <script src="tools.js"> between its two code parts (not defer)', re.search(r'</script>\s*<script src="tools.js"></script>\s*<script>', SRC) is not None)
+check(f'index.html {len(SRC.encode())//1024} KB (room again), tools.js {len(TJ.encode())//1024} KB with pain/call/subs/hearing', len(SRC.encode()) <= 270 * 1024 and all(f in TJ for f in ('function drawPain', 'function callOpen', 'function drawSubs', 'function drawHear')) and 'function drawPain' not in SRC)
+check('index.html: tools.js, mag.js between its two code parts (not defer)', re.search(r'</script>\s*<script src="tools.js"></script>\s*<script src="mag.js"></script>\s*<script>', SRC) is not None)
 SIMPLE = {'ss.settings': json.dumps({'profile': 'simple'}), 'ss.tour.seen': None}
 with sync_playwright() as p:
     b = p.chromium.launch()

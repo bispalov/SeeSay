@@ -1,6 +1,6 @@
 // Версия кэша. При каждом изменении файлов приложения увеличивайте число —
 // тогда установленное приложение скачает новые файлы и обновится само.
-const V = 'seesay-v28';
+const V = 'seesay-v29';
 
 // Папка приложения берётся из адреса самого sw.js (на GitHub Pages — /SeeSay/),
 // поэтому копию можно разместить в любой папке любого сайта без правки путей.
@@ -8,10 +8,13 @@ const BASE = new URL('./', self.location).pathname,
       PAGE = BASE + 'index.html',
       // Имя кэша включает папку: копии в разных папках одного сайта не мешают друг другу
       CN = V + ':' + BASE,
-      F = ['', 'index.html', 'tools.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => BASE + f);
+      F = ['', 'index.html', 'tools.js', 'mag.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => BASE + f);
 
 // Удаляем только свои старые кэши (seesay-vNN:/папка/). Кэши Govorim, MyVoice, SpeechRehab на том же сайте не трогаем.
 const isOld = k => k !== CN && k.startsWith('seesay-') && k.endsWith(':' + BASE);
+// Данные «📖 Прочитать текст» (движок и языки, ~4–12 МБ) — в отдельном постоянном кэше: заранее не скачиваются,
+// кладутся при первом использовании и не удаляются при обновлении приложения (удалить — ⚙️ → Данные).
+const OCR = 'seesayocr:' + BASE, isOcr = p => p.startsWith(BASE + 'ocr/');
 const isLex = p => p.startsWith(BASE + 'lex/');
 
 self.addEventListener('install', e => {
@@ -36,6 +39,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // Чужие сайты и чужие папки (/Govorim/, /MyVoice/, /SpeechRehab/) не перехватываем
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+  if (isOcr(url.pathname)) {
+    e.respondWith(caches.open(OCR).then(c => c.match(e.request, { ignoreSearch: true }).then(r => r ||
+      fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    return;
+  }
   // Словари lex/… : сначала сеть, при успехе — в кэш, офлайн — из кэша
   if (isLex(url.pathname)) {
     e.respondWith(

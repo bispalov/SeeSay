@@ -3,8 +3,11 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'www');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 // Новий файл сайту — додайте і сюди, і в paths у .github/workflows/android.yml
-for (const f of ['index.html', 'tools.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'lex'])
+for (const f of ['index.html', 'tools.js', 'mag.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'lex', 'ocr'])
   fs.cpSync(path.join(ROOT, f), path.join(OUT, f), { recursive: true });
+// Збірка Android знімає «.gz» з файлів в assets — кладемо мови вже розпакованими (mag.js: gzip:false в APK)
+const zlib = require('zlib'), LD = path.join(OUT, 'ocr', 'lang');
+for (const f of fs.readdirSync(LD)) if (f.endsWith('.traineddata.gz')) { fs.writeFileSync(path.join(LD, f.slice(0, -3)), zlib.gunzipSync(fs.readFileSync(path.join(LD, f)))); fs.rmSync(path.join(LD, f)); }
 fs.copyFileSync(path.join(__dirname, 'node_modules/@capacitor/core/dist/capacitor.js'), path.join(OUT, 'capacitor.js'));
 fs.copyFileSync(path.join(__dirname, 'native.js'), path.join(OUT, 'native.js'));
 const p = path.join(OUT, 'index.html'); let s = fs.readFileSync(p, 'utf8');
