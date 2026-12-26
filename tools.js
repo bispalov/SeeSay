@@ -96,8 +96,9 @@ let SUBS_WL=null;
 // v19: «сторож тишины». Отзыв: речь телевизора то распознаётся почти идеально, то совсем нет. Похоже, при старте приёма
 // Android подстраивается под фон и, если в этот момент громко говорит ТВ, принимает его за шум до следующего перезапуска.
 // Поэтому: если CV_IDLE мс нет ни одного слова (и ничего не распознаётся прямо сейчас) — тихо перезапускаем приём.
+// v25: в APK сторож свой (HANG в native.js) — отсюда перезапуск шёл бы как новый старт, со звуковым сигналом каждые 9 с.
 const CV_IDLE=9000;CV.wd=0;
-setInterval(()=>{if(!CV.on||!CV.rec||CV.paused||CV.hold||CV.interim||!isCv(scr)||document.hidden)return;
+setInterval(()=>{if(window.NATIVE||!CV.on||!CV.rec||CV.paused||CV.hold||CV.interim||!isCv(scr)||document.hidden)return;
   if(Date.now()-(CV.heard||0)>CV_IDLE){CV.wd++;cvStopRec();setTimeout(()=>{if(CV.on&&!CV.paused&&!CV.hold&&!CV.rec&&isCv(scr))cvRun()},250)}},1000);
 function subsWake(on){if(on&&!SUBS_WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{SUBS_WL=w}).catch(()=>{});if(!on&&SUBS_WL){try{SUBS_WL.release()}catch(_){}SUBS_WL=null}}
 function subsEnter(){if(!CV.on)subsStart()}

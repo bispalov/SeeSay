@@ -30,8 +30,9 @@
      Android слухає одну фразу й зупиняється після паузи, тому тут:
      • continuous=true — після кожної фрази або тиші слухання само починається знову, доки не викликано stop()/abort();
      • continuous=false — якщо людина ще не почала говорити, тиша не обриває слухання (PATIENCE мс, приблизно як у Chrome);
-     • якщо Android не дав остаточного результату, а проміжний був, — сказане не губиться: проміжний стає остаточним. */
-  const PATIENCE = 8000;
+     • якщо Android не дав остаточного результату, а проміжний був, — сказане не губиться: проміжний стає остаточним;
+     • continuous=true і від служби HANG мс жодної події (зависла або прийняла мовлення за фон) — тихо запускаємо її знову. */
+  const PATIENCE = 8000, HANG = 9000;
   let srSeq = 0, srCur = null, noSrvShown = false;
   const NET = { 1: 1, 2: 1, 4: 1, 11: 1 }, BUSY = { 5: 1, 8: 1, 10: 1 };
   class SR extends EventTarget {
@@ -58,10 +59,15 @@
       clearTimeout(this._tm); this._tm = later(() => { this._commit(); this._end() }, 2500);   // Android не відповів — віддаємо, що є
     }
     abort() { if (this._on) this._end('aborted') }
+    _watch() {
+      clearTimeout(this._wd); if (!this.continuous) return;
+      this._wd = later(() => { if (!this._on || !this._live || this._stopping) return; this._live = false; this._sid = ++srSeq; this._none() }, HANG);   // новий номер — пізні події старого сеансу відкидаються
+    }
     _open(restart) {
       if (!this._on) return;
       clearTimeout(this._tm); const id = this._sid = ++srSeq; this._live = true;
       SC.srStart({ id, lang: this.lang || document.documentElement.lang || 'uk-UA', max: Math.max(1, this.maxAlternatives | 0), series: !!this.continuous, restart: !!restart, offline: !!this.processLocally || navigator.onLine === false })
+        .then(() => { if (id === this._sid && this._on && this._live) this._watch() })   // після запуску: вікно дозволу на мікрофон не підганяємо
         .catch(e => {
           if (id !== this._sid || !this._on) return; const c = e && e.code;
           if (c === 'no-service' && !noSrvShown) { noSrvShown = true; say(T('noSr'), 9000) }
@@ -83,7 +89,7 @@
       this._fin.push(t.length ? this._list(t, conf, true) : this._list(im, null, true)); this._result(this._fin.length - 1); return true;
     }
     _ev(e) {
-      if (!this._on) return; const texts = e.texts || [];
+      if (!this._on) return; const texts = e.texts || []; this._watch();
       switch (e.type) {
         case 'ready': if (!this._started) { this._started = true; this._fire('start'); this._fire('audiostart') } break;
         case 'begin': if (!this._begun) { this._begun = true; this._fire('soundstart'); this._fire('speechstart') } break;
@@ -104,7 +110,7 @@
       if (this._begun) { this._fire('nomatch', { results: [], resultIndex: 0 }); this._end() } else this._end('no-speech');
     }
     _err(c) {
-      if (c === 6 || c === 7) { this._none(); return }        // тиша / не розібрав
+      if (c === 6 || c === 7) { this._tries = 0; this._none(); return }   // тиша / не розібрав: служба працює — попередні збої не рахуємо
       if (c === 9) { this._end('not-allowed'); return }
       if (c === 3) { this._commit(); this._end('audio-capture'); return }
       if (c === 12 || c === 13) { this._end('language-not-supported'); return }
@@ -114,7 +120,7 @@
       this._end(NET[c] ? 'network' : BUSY[c] ? 'aborted' : 'service-not-allowed');
     }
     _end(err) {
-      if (!this._on) return; this._on = false; this._live = false; clearTimeout(this._tm);
+      if (!this._on) return; this._on = false; this._live = false; clearTimeout(this._tm); clearTimeout(this._wd);
       if (srCur === this) srCur = null; SC.srAbort({ id: this._sid }).catch(() => {});
       later(() => { if (err) this._fire('error', { error: err, message: '' }); if (this._started) this._fire('audioend'); this._fire('end') });
     }
