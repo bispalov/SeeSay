@@ -74,7 +74,8 @@ with sync_playwright() as p:
     # отказ в камере: сообщение и никаких повторов по кругу
     pg = mk(b, errors=errors); pg.evaluate(CAM); pg.evaluate("window.__camDeny=true;go('mag')"); wait(pg, 700)
     check('camera denied → message, asked once', 'Немає дозволу' in pg.inner_text('.magw') and pg.evaluate('__cam') == 1 and pg.is_disabled('#magOcr'))
-    pg.evaluate("window.__camDeny=false;go('home');go('mag')"); wait(pg, 500); check('… allowed later → works on the next visit', pg.evaluate("!!CAM.st&&!CAM.err")); pg.context.close()
+    pg.evaluate("window.__camDeny=false;go('home');go('mag')"); wait(pg, 500); check('… allowed later → works on the next visit', pg.evaluate("!!CAM.st&&!CAM.err"))
+    pg.evaluate("window.__camDeny=true;go('home');go('mag')"); wait(pg, 300); pg.evaluate("window.__camDeny=false;document.dispatchEvent(new Event('visibilitychange'))"); wait(pg, 500); check('… allowed in the phone settings, back to the app → works', pg.evaluate("!!CAM.st&&!CAM.err")); pg.context.close()
     # настройки
     pg = opened(b); pg.click('#setBtn'); wait(pg, 300)
     check('⚙️ from the magnifier opens «Лупа»', pg.locator('#sett .sg.open[data-g=mag]').count() == 1 and pg.evaluate("[...document.querySelector('#setMagCam').options].map(o=>o.value).join()") == ',main,macro')

@@ -77,7 +77,7 @@ function camOff(){if(CAM.st){CAM.st.getTracks().forEach(x=>{try{x.stop()}catch(_
 function setTorch(on){CAM.torch=on;if(settings.magTorch!==on){settings.magTorch=on;saveSettings()}const tr=camTrack();if(tr&&camCap().torch)tr.applyConstraints({advanced:[{torch:on}]}).catch(()=>{})}
 // Прозрачная заставка: иначе встроенный браузер Android (APK) до первого кадра рисует серый значок «▶»
 const POSTER0='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-function camVideo(cls,id){if(CAM.st&&(CAM.dev||'')!==camWant())camOff();const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.poster=POSTER0;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else if(!CAM.err)camOn();return v}   // отказано или нет камеры — не спрашивать снова по кругу; повтор — при новом входе (magEnter)
+function camVideo(cls,id){if(CAM.st&&(CAM.dev||'')!==camWant())camOff();const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.poster=POSTER0;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else if(!CAM.err)camOn();return v}   // отказано или нет камеры — не спрашивать снова по кругу; повтор — при новом входе (magEnter) и возврате в приложение
 function camErr(w){if(CAM.err){w.append(h('div','cwerr',t(CAM.err)));return true}return false}
 function snapVideo(v){if(!v||!v.videoWidth)return null;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c}
 function fitMap(el,sw,sh){const r=el.getBoundingClientRect(),contain=getComputedStyle(el).objectFit==='contain',s=contain?Math.min(r.width/sw,r.height/sh):Math.max(r.width/sw,r.height/sh);return{r,s,ox:(r.width-sw*s)/2,oy:(r.height-sh*s)/2}}
@@ -469,7 +469,7 @@ function magEnter(){CAM.err='';CAM.torch=settings.magTorch}
 // Ушли с экрана: камера, снимок, окно и голос — всё выключается (иначе «Разговор» услышит чтение вслух)
 function magOff(){camOff();MAG.fr=MAG.fit=MAG.selOn=false;MAG.snap=null;MAG.px=MAG.py=0;modalBack();ocrHush()}
 // v18: в другом приложении камеру отпускаем, при возврате открываем заново с тем же увеличением и фонариком; стоп-кадр остаётся
-document.addEventListener('visibilitychange',()=>{if(scr!=='mag')return;if(document.hidden)camOff();else if(!MAG.fr)render()});
+document.addEventListener('visibilitychange',()=>{if(scr!=='mag')return;if(document.hidden)camOff();else if(!MAG.fr){CAM.err='';render()}});
 // ⚙️ → «Лупа»
 function magSett(b){
   const TT=M[uiL()];
