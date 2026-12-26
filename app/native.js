@@ -34,7 +34,7 @@
      • continuous=true і від служби HANG мс жодної події (зависла або прийняла мовлення за фон) — тихо запускаємо її знову;
      • tvMode=true («режим для телевізора», Android 13+, вмикає сам застосунок) — звук безперервно записує модуль, один сеанс віддає
        багато фраз (подія seg). Не вийшло — повертаємось до звичайного способу до наступного запуску застосунку. */
-  const PATIENCE = 8000, HANG = 9000, TV_HANG = 20000, TV_DEAF = 120;   // TV_DEAF — стільки разів по 0,5 с звук був, а тексту жодного
+  const PATIENCE = 8000, HANG = 9000, TV_HANG = 20000, TV_DEAF = 120, TV_LOUD = 18;   // по 0,5 с звуку без тексту: TV_DEAF — від самого початку жодного слова, TV_LOUD — новий сеанс
   let tvBad = false;
   let srSeq = 0, srCur = null, noSrvShown = false;
   const NET = { 1: 1, 2: 1, 4: 1, 11: 1 }, BUSY = { 5: 1, 8: 1, 10: 1 };
@@ -52,7 +52,7 @@
     start() {
       if (this._on) throw new DOMException("Failed to execute 'start' on 'SpeechRecognition': recognition has already started.", 'InvalidStateError');
       if (srCur) srCur._end('aborted');
-      this._on = true; this._fin = []; this._im = null; this._stopping = false; this._started = false; this._begun = false; this._tries = 0; this._t0 = Date.now(); this._tm = null; this._sid = 0; this._tv = false; this._tvText = false; this._loud = 0;
+      this._on = true; this._fin = []; this._im = null; this._stopping = false; this._started = false; this._begun = false; this._tries = 0; this._t0 = Date.now(); this._tm = null; this._sid = 0; this._tv = false; this._tvText = false; this._loud = 0; this._deaf = 0;
       srCur = this; this._open(false);
     }
     stop() {
@@ -64,11 +64,14 @@
     abort() { if (this._on) this._end('aborted') }
     _watch() {
       clearTimeout(this._wd); if (!this.continuous) return;
-      this._wd = later(() => { if (!this._on || !this._live || this._stopping) return; this._live = false; this._sid = ++srSeq; this._none() }, this._tv ? TV_HANG : HANG);   // новий номер — пізні події старого сеансу відкидаються
+      this._wd = later(() => this._hang(), this._tv ? TV_HANG : HANG);
+    }
+    _hang() {   // новий номер — пізні події старого сеансу відкидаються
+      if (!this._on || !this._live || this._stopping) return; this._live = false; this._sid = ++srSeq; this._none();
     }
     _open(restart) {
       if (!this._on) return;
-      clearTimeout(this._tm); const id = this._sid = ++srSeq; this._live = true; this._tv = !!(this.tvMode && this.continuous && !tvBad && window.NATIVE.tv);
+      clearTimeout(this._tm); const id = this._sid = ++srSeq; this._live = true; this._deaf = 0; this._tv = !!(this.tvMode && this.continuous && !tvBad && window.NATIVE.tv);
       SC.srStart({ id, lang: this.lang || document.documentElement.lang || 'uk-UA', max: Math.max(1, this.maxAlternatives | 0), series: !!this.continuous, tv: this._tv, restart: !!restart, offline: !!this.processLocally || navigator.onLine === false })
         .then(() => { if (id === this._sid && this._on && this._live) this._watch() })   // після запуску: вікно дозволу на мікрофон не підганяємо
         .catch(e => {
@@ -79,7 +82,11 @@
         });
     }
     _tvOff() { tvBad = true; this._tv = false; this._commit(); say(T('tvOff'), 9000); if (this._stopping) this._end(); else this._again(150) }
-    _level(v) { if (this._tv && this._live && !this._tvText && v > 30 && ++this._loud > TV_DEAF) this._tvOff() }
+    _level(v) {
+      if (!this._tv || !this._live || this._stopping || v <= 30) return;
+      if (!this._tvText && ++this._loud > TV_DEAF) { this._tvOff(); return }
+      if (++this._deaf > TV_LOUD) this._hang();   // звук є, а тексту немає ~9 с — служба прийняла мовлення за фон
+    }
     _again(ms) { this._live = false; clearTimeout(this._tm); this._tm = later(() => this._open(true), ms || 60) }
     _list(texts, conf, fin) {
       const n = Math.max(1, this.maxAlternatives | 0), a = texts.slice(0, n).map((t, i) => ({ transcript: t, confidence: (conf && conf[i]) || 0 }));
@@ -95,7 +102,7 @@
       this._fin.push(t.length ? this._list(t, conf, true) : this._list(im, null, true)); this._result(this._fin.length - 1); return true;
     }
     _ev(e) {
-      if (!this._on) return; const texts = e.texts || []; this._watch(); if (this._tv && String(texts[0] || '').trim()) this._tvText = true;
+      if (!this._on) return; const texts = e.texts || []; this._watch(); if (this._tv && String(texts[0] || '').trim()) { this._tvText = true; this._deaf = 0 }
       switch (e.type) {
         case 'ready': if (!this._started) { this._started = true; this._fire('start'); this._fire('audiostart') } break;
         case 'begin': if (!this._begun) { this._begun = true; this._fire('soundstart'); this._fire('speechstart') } break;

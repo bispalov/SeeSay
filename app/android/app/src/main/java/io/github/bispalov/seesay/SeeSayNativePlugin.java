@@ -191,6 +191,9 @@ public class SeeSayNativePlugin extends Plugin {
         i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT);
         i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, MicFeed.RATE);
         i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE);
+        // Розділові знаки й великі літери — якщо служба вміє це для вибраної мови
+        i.putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY);
+        i.putExtra(RecognizerIntent.EXTRA_HIDE_PARTIAL_TRAILING_PUNCTUATION, true);
     }
 
     private void feedStop() {
@@ -248,7 +251,7 @@ public class SeeSayNativePlugin extends Plugin {
         }
         @Override public void onSegmentResults(Bundle b) {
             if (done) return;
-            if (id == srId && feed != null) feed.segment();
+            if (id == srId && feed != null) feed.segment(hasText(b));
             srEmit(id, "seg", b, 0);
         }
         @Override public void onEndOfSegmentedSession() { if (done) return; done = true; quietEnd(1500); srEmit(id, "final", null, 0); }

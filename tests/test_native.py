@@ -152,7 +152,12 @@ with sync_playwright() as p:
     ev("for(let i=0;i<200;i++)__lvl(80)"); W(250)
     ck('текст уже був — тиша в тексті режим не вимикає', ev(LAST + ".tv") is True)
     ev("__sr('ready');__sr('tvbad')"); W(300); ck('служба не читає звук, але текст уже був → лише новий сеанс', ev(LAST + ".tv") is True)
-    for nm, js in (('служба не читає звук', "__sr('ready');__sr('tvbad')"), ('звук є, тексту немає 60 с', "for(let i=0;i<125;i++)__lvl(80)"), ('мікрофон не відкрився', "__sr('error',{code:3})")):
+    ev("__sr('ready');__sr('partial',{texts:['чути']})"); n0 = ev("__n('srStart')"); ev("for(let i=0;i<18;i++)__lvl(80)"); W(200)
+    ck('гучно без тексту менше 9 с — той самий сеанс', ev("__n('srStart')") == n0)
+    ev("__sr('partial',{texts:['чути добре']});for(let i=0;i<18;i++)__lvl(80)"); W(200); ck('новий текст скидає лік', ev("__n('srStart')") == n0)
+    ev("for(let i=0;i<60;i++)__lvl(10)"); W(200); ck('тихо — не перезапускаємо', ev("__n('srStart')") == n0)
+    ev("__lvl(80)"); W(250); ck('гучно без тексту ~9 с → один тихий новий сеанс, сказане збережено', ev("__n('srStart')") == n0 + 1 and ev("(a=>a.tv&&a.restart)(" + LAST + ")") and ev("CV.lines.at(-1).s") == 'Чути добре', ev("CV.lines.at(-1).s"))
+    for nm, js in (('служба не читає звук', "__sr('ready');__sr('tvbad')"), ('звук є, тексту немає 60 с', "(async()=>{for(let i=0;i<150;i++){__lvl(80);if(i%19===18)await new Promise(r=>setTimeout(r,200))}})()"), ('мікрофон не відкрився', "__sr('error',{code:3})")):
         ev("cvStopAll();NATIVE.tvRetry();cvStart()"); W(100); ok1 = ev(LAST + ".tv") is True
         ev(js); W(350)
         ck(nm + ' → звичайний спосіб, субтитри тривають, є пояснення', ok1 and ev(LAST + ".tv") is False and ev("CV.on&&!!CV.rec") and 'не спрацював' in ev("(document.querySelector('#apkMsg')||{}).textContent||''"))

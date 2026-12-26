@@ -15,11 +15,11 @@ import java.util.ArrayDeque;
 /**
  * «Режим для телевізора» (Android 13+): мікрофон безперервно записує сам застосунок, а службі розпізнавання звук іде через канал.
  * Поки служба перезапускається, звук накопичується в черзі й дістається наступному сеансу — слова між сеансами не губляться.
+ * Служба «не почула» гучний звук (сеанс скінчився без тексту) — останні секунди передаються новому сеансу ще раз.
  * Усе робить один потік; запис у канал не блокує (O_NONBLOCK), тож служба, що зависла, його не зупинить.
  */
 class MicFeed {
     static final int RATE = 16000, CHUNK = RATE / 10;                   // шматок — 0,1 с
-    private static final int QUEUE = 80;                                 // не більше 8 с у черзі: субтитри не мають відставати від передачі
     private static final long STUCK = 6000, ROLL_SOFT = 50000, ROLL_HARD = 65000;
 
     interface Events {
@@ -31,8 +31,7 @@ class MicFeed {
 
     private final Events ev;
     private final AudioRecord rec;
-    private final ArrayDeque<byte[]> queue = new ArrayDeque<>();
-    private int off = 0;                                                 // скільки байтів першого шматка вже передано
+    private final Backlog queue = new Backlog();
     private ParcelFileDescriptor out;
     private boolean ready;
     private long progressAt, pendingSince;                               // pendingSince — відколи є проміжний текст без остаточного
@@ -68,7 +67,7 @@ class MicFeed {
         detach();
         Os.fcntlInt(w.getFileDescriptor(), OsConstants.F_SETFL, OsConstants.O_NONBLOCK);
         out = w;
-        off &= ~1;                                                       // не розрізати відлік навпіл
+        queue.session();
         ready = false;
         progressAt = SystemClock.elapsedRealtime();
     }
@@ -81,8 +80,8 @@ class MicFeed {
     }
 
     synchronized void ready() { if (!ready) { ready = true; progressAt = SystemClock.elapsedRealtime(); } }
-    synchronized void partial() { if (pendingSince == 0) pendingSince = SystemClock.elapsedRealtime(); }
-    synchronized void segment() { pendingSince = 0; }
+    synchronized void partial() { queue.heard(); if (pendingSince == 0) pendingSince = SystemClock.elapsedRealtime(); }
+    synchronized void segment(boolean text) { pendingSince = 0; if (text) queue.heard(); }
 
     void stop() { run = false; detach(); }
 
@@ -102,12 +101,12 @@ class MicFeed {
                 if (++n % 5 == 0) { ev.level(Gain.percent(peak)); peak = 0; }
                 boolean stuck = false, rolled = false;
                 synchronized (this) {
-                    if (queue.size() >= QUEUE) { queue.poll(); off = 0; }
-                    queue.add(b);
+                    int p = Gain.percent(gain.rms);
+                    queue.add(b, gain.rms < gain.level * 0.25f || p < 15, p > 30);
                     flush();
                     long now = SystemClock.elapsedRealtime();
                     if (out != null && ready && !queue.isEmpty() && now - progressAt > STUCK) { stuck = true; detach(); }
-                    else if (out != null && rollNow(pendingSince == 0 ? 0 : now - pendingSince, gain.rms, gain.level)) { rolled = true; detach(); }
+                    else if (out != null && rollNow(pendingSince == 0 ? 0 : now - pendingSince, gain.rms, gain.level)) { rolled = true; queue.heard(); detach(); }
                 }
                 if (stuck) ev.stuck();
                 if (rolled) ev.rolled();
@@ -125,19 +124,64 @@ class MicFeed {
 
     private void flush() {
         while (out != null && !queue.isEmpty()) {
-            byte[] b = queue.peek();
+            byte[] b = queue.head();
             try {
-                int w = Os.write(out.getFileDescriptor(), b, off, b.length - off);
+                int w = Os.write(out.getFileDescriptor(), b, queue.off, b.length - queue.off);
                 if (w <= 0) return;
                 progressAt = SystemClock.elapsedRealtime();
-                off += w;
-                if (off >= b.length) { queue.poll(); off = 0; }
+                queue.sent(w);
             } catch (ErrnoException e) {
                 if (e.errno != OsConstants.EAGAIN && e.errno != OsConstants.EINTR) detach();   // служба закрила канал — чекаємо нового сеансу
                 return;
             } catch (java.io.InterruptedIOException e) {
                 return;
             }
+        }
+    }
+
+    /** Черга звуку для служби й пам'ять про останнє передане, на що ще не було тексту. */
+    static class Backlog {
+        static final int MAX = 80, REPLAY = 50, LAG = 10;                 // 8 с, 5 с, 1 с
+        private static class Chunk {
+            final byte[] b; final boolean loud;
+            Chunk(byte[] b, boolean loud) { this.b = b; this.loud = loud; }
+        }
+        private final ArrayDeque<Chunk> wait = new ArrayDeque<>(), done = new ArrayDeque<>();
+        int off = 0;                                                      // скільки байтів першого шматка вже передано
+        private int quietRun = 0;
+        private boolean replayed = false;
+
+        void add(byte[] b, boolean quiet, boolean loud) {
+            quietRun = quiet ? quietRun + 1 : 0;
+            if (quietRun > 3 && wait.size() > LAG) return;                // відстали — наздоганяємо за рахунок пауз
+            wait.add(new Chunk(b, loud));
+            trim();
+        }
+        private void trim() { while (wait.size() > MAX) { wait.poll(); off = 0; } }
+        boolean isEmpty() { return wait.isEmpty(); }
+        int size() { return wait.size(); }
+        byte[] head() { return wait.peek().b; }
+        void sent(int n) {
+            off += n;
+            if (off < wait.peek().b.length) return;
+            off = 0;
+            done.add(wait.poll());
+            if (done.size() > REPLAY) done.poll();
+        }
+        /** Прийшов текст — передане почуто. */
+        void heard() { done.clear(); replayed = false; }
+        /** Новий сеанс: гучне, але не почуте попереднім, віддаємо ще раз — не більше одного разу поспіль. */
+        void session() {
+            int loud = 0;
+            for (Chunk c : done) if (c.loud) loud++;
+            if (!replayed && loud >= 5) {
+                while (!done.isEmpty()) wait.addFirst(done.pollLast());
+                off = 0;
+                replayed = true;
+                trim();
+            }
+            done.clear();
+            off &= ~1;                                                    // не розрізати відлік навпіл
         }
     }
 
