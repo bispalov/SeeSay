@@ -36,6 +36,10 @@ const adb = c => execSync('adb shell ' + c).toString();
   await step('SeeSay: captions keep listening through silence', `(async()=>{go('conv');if(!CV.on)cvStart();await new Promise(r=>setTimeout(r,14000));const r=[CV.on,CV.st,!!CV.rec];cvStopAll();go('home');return r})()`, null, 25000);
   // «Режим для телевізора»: справжні AudioRecord і канал; чи прийме звук служба емулятора — невідомо, але субтитри мають тривати за будь-якого результату
   await step('SeeSay: TV mode records or falls back, captions go on', `(async()=>{let n=0,m=0,ev=[];NATIVE.plugin.addListener('srLevel',e=>{n++;m=Math.max(m,e.v)});NATIVE.plugin.addListener('sr',e=>ev.push(e.type+(e.code||'')));settings.subsTv=true;go('subs');await new Promise(r=>setTimeout(r,16000));const r={tv:NATIVE.tv,levels:n,max:m,ev:ev.slice(0,12).join(),on:CV.on,st:CV.st,used:!!(CV.rec&&CV.rec._tv),msg:(document.querySelector('#apkMsg')||{}).textContent||''};cvStopAll();const k=n;await new Promise(r=>setTimeout(r,1500));r.after=n-k;settings.subsTv=false;go('home');return r})()`, v => v.tv && v.after <= 1 && (v.on || v.st), 30000);
+  // тема «Як у системі»: нічний режим телефона вмикається й вимикається на ходу
+  await step('theme: as in system', "(()=>{settings.theme='auto';applyTheme();return document.documentElement.dataset.theme})()", v => v === 'dark' || v === 'light');
+  for (const [m, want] of [['yes', 'dark'], ['no', 'light'], ['yes', 'dark']]) { adb('cmd uimode night ' + m); await sleep(3000);
+    await step('theme follows system: night ' + m, "[document.documentElement.dataset.theme,matchMedia('(prefers-color-scheme: dark)').matches]", v => v[0] === want) }
   await step('open settings', "(()=>{settOpen();return !!document.querySelector('#sett')})()", v => v === true); adb('input keyevent 4'); await sleep(1500);
   await step('Back closes settings, app stays', "[!!document.querySelector('#sett'),document.visibilityState]", v => v[0] === false && v[1] === 'visible');
   adb('input keyevent 4'); await sleep(2500);
