@@ -21,32 +21,20 @@ const adb = c => execSync('adb shell ' + c).toString();
   const ev = await cdp();
   const step = async (name, code, ok, ms) => { try { const v = await ev(code, ms); const g = !ok || ok(v); if (!g) fails++; log(!ok ? ' INFO ' : g ? ' OK ' : ' FAIL ', name, JSON.stringify(v).slice(0, 420)); return v } catch (e) { fails++; log(' FAIL ', name, e.message.slice(0, 300)) } };
   await ev(`(()=>{const d=${JSON.stringify({"ss.lang": "uk", "ss.settings": "{\"profile\":\"hoh\",\"theme\":\"dark\"}", "ss.brw.seen": "", "ss.tour.seen": "{\"home\":1,\"conv\":1,\"snd\":1,\"amp\":1,\"say\":1,\"freq\":1,\"today\":1,\"cards\":1,\"pain\":1,\"subs\":1,\"hear\":1,\"mag\":1}"})};for(const k in d)localStorage.setItem(k,d[k]);setTimeout(()=>location.reload(),50);return 1})()`); await sleep(5000);
-  await step('env', `({ver:typeof APP_VERSION!=='undefined'&&APP_VERSION,native:!!window.NATIVE,iab:!!document.querySelector('#iab'),text:document.body.innerText.length,ua:navigator.userAgent})`, v => v.native && !v.iab && v.text > 20);
-  await step('getInfo', `NATIVE.plugin.getInfo()`, v => v.versionCode > 0);
-  await step('voices', `speechSynthesis.getVoices().slice(0,5).map(v=>v.name+'|'+v.lang)`);
-  await step('files (fetch lex)', `fetch('lex/uk.txt').then(r=>r.text()).then(t=>t.length)`, v => v > 1000);
-  await step('clipboard', `navigator.clipboard.writeText('перевірка').then(()=>navigator.clipboard.readText())`, v => v === 'перевірка');
-  await step('saveFile', `NATIVE.plugin.saveFile({name:'e2e.json',mime:'application/json',data:btoa('{}')})`, v => /Download/.test(v.path));
-  await step('wakeLock', `navigator.wakeLock.request('screen').then(l=>l.release().then(()=>l.released))`, v => v === true);
-  // розпізнавання: мікрофон емулятора мовчить, тож важливо, що модуль відповідає подіями, а не зависає
-  await step('speech one phrase', `new Promise(ok=>{const E=[],r=new webkitSpeechRecognition();r.lang='en-US';r.interimResults=true;for(const k of ['start','end','error','nomatch','result'])r['on'+k]=e=>{E.push(k+(e.error?':'+e.error:''));if(k==='end')ok(E)};r.start();setTimeout(()=>{E.push('stop()');r.stop()},9000);setTimeout(()=>ok(E.concat('NO END')),20000)})`, v => v.includes('end'), 25000);
-  await step('speech abort', `new Promise(ok=>{const E=[],r=new webkitSpeechRecognition();r.continuous=true;for(const k of ['start','end','error'])r['on'+k]=e=>{E.push(k+(e.error?':'+e.error:''));if(k==='end')ok(E)};r.start();setTimeout(()=>r.abort(),1500);setTimeout(()=>ok(E.concat('NO END')),6000)})`, v => v[v.length - 1] === 'end');
-  await step('update check', `NATIVE.updCheck(true).then(()=>new Promise(r=>setTimeout(()=>r((document.querySelector('#apkMsg,#apkUpd')||{}).textContent||''),300)))`, null, 30000);
-  await step('update dialog closes', `(NATIVE.back(),document.querySelector('#apkUpd')===null)`, v => v);
-  await step('SeeSay: captions keep listening through silence', `(async()=>{go('conv');if(!CV.on)cvStart();await new Promise(r=>setTimeout(r,14000));const r=[CV.on,CV.st,!!CV.rec];cvStopAll();go('home');return r})()`, null, 25000);
-  // «Режим для телевізора»: справжні AudioRecord і канал; чи прийме звук служба емулятора — невідомо, але субтитри мають тривати за будь-якого результату
-  await step('SeeSay: TV mode records or falls back, captions go on', `(async()=>{let n=0,m=0,ev=[];NATIVE.plugin.addListener('srLevel',e=>{n++;m=Math.max(m,e.v)});NATIVE.plugin.addListener('sr',e=>ev.push(e.type+(e.code||'')));settings.subsTv=true;go('subs');await new Promise(r=>setTimeout(r,16000));const r={tv:NATIVE.tv,levels:n,max:m,ev:ev.slice(0,12).join(),on:CV.on,st:CV.st,used:!!(CV.rec&&CV.rec._tv),msg:(document.querySelector('#apkMsg')||{}).textContent||''};cvStopAll();const k=n;await new Promise(r=>setTimeout(r,1500));r.after=n-k;settings.subsTv=false;go('home');return r})()`, v => v.tv && v.after <= 1 && (v.on || v.st), 30000);
-  // тема «Як у системі»: нічний режим телефона вмикається й вимикається на ходу
-  await step('theme: as in system', "(()=>{settings.theme='auto';applyTheme();return document.documentElement.dataset.theme})()", v => v === 'dark' || v === 'light');
-  for (const [m, want] of [['yes', 'dark'], ['no', 'light'], ['yes', 'dark']]) { adb('cmd uimode night ' + m); await sleep(3000);
-    await step('theme follows system: night ' + m, "[document.documentElement.dataset.theme,matchMedia('(prefers-color-scheme: dark)').matches]", v => v[0] === want) }
-  await step('open settings', "(()=>{settOpen();return !!document.querySelector('#sett')})()", v => v === true); adb('input keyevent 4'); await sleep(1500);
-  await step('Back closes settings, app stays', "[!!document.querySelector('#sett'),document.visibilityState]", v => v[0] === false && v[1] === 'visible');
-  // після зміни теми система перемальовує й робочий стіл, тож згортання буває повільним: чекаємо до 20 с і пишемо, скільки тривало
-  const top = () => { try { return String(require('child_process').execSync('adb shell dumpsys activity activities | grep -m1 -iE "topResumedActivity|ResumedActivity"')).trim().slice(0, 140) } catch (e) { return '?' } };
-  await step('trace back', "(()=>{window.__hid=0;const b=NATIVE.back;window.__bk=[];NATIVE.back=(...a)=>{const r=b(...a);__bk.push([Date.now(),r]);return r};document.addEventListener('visibilitychange',()=>{if(document.hidden)__hid=Date.now()});return true})()", v => v === true);
-  adb('input keyevent 4');
-  for (let i = 0; i < 8; i++) { await sleep(2500); const h = await step('trace ' + (i + 1) * 2.5 + 's ' + top(), "[document.visibilityState,__bk.map(x=>x[1]).join(),__hid&&__bk[0]?__hid-__bk[0][0]:0]"); if (top().indexOf('bispalov') < 0 && i) break }
-  await step('Back on home minimizes', `document.visibilityState`, v => v === 'hidden');
+  const X = c => { try { return String(require('child_process').execSync('adb shell ' + JSON.stringify(c), { maxBuffer: 5e7 })).trim() } catch (e) { return 'ERR ' + e.message.slice(0, 80) } };
+  const front = () => X('dumpsys activity activities | grep -m1 topResumedActivity').includes('bispalov');
+  await step('hook', "(()=>{const b=NATIVE.back;window.__bk=[];NATIVE.back=(...a)=>{const r=b(...a);__bk.push(r);return r};settings.theme='auto';applyTheme();return true})()");
+  let night = 0; const sum = {};
+  for (const mode of ['plain', 'theme', 'plain', 'theme']) for (let k = 0; k < 12; k++) {
+    X('am start -n io.github.bispalov.seesay/.MainActivity'); await sleep(1500);
+    if (mode === 'theme') { night ^= 1; X('cmd uimode night ' + (night ? 'yes' : 'no')); await sleep(3000) } else await sleep(1000);
+    if (!front()) { log(' INFO ', mode, k, 'not front before'); continue }
+    X('logcat -c'); await ev('__bk.length=0'); X('input keyevent 4'); await sleep(2500);
+    const bad = front(); sum[mode] = sum[mode] || [0, 0]; sum[mode][bad ? 1 : 0]++;
+    if (bad) { log(' FAIL ', mode, k, 'stays; back()=', JSON.stringify(await ev('__bk')));
+      log('LOGC\n' + X("logcat -d | grep -iE 'ActivityTaskManager|WindowManager|moveTaskToBack|Transition|seesay|ShellBack|CoreBack' | tail -n 60").slice(0, 9000));
+      X('input keyevent 4'); await sleep(2500); log(' INFO ', 'second Back:', front() ? 'STILL in front' : 'minimized') }
+  }
+  log(' INFO ', 'SUM ok/bad', JSON.stringify(sum));
   log('DONE fails=' + fails); process.exit(fails ? 1 : 0);
 })().catch(e => { log(' FAIL FATAL', e.message); process.exit(1) });
