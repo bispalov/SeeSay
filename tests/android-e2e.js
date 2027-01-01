@@ -22,6 +22,7 @@ const adb = c => execSync('adb shell ' + c).toString();
   const step = async (name, code, ok, ms) => { try { const v = await ev(code, ms); const g = !ok || ok(v); if (!g) fails++; log(!ok ? ' INFO ' : g ? ' OK ' : ' FAIL ', name, JSON.stringify(v).slice(0, 420)); return v } catch (e) { fails++; log(' FAIL ', name, e.message.slice(0, 300)) } };
   await ev(`(()=>{const d=${JSON.stringify({"ss.lang": "uk", "ss.settings": "{\"profile\":\"hoh\",\"theme\":\"dark\"}", "ss.brw.seen": "", "ss.tour.seen": "{\"home\":1,\"conv\":1,\"snd\":1,\"amp\":1,\"say\":1,\"freq\":1,\"today\":1,\"cards\":1,\"pain\":1,\"subs\":1,\"hear\":1,\"mag\":1}"})};for(const k in d)localStorage.setItem(k,d[k]);setTimeout(()=>location.reload(),50);return 1})()`); await sleep(5000);
   await step('env', `({ver:typeof APP_VERSION!=='undefined'&&APP_VERSION,native:!!window.NATIVE,iab:!!document.querySelector('#iab'),text:document.body.innerText.length,ua:navigator.userAgent})`, v => v.native && !v.iab && v.text > 20);
+  await step('first set-up passes', `(async()=>{for(let i=0;i<9&&SETT.wizOn;i++){document.querySelector('#suNext').click();await new Promise(r=>setTimeout(r,250))}return SETT.wizOn})()`, v => v === false);
   await step('getInfo', `NATIVE.plugin.getInfo()`, v => v.versionCode > 0);
   await step('voices', `speechSynthesis.getVoices().slice(0,5).map(v=>v.name+'|'+v.lang)`);
   await step('files (fetch lex)', `fetch('lex/uk.txt').then(r=>r.text()).then(t=>t.length)`, v => v > 1000);

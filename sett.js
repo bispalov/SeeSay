@@ -25,7 +25,7 @@ const SETT=(()=>{
 .st-b{display:flex;flex-direction:column;gap:10px;padding:12px}.st-b>*{margin-top:0;margin-bottom:0}.st-b>[hidden]{display:none}
 .st-o,.sx label.so{display:flex;align-items:center;gap:10px;position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:60px;margin:0;padding:8px 12px;text-align:left;text-decoration:none;cursor:pointer;background:var(--sc);color:var(--ink);border:2px solid var(--sl);border-radius:14px;font-weight:600;font-size:calc(19px*var(--ts,1));line-height:1.2}
 .st-o .i{flex:none;width:32px;text-align:center;font-size:26px}.st-o .b{flex:1 1 0;min-width:0;overflow-wrap:break-word}.st-o .k{flex:none;width:22px;text-align:center;font-size:20px}
-.st-o .s,.sx label.so .s{display:block;margin-top:2px;font-size:calc(16px*var(--ts,1));font-weight:500;color:var(--mute)}
+.st-o .t{font-size:max(15px,min(1em,7.2vw))}.st-o .s,.sx label.so .s{display:block;margin-top:2px;font-size:calc(16px*var(--ts,1));font-weight:500;color:var(--mute)}
 .st-o.on,.sx label.so.on{border-color:var(--ok);color:var(--ok)}.st-o.op{border-color:var(--hi)}.st-o.op .t{color:var(--hit)}.st-o.new{border-color:var(--hi)}.st-o.new .s{color:var(--hit)}
 .st-o:disabled{opacity:.5}
 .st-sub{display:flex;flex-direction:column;gap:8px;margin-left:6px;padding-left:8px;border-left:3px solid var(--hi)}
@@ -160,5 +160,5 @@ const SETT=(()=>{
     // с клавиатуры (Enter, экранный диктор) ⚙️ открывается сразу: блокировка — от случайного касания
     addEventListener('click',e=>{if(!G(e)||!locked()||ok||(e.isTrusted&&e.detail===0))return;e.stopImmediatePropagation();e.preventDefault();C.toast(T().hold)},true)}
   function init(c){C=c;const s=el('style','',CSS);s.id='stCss';document.head.append(s);hold();badge()}
-  return{F,init,open,show,draw,back,closed,enhance,sync,ask,wiz,badge,opt,btn,seg,toggle,choice,el,closeAsk,t:T,get page(){return page},get group(){return grp},get _c(){return C},_g:GR,/* ⚙️ удержана 3 секунды: приложению с выбором «удержанием» не гасить это нажатие */get held(){return heldOk},get wizOn(){return!!document.getElementById('setup')}};
+  return{F,init,open,show,draw,back,closed,enhance,sync,ask,wiz,badge,opt,btn,seg,toggle,choice,el,closeAsk,t:T,get page(){return page},get group(){return grp},get _c(){return C},_g:GR,/* ⚙️ удержана 3 секунды: приложению с выбором «удержанием» не гасить это нажатие */get held(){return heldOk},get wizOn(){return!!document.getElementById('setup')},/* первая настройка не на первом шаге: «Назад» есть куда */get wizBack(){return!!(WZ&&WZ.i>0&&document.getElementById('setup'))}};
 })();
