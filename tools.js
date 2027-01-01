@@ -63,7 +63,7 @@ function drawPain(m){
   const t=pnText(),res=h('div','pnres');res.append(h('p',null,t||uh('pn_empty')));m.append(res);
   const a=h('div','row pnact');
   const sh=h('button','ok pnshow',uh('pn_show'),()=>{if(t)scardOpen(t)}),sp=h('button','pnsay','🔊',()=>{if(t)speak(t)});sp.setAttribute('aria-label',uh('pn_say'));sh.disabled=sp.disabled=!t;
-  const cl=h('button','pnclr','🗑',()=>{if(!t||confirm(uh('pn_clrq'))){const v=PN.v;PN={z:[],o:[],n:null,k:[],s:null,p:null,v};re()}});cl.setAttribute('aria-label',uh('pn_clr'));a.append(sh,sp,cl);m.append(a);
+  const cl=h('button','pnclr','🗑',async()=>{if(!t||await SETT.ask(uh('pn_clrq'),{n:''})){const v=PN.v;PN={z:[],o:[],n:null,k:[],s:null,p:null,v};re()}});cl.setAttribute('aria-label',uh('pn_clr'));a.append(sh,sp,cl);m.append(a);
 }
 
 /* ======================= 📣 Покликати (v12) =======================
@@ -112,7 +112,7 @@ function drawSubs(m){
   const sz=d=>{settings.subsSize=Math.max(0,Math.min(4,settings.subsSize+d));saveSettings();cvSubDraw();szb()};
   const am=h('button','sba sbm','A−',()=>sz(-1)),ap=h('button','sba sbp','A+',()=>sz(1)),szb=()=>{am.disabled=settings.subsSize<=0;ap.disabled=settings.subsSize>=4};szb();
   am.setAttribute('aria-label',uh('sb_smaller'));ap.setAttribute('aria-label',uh('sb_bigger'));
-  const cl=h('button','sbx','🗑',()=>{if(CV.lines.length&&confirm(uh('sb_clrq'))){CV.lines=CV.lines.filter(l=>l.w==='me');CV.interim='';cvSubDraw()}});cl.setAttribute('aria-label',uh('sb_clr'));
+  const cl=h('button','sbx','🗑',async()=>{if(CV.lines.length&&await SETT.ask(uh('sb_clrq'),{n:''})){CV.lines=CV.lines.filter(l=>l.w==='me');CV.interim='';cvSubDraw()}});cl.setAttribute('aria-label',uh('sb_clr'));
   const sh=h('button','sbs','📤',cvShare);sh.setAttribute('aria-label',uh('sb_share'));
   r.append(b,am,ap,cl,sh);m.append(r,h('p','note sbtv',uh(tv?'sb_lv':'sb_tv')));cvSubDraw();
 }

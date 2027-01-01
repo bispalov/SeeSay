@@ -9,7 +9,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'tools.js', 'mag.js', 'help.js', 'lex/**', 'ocr/**', 'app/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'tools.js', 'mag.js', 'sett.js', 'help.js', 'lex/**', 'ocr/**', 'app/**', '.github/workflows/android.yml']
   release:
     types: [published]
   workflow_dispatch:

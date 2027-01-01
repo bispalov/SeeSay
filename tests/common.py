@@ -154,3 +154,16 @@ class Res:
         self.r.append((name, bool(ok))); print(('PASS ' if ok else 'FAIL ') + name); return ok
     def done(self):
         p = sum(1 for _, o in self.r if o); print(f'\n{p} / {len(self.r)} passed'); return p == len(self.r)
+
+
+# ---------- Настройки (sett.js) и первая настройка ----------
+def wizard(pg, profile, home):
+    """Вся первая настройка: украинский, вид как есть, вариант, что открывать, «Почать»."""
+    n = lambda: pg.click('#suNext')
+    pg.click('#suLang [data-v=uk]'); n(); n(); pg.click(f'#suPf [data-v={profile}]'); n(); pg.click(f'#suHm [data-v={home}]'); n(); n(); pg.wait_for_timeout(300)
+
+
+def load(pg, path):
+    """«📂 Загрузить копию данных» с выбором файла."""
+    with pg.expect_file_chooser() as fc: pg.click('#bLoad')
+    fc.value.set_files(path); pg.wait_for_timeout(250)

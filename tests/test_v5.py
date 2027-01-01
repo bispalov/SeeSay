@@ -62,8 +62,8 @@ with sync_playwright() as p:
     aac = {'sos': [{'n': 'Тато', 't': '+380671234567'}, {'n': 'Оля', 't': '+380501112233'}]}
     pg = mk(b, settings={'card': {'name': 'Петро', 'allergy': 'Пеніцилін'}}, ls={'mv.myph.uk': json.dumps(['Хочу пити', 'Дякую']), 'mv.myph.ru': json.dumps(['Хочу пить']), 'ss.myph.uk': json.dumps(['Дякую']),
             'mv.settings': json.dumps(mv), 'aac.settings': json.dumps(aac)}, errors=errors)
-    pg.click('#setBtn'); pg.click('#sett .sg[data-g="data"] .sgh'); wait(pg)
-    check('import button and note in «Дані»', 'Мій голос' in pg.inner_text('#bImp') and 'не перезаписується' in pg.inner_text('#sett'))
+    pg.click('#setBtn'); pg.evaluate("SETT.show('copy')"); wait(pg)
+    check('import button and note in «Копія даних»', 'Мій голос' in pg.inner_text('#bImp') and 'не перезаписується' in pg.inner_text('#sett'))
     pg.click('#bImp'); wait(pg)
     s = ST(pg)
     check('phrases merged without duplicates, both languages', pg.evaluate("JSON.parse(localStorage.getItem('ss.myph.uk'))") == ['Дякую', 'Хочу пити'] and pg.evaluate("JSON.parse(localStorage.getItem('ss.myph.ru'))") == ['Хочу пить'])
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     check('second time: nothing new', 'Нічого нового' in pg.inner_text('.toast'))
     pg.context.close()
     pg = mk(b, ls={'mv.settings': '{broken', 'mv.myph.uk': '"x"'}, errors=errors)
-    pg.click('#setBtn'); pg.click('#sett .sg[data-g="data"] .sgh'); pg.click('#bImp'); wait(pg)
+    pg.click('#setBtn'); pg.evaluate("SETT.show('copy')"); pg.click('#bImp'); wait(pg)
     check('broken data of other apps: no error, nothing new', 'Нічого нового' in pg.inner_text('.toast'))
     pg.context.close()
 
@@ -102,9 +102,9 @@ with sync_playwright() as p:
     check('last step: «Готово»', 'Готово' in pg.inner_text('#tourBox .tnext'))
     pg.click('#tourBox .tnext'); wait(pg); check('«Готово» ends it', pg.locator('#tourBox,#tourHole').count() == 0)
     pg.click('#setBtn'); wait(pg)
-    pg.click('#sett .sg[data-g="main"] .sgh') if not pg.locator('#setTourOffer').count() else None
+    pg.evaluate("SETT.show('tour')"); wait(pg)
     pg.click('#tourReset'); wait(pg); check('«Почати навчання знову» forgets', pg.evaluate("localStorage.getItem('ss.tour.seen')") is None)
-    pg.uncheck('#setTourOffer'); pg.click('#sett .x'); pg.click('#homeBtn'); wait(pg, 1000)
+    pg.uncheck('#setTourOffer'); pg.evaluate("closeSett()"); pg.click('#homeBtn'); wait(pg, 1000)
     check('offer switched off → nothing', pg.locator('#tourBox').count() == 0 and ST(pg)['tourOffer'] is False)
     pg.context.close()
     pg = mk(b, ls=NOSEEN, settings={'uiLang': 'en'}, errors=errors); wait(pg, 900)
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     pg.context.close()
     pg = mk(b, settings={'profile': None}, ls=NOSEEN, errors=errors); wait(pg, 1000)
     check('no offer over the first-start wizard', pg.locator('#tourBox').count() == 0)
-    pg.click('#setup .lg-uk'); pg.click('#setup .pf-hoh'); pg.click('#setup .hm-tools'); wait(pg, 1000)
+    wizard(pg, 'hoh', 'tools'); wait(pg, 1000)
     check('after the wizard: offer on home', pg.locator('#tourBox .tyes').count() == 1)
     pg.context.close()
     # кроки всіх екранів і геометрія
@@ -148,7 +148,7 @@ with sync_playwright() as p:
     SC = [('cards', "go('cards')"), ('my', "localStorage.setItem('ss.cards.'+lang,JSON.stringify(['Я з собакою-поводирем, будь ласка, пропустіть нас']));CD.edit=true;render()"),
           ('scn', "CD.edit=false;CD.scn='bus';render()"), ('scard', "scardOpen(u('sc_bus')[1])"), ('scard_ans', "document.querySelector('#scard .sy').click()"),
           ('scard_flat', "document.querySelector('#scard .flp').click()"), ('offer', "closeEl('#scard');CD.scn=null;go('cards');tourOffer('cards')"),
-          ('tour', "tourStart('cards')"), ('sett_data', "tourEnd();settOpen('data')"), ('sett_main', "settOpen('main')"), ('help', "closeSett();drawHelp('cards')")]
+          ('tour', "tourStart('cards')"), ('sett_data', "tourEnd();settOpen('copy')"), ('sett_main', "settOpen('tour')"), ('help', "closeSett();drawHelp('cards')")]
     for W, H in [(360, 640), (313, 556), (277, 492), (240, 427), (800, 1280)]:
         for L in ('uk', 'ru', 'en'):
             pg = mk(b, L=L, W=W, H=H, errors=errors)

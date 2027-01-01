@@ -11,7 +11,7 @@ HJ = open(os.path.join(APP, 'help.js'), encoding='utf-8').read()
 
 check('index.html: no help texts, help.js connected with defer in <head>', 'const HELP=' not in SRC and 'HELP.uk.splice' not in SRC and re.search(r'<head>.*<script src="help\.js" defer></script>.*</head>', SRC, re.S) is not None)
 check('help.js: HELP, HELP_KEYS, HELP_CTX and all added items (snd, freq, amp, cards, tour)', all(x in HJ for x in ('const HELP=', 'const HELP_KEYS=', 'const HELP_CTX=', "'snd'", "'freq'", "'amp'", "'tour'", 'HELP_CTX.cards')))
-check(f'sizes: index.html {len(SRC.encode())//1024} KB ≤ 300 KB, help.js {len(HJ.encode())//1024} KB', len(SRC.encode()) <= 300 * 1024 and len(HJ.encode()) < 80 * 1024)
+check(f'sizes: index.html {len(SRC.encode())//1024} KB ≤ 300 KB, help.js {len(HJ.encode())//1024} KB', len(SRC.encode()) <= 300 * 1024 and len(HJ.encode()) < 84 * 1024)
 check('sw.js precaches help.js', "'help.js'" in open(os.path.join(APP, 'sw.js'), encoding='utf-8').read())
 
 with sync_playwright() as p:

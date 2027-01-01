@@ -24,13 +24,15 @@ with sync_playwright() as p:
 
     # ===== 1. Мастер первого запуска =====
     pg = mk(b, settings={'profile': None}, errors=errors)
-    check('first start: wizard shown', pg.locator('#setup').is_visible() and pg.locator('#setup .lg-uk').count() == 1)
+    check('first start: wizard shown', pg.locator('#setup').is_visible() and pg.locator('#setup [data-v=uk]').count() == 1)
     check('wizard: no browser window over it', pg.locator('#brw').count() == 0)
-    pg.click('#setup .lg-ru'); wait(pg)
-    check('wizard step 2 in Russian', 'Что вам труднее?' in pg.inner_text('#setup') and pg.evaluate("localStorage.getItem('ss.lang')") == 'ru')
-    check('wizard: 5 options', pg.locator('#setup .opt').count() == 5)
+    pg.click('#suLang [data-v=ru]'); wait(pg); pg.click('#suNext')
+    check('wizard step 2: text size and theme', pg.locator('#stTxt').count() == 1 and pg.locator('#stTheme').count() == 1); pg.click('#suNext'); wait(pg)
+    check('wizard step 3 in Russian', 'Что вам труднее?' in pg.inner_text('#setup') and pg.evaluate("localStorage.getItem('ss.lang')") == 'ru')
+    check('wizard: 5 options', pg.locator('#suPf .st-o').count() == 5)
     pg.evaluate("history.back()"); wait(pg, 250)
-    check('system Back → step 1', pg.locator('#setup .lg-uk').count() == 1)
+    check('system Back → step 2', pg.locator('#stTxt').count() == 1)
+    pg.evaluate("history.back()"); wait(pg, 250); check('… → step 1', pg.locator('#suLang').count() == 1)
     pg.evaluate("history.back()"); wait(pg, 250)
     check('Back on step 1 keeps the wizard', pg.locator('#setup').count() == 1)
     pg.context.close()
@@ -39,7 +41,7 @@ with sync_playwright() as p:
     for pf, (tiles, lis) in EXP.items():
         for hm in ('tools', 'conv'):
             pg = mk(b, settings={'profile': None}, errors=errors)
-            pg.click('#setup .lg-uk'); wait(pg, 80); pg.click(f'#setup .pf-{pf}'); wait(pg, 80); pg.click(f'#setup .hm-{hm}'); wait(pg, 300)
+            wizard(pg, pf, hm)
             s = ST(pg)
             ok = s['profile'] == pf and s['home'] == hm and s['cvStart'] == lis and 'autoListen' not in s and pg.locator('#setup').count() == 0
             if hm == 'tools':
@@ -53,7 +55,7 @@ with sync_playwright() as p:
             pg.context.close()
     pg = mk(b, settings={'profile': None}, url_q='?open=card', errors=errors)
     check('shortcut at first start: wizard first', pg.locator('#setup').count() == 1 and pg.locator('#card').count() == 0)
-    pg.click('#setup .lg-uk'); pg.click('#setup .pf-deaf'); pg.click('#setup .hm-tools'); wait(pg, 300)
+    wizard(pg, 'deaf', 'tools')
     check('…then the card (deaf text)', pg.locator('#card').count() == 1 and 'Я не чую' in pg.inner_text('#card .cdmain'))
     pg.context.close()
 
@@ -67,10 +69,10 @@ with sync_playwright() as p:
     pg.click('.tile.t-say'); wait(pg); pg.click('.qs .q >> nth=2'); wait(pg); pg.click('#said .done'); pg.click('#homeBtn'); wait(pg)
     pg.evaluate("window.__spoken=[]"); pg.click('#bar .rep'); wait(pg)
     check('🔁 repeats the last said', spoken(pg) == ['Дякую'])
-    pg.click('#setBtn'); pg.click('#sett .sg[data-g="home"] .sgh'); pg.uncheck('#setTile_card'); wait(pg)
+    pg.click('#setBtn'); pg.evaluate("SETT.show('home')"); pg.uncheck('#setTile_card'); wait(pg)
     check('tile hidden by setting at once', pg.locator('.tile.t-card').count() == 0 and ST(pg)['tiles']['card'] == 0)
     pg.uncheck('#setStrip'); wait(pg); check('Today strip off', pg.locator('#todayStrip').count() == 0)
-    pg.click('#sett .x'); pg.context.close()
+    pg.evaluate("closeSett()"); pg.context.close()
     COLS = {'s': (3, 4), 'm': (2, 2), 'l': (2, 2), 'xl': (1, 1)}
     for sz, (c277, c360) in COLS.items():
         for W, want in ((277, c277), (360, c360)):
@@ -154,7 +156,7 @@ with sync_playwright() as p:
     pg.click('#cvLis'); wait(pg)
     for i in range(6): pg.evaluate("__srEnd()"); wait(pg, 300)
     check('recognition that keeps stopping: stops with a message', 'переривається' in pg.inner_text('#cvSub') and pg.evaluate("!CV.on"))
-    pg.click('#setBtn'); pg.uncheck('#setFlip'); pg.click('#sett .x'); wait(pg)
+    pg.click('#setBtn'); pg.uncheck('#setFlip'); pg.evaluate("closeSett()"); wait(pg)
     check('flip off in settings', 'flip' not in (pg.get_attribute('#cvTop', 'class') or ''))
     pg.context.close()
     pg = mk(b, settings={'autoListen': True}, errors=errors)
@@ -282,39 +284,36 @@ with sync_playwright() as p:
     check('calendar marks event days', pg.locator('.dcal .ev').count() >= 4)
     pg.evaluate("window.__spoken=[]"); pg.click('.listen'); wait(pg)
     check('Listen includes today and tomorrow events', 'Сьогодні: Син приїде о 15:00.' in spoken(pg)[0] and 'Завтра: Лікар.' in spoken(pg)[0])
-    pg.click('.evb'); pg.on('dialog', lambda dg: dg.accept()); pg.click('.evi .del >> nth=0'); wait(pg)
+    pg.click('.evb'); pg.click('.evi .del >> nth=0'); pg.click('#stYes'); wait(pg)
     check('event deleted', pg.locator('.evi').count() == 1)
     pg.context.close()
 
     # ===== 9. Настройки =====
     pg = mk(b, errors=errors)
     pg.click('#setBtn'); wait(pg)
-    check('11 setting groups, one open', pg.locator('#sett .sg').count() == 11 and pg.locator('#sett .sg.open').count() == 1)
-    pg.click('#sett .sg[data-g="sos"] .sgh'); wait(pg)
-    pg.click('#setSosN0'); pg.keyboard.type('Оля');
-    pg.evaluate("document.querySelector('#sett .sg[data-g=card] .sgh').scrollIntoView({block:'center'})"); wait(pg, 100)
-    check('field still focused before the tap', pg.evaluate("document.activeElement.id") == 'setSosN0')
-    box = pg.locator('#sett .sg[data-g="card"] .sgh').bounding_box()
-    pg.mouse.click(box['x'] + 30, box['y'] + 15); wait(pg)
-    check('first tap on another group after typing works', pg.locator('#sett .sg[data-g="card"].open').count() == 1)
-    check('typed name saved without closing', ST(pg)['sos'][0]['n'] == 'Оля')
-    pg.click('#sett .sg[data-g="conv"] .sgh'); pg.uncheck('#setFlip'); wait(pg)
-    check('checkbox saved at once, window stays', ST(pg)['flip'] is False and pg.locator('#sett').count() == 1 and pg.locator('#sett .sg[data-g="conv"].open').count() == 1)
-    check('summary of the group updates', 'вимк' in pg.inner_text('#sett .sg[data-g="conv"] .sgh .s'))
-    pg.click('#sett .sg[data-g="main"] .sgh'); pg.select_option('#setTheme', 'light'); wait(pg)
+    check('7 setting groups, all closed', pg.locator('#sett .st-gr').count() == 7 and pg.locator('#sett .st-sub').count() == 0)
+    pg.click('.st-gr[data-g=kin]'); pg.click('.st-gr[data-g=vo]'); wait(pg); check('one group open at a time', pg.locator('#sett .st-sub').count() == 1 and pg.locator('.st-sub [data-p]').count() == 2)
+    pg.click('.st-gr[data-g=kin]'); pg.click('[data-p=sos]'); wait(pg)
+    pg.click('#setSosN0'); pg.keyboard.type('Оля')
+    pg.click('#stClose'); wait(pg)
+    check('«✕ Закрити» on a page → the list; typed name saved', pg.locator('.st-gr').count() == 7 and ST(pg)['sos'][0]['n'] == 'Оля')
+    pg.click('.st-gr[data-g=tools]'); pg.click('[data-p=conv]'); pg.uncheck('#setFlip'); wait(pg)
+    check('checkbox saved at once, page stays', ST(pg)['flip'] is False and pg.locator('#setFlip').count() == 1)
+    pg.evaluate("history.back()"); wait(pg, 250); check('system Back: page → list', pg.locator('.st-gr').count() == 7)
+    pg.click('.st-gr[data-g=scr]'); pg.click('[data-p=view]'); pg.click('#stTheme [data-v=light]'); wait(pg)
     check('theme light at once', pg.evaluate("document.documentElement.dataset.theme") == 'light')
-    pg.select_option('#setTheme', 'dark'); pg.select_option('#setUi', 'en'); wait(pg)
-    check('menu language en, phrases stay uk', 'Settings' in pg.inner_text('#sett h2') and pg.evaluate("lang") == 'uk')
-    pg.click('#sett .x'); wait(pg)
+    pg.click('#stTheme [data-v=dark]'); pg.click('#stLang [data-v=en]'); wait(pg)
+    check('menu language en, phrases stay uk', 'Look' in pg.inner_text('#sett h2') and pg.evaluate("lang") == 'uk')
+    pg.click('#stClose'); pg.click('#stClose'); wait(pg); check('two closes: settings gone', pg.locator('#sett').count() == 0)
     check('tiles labelled in the menu language', 'Conversation' in pg.inner_text('#main'))
     pg.click('.tile.t-conv'); wait(pg)
     check('quick replies in the phrase language', pg.inner_text('.qs .q >> nth=0') == 'Повторіть, будь ласка' and 'Listen' in pg.inner_text('#cvLis'))
-    pg.click('#setBtn'); pg.click('#sett .sg[data-g="main"] .sgh'); pg.select_option('#setLang', 'ru'); wait(pg)
+    pg.click('#setBtn'); pg.evaluate("SETT.show('plang')"); pg.click('#setLang [data-v=ru]'); wait(pg)
     check('phrase language ru from settings', pg.evaluate("localStorage.getItem('ss.lang')") == 'ru')
-    pg.on('dialog', lambda dg: dg.accept())
-    pg.select_option('#setProfile', 'mute'); wait(pg)
+    pg.evaluate("SETT.show('who')"); pg.click('#setProfile [data-v=deaf]'); pg.click('#stNo'); wait(pg); check('profile without consent keeps my settings', ST(pg)['profile'] == 'deaf' and ST(pg)['cvStart'] == 'none')
+    pg.click('#setProfile [data-v=mute]'); pg.click('#stYes'); wait(pg)
     s = ST(pg); check('profile change with consent applies its values', s['profile'] == 'mute' and s['cvKb'] is True and s['tiles']['yn'] == 1)
-    pg.select_option('#setHome', 'conv'); pg.click('#sett .x'); wait(pg)
+    pg.evaluate("SETT.show('home')"); pg.select_option('#setHome', 'conv'); pg.evaluate("closeSett()"); wait(pg)
     check('home «conversation at once»: tabs', pg.locator('#tabs').is_visible() and pg.locator('#tabs button').count() == 5)
     pg.click('#tabs button.tb-home'); wait(pg); check('«▦ More» shows the tiles', pg.locator('.tile').count() >= 3)
     pg.context.close()
@@ -324,7 +323,7 @@ with sync_playwright() as p:
     check('tap sound: click on a tile', pg.evaluate("__osc.length") == 1 and len(pg.evaluate("__vib")) >= 1)
     pg.click('#cvLis'); n = pg.evaluate("__osc.length"); pg.click('.cvc .sb'); wait(pg)
     check('no click while the mic listens', pg.evaluate("__osc.length") == n)
-    pg.click('#setBtn'); n = pg.evaluate("__osc.length"); pg.click('#sett .sg[data-g="touch"] .sgh'); wait(pg)
+    pg.click('#setBtn'); n = pg.evaluate("__osc.length"); pg.evaluate("SETT.show('touch')"); wait(pg)
     check('settings buttons do not click', pg.evaluate("__osc.length") == n)
     pg.context.close()
     pg = mk(b, settings={'selMode': 'hold'}, errors=errors)
@@ -340,21 +339,21 @@ with sync_playwright() as p:
 
     # ===== 10. Копия данных, «О приложении», справка =====
     pg = mk(b, ls={'ss.myph.uk': json.dumps(['Моя фраза'])}, errors=errors)
-    pg.click('#setBtn'); pg.click('#sett .sg[data-g="data"] .sgh')
+    pg.click('#setBtn'); pg.evaluate("SETT.show('copy')")
     with pg.expect_download() as d: pg.click('#bSave')
     bk = json.load(open(d.value.path(), encoding='utf-8'))
     check('backup: app seesay, all ss. keys', bk['app'] == 'seesay' and 'ss.myph.uk' in bk['data'] and 'ss.settings' in bk['data'])
     pg.evaluate("localStorage.removeItem('ss.myph.uk')")
     pth = os.path.join(OUT, 'bk.json'); json.dump(bk, open(pth, 'w', encoding='utf-8'))
-    pg.set_input_files('#bFile', pth); wait(pg, 300)
+    load(pg, pth); pg.click('#stYes'); wait(pg, 300)
     check('backup loaded back', pg.evaluate("localStorage.getItem('ss.myph.uk')") == json.dumps(['Моя фраза']))
     bad = os.path.join(OUT, 'bad.json'); json.dump({'app': 'govorim', 'data': {}}, open(bad, 'w'))
-    pg.set_input_files('#bFile', bad); wait(pg, 300)
+    load(pg, bad)
     check('foreign backup refused', 'не копія' in pg.inner_text('.toast'))
-    pg.click('#sett .sg[data-g="about"] .sgh'); wait(pg)
-    ab = pg.inner_text('#aboutBox')
-    check('About: version, links, licence, browser line', f'Версія застосунку: {VER}' in ab and pg.locator('#aboutBox a[href="https://github.com/bispalov/SeeSay"]').count() == 1 and 'MIT' in ab and 'розпізнавання мовлення ✔' in ab)
-    pg.click('#sett .x')
+    pg.evaluate("SETT.show('about')"); wait(pg)
+    ab = pg.inner_text('#sett')
+    check('About: version, links, licence, browser line', f'Версія {VER}' in ab and pg.locator('#sett a[href="https://github.com/bispalov/SeeSay"]').count() == 1 and 'MIT' in ab and 'розпізнавання мовлення ✔' in ab)
+    pg.evaluate("closeSett()")
     for L in ('uk', 'ru', 'en'):
         check(f'help {L}: items = HELP_KEYS', pg.evaluate(f"HELP['{L}'].length===HELP_KEYS.length"))
     pg.click('#helpBtn'); wait(pg)
@@ -428,8 +427,8 @@ with sync_playwright() as p:
         ('yn', "writeClose();ynOpen()"), ('pain', "ynTab='pain';ynDraw()"), ('sos', "closeEl('#yn');sosOpen()"),
         ('card', "sosClose();settings.card.theme='app';cardOpen()"), ('today', "closeEl('#card');go('today')"), ('ev', "go('ev')"),
         ('hist', "go('home');histOpen()"), ('help', "closeEl('#hist');drawHelp(null);document.querySelectorAll('#help details').forEach(d=>d.open=true)"),
-        ('setup', "closeHelp();setupOpen();SU.step=2;setupDraw()"), ('setup3', "SU.step=3;setupDraw()"),
-    ] + [(f'sett_{g}', f"closeEl('#setup');settOpen('{g}')") for g in ['main', 'home', 'conv', 'snd', 'say', 'sos', 'card', 'touch', 'data', 'about']] + [
+        ('setup', "closeHelp();setupOpen();document.querySelector('#suNext').click();document.querySelector('#suNext').click()"), ('setup3', "document.querySelector('#suNext').click()"),
+    ] + [(f'sett_{g}', f"closeEl('#setup');settOpen('{g}')") for g in ['', 'who', 'plang', 'conv', 'snd', 'mag', 'sos', 'card', 'say', 'freq', 'touch', 'view', 'home', 'copy', 'tour', 'about']] + [
         ('brw', "closeSett();brwShow({android:true,chrome:false},['sr','tts'],'sr,tts')")]
     for W, H in SIZES:
         for L in ('uk', 'ru', 'en'):

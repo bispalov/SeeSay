@@ -55,8 +55,8 @@ with sync_playwright() as p:
     # копия данных не переносит отметку о загрузке
     pg.evaluate("()=>{const o=URL.createObjectURL.bind(URL);URL.createObjectURL=x=>{window.__b=x;return o(x)}}"); pg.evaluate('backupSave()'); wait(pg)
     check('backup has no «downloaded» mark', pg.evaluate("__b.text().then(t=>!('ss.ocr' in JSON.parse(t).data)&&'ss.settings' in JSON.parse(t).data)") and pg.evaluate("!!localStorage.getItem('ss.ocr')"))
-    pg.evaluate("window.confirm=()=>true;settOpen('data')"); wait(pg); pg.click('#ocrDel'); wait(pg, 400)
-    check('⚙️ → Data: delete the reading data', pg.locator('#ocrDel').count() == 0 and pg.evaluate("JSON.parse(localStorage.getItem('ss.ocr')).core") is False)
+    pg.evaluate("settOpen('mag')"); wait(pg); pg.click('#ocrDel'); pg.click('#stYes'); wait(pg, 400)
+    check('⚙️ → Magnifier: delete the reading data', pg.locator('#ocrDel').count() == 0 and pg.evaluate("JSON.parse(localStorage.getItem('ss.ocr')).core") is False)
     pg.context.close()
     # рамка на части кадра
     pg = opened(b, ls=HAVE, settings={'magZ': 1, 'ocrAuto': False}); pg.click('.mgf'); wait(pg); pg.click('#magOcr'); wait(pg)
@@ -78,8 +78,8 @@ with sync_playwright() as p:
     pg.evaluate("window.__camDeny=true;go('home');go('mag')"); wait(pg, 300); pg.evaluate("window.__camDeny=false;document.dispatchEvent(new Event('visibilitychange'))"); wait(pg, 500); check('… allowed in the phone settings, back to the app → works', pg.evaluate("!!CAM.st&&!CAM.err")); pg.context.close()
     # настройки
     pg = opened(b); pg.click('#setBtn'); wait(pg, 300)
-    check('⚙️ from the magnifier opens «Лупа»', pg.locator('#sett .sg.open[data-g=mag]').count() == 1 and pg.evaluate("[...document.querySelector('#setMagCam').options].map(o=>o.value).join()") == ',main,macro')
-    pg.check('#setMagMF'); pg.uncheck('#setMagTap'); pg.select_option('#setMagCam', 'macro'); pg.uncheck('#setOcrSel'); pg.evaluate("history.back()"); wait(pg, 700)
+    check('⚙️ from the magnifier opens «Лупа»', pg.locator('#sett .st-b[data-p=mag]').count() == 1 and pg.evaluate("[...document.querySelector('#setMagCam').options].map(o=>o.value).join()") == ',main,macro')
+    pg.check('#setMagMF'); pg.uncheck('#setMagTap'); pg.select_option('#setMagCam', 'macro'); pg.uncheck('#setOcrSel'); pg.evaluate("history.back()"); wait(pg, 250); pg.evaluate("history.back()"); wait(pg, 700)
     check('chosen camera unavailable → the main one, no error', pg.evaluate("__camQ.some(v=>v.deviceId&&v.deviceId.exact==='macro')&&!!CAM.st&&!CAM.err"))
     pg.evaluate("window.__camC=[];const r=document.querySelector('#magFocus input');r.value=.1;r.dispatchEvent(new Event('input'))")
     check('manual focus slider', pg.evaluate("__camC.some(c=>c.focusMode==='manual'&&Math.abs(c.focusDistance-.1)<.011)"))

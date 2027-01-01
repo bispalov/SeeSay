@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.click('#helpBtn'); wait(pg)
     check('help on the screen: magnifier', pg.evaluate("[...document.querySelectorAll('#help details.hi')].map(d=>d.dataset.k).join()") == 'mag' and 'катаракті' in pg.inner_text('#help'))
     check('help: same length in all languages, item after «Today»', pg.evaluate("['uk','ru','en'].every(L=>HELP[L].length===HELP_KEYS.length)&&HELP_KEYS.indexOf('mag')===HELP_KEYS.indexOf('today')+1&&HELP.ru[HELP_KEYS.indexOf('mag')][0].startsWith('🔍')"))
-    for L in ('ru', 'en'): check(f'{L}: strings and tour', pg.evaluate(f"['t_mag','d_mag','g_mag'].every(k=>S['{L}'][k])&&S['{L}'].d_mag!==S.uk.d_mag&&S['{L}'].tr.mag.length===4"))
+    for L in ('ru', 'en'): check(f'{L}: strings and tour', pg.evaluate(f"['t_mag','d_mag'].every(k=>S['{L}'][k])&&S['{L}'].d_mag!==S.uk.d_mag&&S['{L}'].tr.mag.length===4"))
     check('version ≥ 14, index.html ≤ 300 KB', pg.evaluate("APP_VERSION") >= 14 and len(SRC.encode('utf-8')) <= 300 * 1024)
     pg.context.close()
 

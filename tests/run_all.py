@@ -1,10 +1,12 @@
-# Прогон всех тестов SeeSay по очереди: python3 SeeSay/tests/run_all.py [--url=http://…/SeeSay/]
+# Прогон всех тестов SeeSay (четыре одновременно): python3 SeeSay/tests/run_all.py [--url=http://…/SeeSay/]
 # Каждый тест печатает «N / M passed»; здесь — сводка и строки FAIL упавших тестов.
 import glob, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 T = os.path.dirname(os.path.abspath(__file__))
 total = ok = 0; bad = []
-for f in sorted(glob.glob(os.path.join(T, 'test_*.py')), key=lambda p: (0 if 'test_v' in p else 1, p)):
-    r = subprocess.run([sys.executable, f] + sys.argv[1:], capture_output=True, text=True)
+files = sorted(glob.glob(os.path.join(T, 'test_*.py')), key=lambda p: (0 if 'test_v' in p else 1, p))
+run = lambda f: subprocess.run([sys.executable, f] + sys.argv[1:], capture_output=True, text=True)
+for f, r in zip(files, ThreadPoolExecutor(4).map(run, files)):
     m = re.findall(r'(\d+) / (\d+) passed', r.stdout)
     p, n = map(int, m[-1]) if m else (0, 0)
     good = n > 0 and p == n and 'Traceback' not in r.stderr

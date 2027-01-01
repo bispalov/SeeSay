@@ -44,10 +44,10 @@ with sync_playwright() as p:
     check('sound → «✔ Sample 1 recorded», steps ✔●○, «Sample 2 of 3»', until(pg, "SND.rec.samples.length===1") and pg.evaluate(DOTS) == 'oc-' and '✔ Зразок 1 записано' in pg.inner_text('.srec') and 'Зразок 2 з 3' in pg.inner_text('.srec') and 'recing' not in pg.get_attribute('.srec', 'class'))
     check('alert never shown during recording', pg.locator('#alert').count() == 0)
     # Скасувати с образцом → вопрос; «нет» — остаёмся
-    pg.once('dialog', lambda d: d.dismiss()); pg.click('.srec .x'); wait(pg)
+    pg.click('.srec .x'); pg.click('#stNo'); wait(pg)
     check('Cancel with 1 sample → question; «no» keeps the recording', pg.evaluate("!!SND.rec&&SND.rec.samples.length===1"))
     # Назад с образцом → вопрос; «да» — выход, прослушивание выключается (было выключено)
-    pg.once('dialog', lambda d: d.accept()); pg.evaluate("history.back()"); wait(pg, 300)
+    pg.evaluate("history.back()"); pg.click('#stYes'); wait(pg, 300)
     check('Back with a sample → question; «yes» leaves the wizard, stays on the Sounds screen', pg.evaluate("!SND.rec") and pg.evaluate("scr") == 'snd' and pg.locator('#sndBtn').count() == 1)
     check('listening was off before → off again, microphone released', pg.evaluate("!SND.on&&!SND.stream") and pg.locator('#micDot').is_hidden())
     # Полная запись при выключенном прослушивании

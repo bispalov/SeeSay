@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'www');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 // Новий файл сайту — додайте і сюди, і в paths у .github/workflows/android.yml
-for (const f of ['index.html', 'tools.js', 'mag.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'lex', 'ocr'])
+for (const f of ['index.html', 'tools.js', 'mag.js', 'sett.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'lex', 'ocr'])
   fs.cpSync(path.join(ROOT, f), path.join(OUT, f), { recursive: true });
 // Збірка Android знімає «.gz» з файлів в assets — кладемо мови вже розпакованими (mag.js: gzip:false в APK)
 const zlib = require('zlib'), LD = path.join(OUT, 'ocr', 'lang');
