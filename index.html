@@ -23,7 +23,7 @@
    выделение рамкой и цветом текста — без ярких светлых заливок под текстом (катаракта; аудит tests/audit_dark.js). */
 :root{--ink:#EEF2F5;--bg:#12181F;--card:#1E293B;--card2:#16202C;--navy:#1E3A8A;--acc:#3B82F6;--line:#334155;--hi:#F2B705;--hit:#FFE27A;--ok:#9BE7BC;--okbg:#0E2A1B;--no:#FFB4AB;--nobg:#3A1210;--mute:#A8B3BF;--kh:46px}
 [data-theme="dark"]{color-scheme:dark}
-[data-theme="light"]{color-scheme:light;--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--okbg:#E3F6EA;--no:#9B1C13;--nobg:#FDE7E4;--mute:#4B5866}
+[data-theme="light"]{color-scheme:light;--ink:#0B0F13;--bg:#D1CBBD;--card:#E5E0D4;--card2:#DAD4C7;--navy:#16384F;--acc:#2563EB;--line:#746D5E;--hi:#7E5300;--hit:#4A3000;--ok:#06401F;--okbg:#CDDAC6;--no:#6E0D05;--nobg:#EACDC4;--mute:#2E3439}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{touch-action:pan-x pan-y}/* v21: без масштабирования двумя пальцами и двойным касанием — интерфейс не «ломается» случайно */
 .nozoom,.nozoom *{touch-action:pan-x pan-y!important}/* v22: и на каждом элементе — у кнопок manipulation разрешал щипок, в областях с прокруткой ограничение предков не действует */
@@ -240,7 +240,7 @@ textarea.kbf{resize:none;user-select:text;font-weight:600}
 .dcal .w{color:var(--mute);font-size:calc(clamp(12px,3.6vw,16px)*var(--ts,1))!important}
 .dcal .w.now{color:var(--hit);text-decoration:underline}
 .dcal .we{color:#F49AC2}
-.dcal .today{border-color:var(--hi)!important;color:var(--hit)}
+.dcal .today{display:block;text-align:center;margin:0;border-color:var(--hi)!important;color:var(--hit)}
 .dcal .ev{position:relative}
 .dcal .ev::after{content:"";position:absolute;left:50%;bottom:1px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#5AB8F0}
 .evf{display:flex;flex-direction:column;gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
@@ -353,6 +353,9 @@ main input[type=range]{width:100%;min-height:40px}
 .toast{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99;background:#151C24;color:#EEF2F5;border:2px solid #F2B705;border-radius:14px;padding:10px;font-size:calc(17px*var(--ts,1));text-align:center}
 @media (max-width:340px){.nar{display:none}header button{min-width:44px;min-height:44px;font-size:20px;padding:2px 4px}header h1{white-space:nowrap;overflow:hidden}header h1 .tt{white-space:nowrap}header h1 .te{display:none}header h1 .logo{width:36px;height:36px}.kbsay{min-width:64px}}
 @media (min-width:700px){main{padding:14px 20px}.tile{min-height:150px}}
+/* Светлая тема (песочная): цвета, которые подбирались для тёмной */
+[data-theme="light"] .dcal .we{color:#7A1747}[data-theme="light"] .dcal .ev::after{background:#1B5AA8}[data-theme="light"] #card.app .cdh{color:var(--no)}
+[data-theme="light"] #alert .an{color:var(--ink)}[data-theme="light"] .clt,[data-theme="light"] .hrear{color:var(--hit)}[data-theme="light"] .sdots .d.cur{color:var(--hit)}
 </style>
 <script src="help.js" defer></script>
 </head>
@@ -363,7 +366,7 @@ main input[type=range]{width:100%;min-height:40px}
 <nav id="tabs" hidden></nav>
 <script>
 'use strict';
-const APP_VERSION = 32;
+const APP_VERSION = 33;
 const APP_AUTHOR_GH = 'bispalov';
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
