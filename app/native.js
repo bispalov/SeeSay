@@ -9,7 +9,7 @@
   // ---- налаштування застосунку ----
   const CFG = {
     name: 'SeeSay', repo: 'SeeSay',
-    lang: () => { const s = JSON.parse(localStorage.getItem('ss.settings') || '{}'); return s.uiLang && s.uiLang !== 'auto' ? s.uiLang : localStorage.getItem('ss.lang') },
+    lang: () => uiL(),   // мова меню з index.html: у сховищі її може не бути (мову взято з телефона)
     back: () => appBack()
   };
   const reg = n => (C.registerPlugin ? C.registerPlugin(n) : C.Plugins[n]);
