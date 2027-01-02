@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_listen">Разговор</string>
+    <string name="widget_listen_desc">Одно нажатие: приложение открывается на «Разговоре» и сразу показывает речь собеседника текстом</string>
+    <string name="widget_listen_small">Разговор (малый)</string>
+    <string name="widget_listen_wide">Разговор (широкий)</string>
+</resources>

@@ -354,7 +354,7 @@ main input[type=range]{width:100%;min-height:40px}
 <script src="sett.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 36;
+const APP_VERSION = 37;
 /* Строки: язык фраз (u — то, что говорится и показывается собеседнику) и язык меню (uh — кнопки, настройки, справка).
    Как в Govorim v58: языки выбираются отдельно, в одном экране не смешиваются. */
 const S={
@@ -605,7 +605,7 @@ const NEW_T={pain:['mute','both','simple'],call:['mute','both','simple'],subs:['
 const TOOL_SCR=['conv','amp','snd','say','freq','today','cards','pain','subs','hear','mag'];
 const TOOL_C={conv:'#3B82F6',amp:'#F49AC2',snd:'#B983FF',freq:'#2BB3A0',say:'#3FB950',yn:'#F2B705',card:'#E5484D',today:'#5AB8F0',sos:'#E5484D',pain:'#FF8A4C',call:'#F2B705',subs:'#5B8DEF',hear:'#C38BF7',mag:'#9AD15B'};
 const RATES=[0.6,0.75,0.9,1.1],AMP_P_KEYS=['voice','tv','quiet'];
-const DEF={uiLang:'auto',profile:null,home:'tools',theme:'dark',
+const DEF={widgetLook:'dark',uiLang:'auto',profile:null,home:'tools',theme:'dark',
   tiles:{conv:1,amp:0,snd:0,say:1,freq:1,yn:1,card:1,today:1,sos:0,pain:0,call:0,subs:0,hear:0,mag:0},order:TOOLS.slice(),star:{},subsSize:2,subsTv:false,ampEq:null,ampEqOn:false,magC:0,magZ:2,magTorch:false,magFs:false,magCam:'',magMF:false,magTapFr:true,ocrLang:'auto',ocrPrep:true,ocrAuto:true,ocrSel:true,ocrFs:28,size:'m',txt:'m',strip:true,resume:true,
   flip:true,cvStart:'none',wrFlip:false,meBtn:true,cvKb:false,subSize:2,topSize:2,hist:50,clipAuto:false,
   rate:2,voices:{},autoBig:false,freqKeep:100,freqShow:20,freqSort:'n',freqStrip:true,voiceHint:false,saidSize:1,
@@ -661,10 +661,27 @@ function loadSettings(){
   // v3: размер клавиатуры — 3 ступени (0 мелкий, 1 обычный, 2 крупный); прежний флажок kbSmall → 0
   if(![0,1,2].includes(s&&s.kbSize))o.kbSize=s&&s.kbSmall?0:1;delete o.kbSmall;
   if(!o.voices||typeof o.voices!=='object')o.voices={};
+  if(!['dark','blue','light'].includes(o.widgetLook))o.widgetLook='dark';
   return o;
 }
 let settings=loadSettings();
-const saveSettings=()=>sv('ss.settings',settings);
+const saveSettings=()=>{const ok=sv('ss.settings',settings);quickSync();return ok};
+// APK: язык меню и вид виджета «Разговор» (QuickConf.java): localStorage он не видит
+function quickSync(){
+  if(!window.NATIVE)return;const c={ui:uiL(),look:settings.widgetLook},j=JSON.stringify(c);if(j===quickSync.last)return;quickSync.last=j;
+  NATIVE.plugin.quickConf(c).catch(()=>{quickSync.last=''});
+}
+// APK: нажали виджет «Разговор» — сразу «Разговор» с включённым микрофоном, даже если при входе выбрано «переписка» или «ничего». 🆘 и звонок не перекрываем
+async function widgetOpen(){
+  if(!window.NATIVE)return;let o='';try{o=(await NATIVE.plugin.takeOpen()).open}catch(_){}
+  if(o!=='conv')return;
+  if(SETT.wizOn){SU.open='conv';return}   // первая настройка: «Разговор» откроется после неё
+  if($('#sos')||$('#callov'))return;
+  for(let n=0;n<15&&$('#scard,#brw,#alert,#night,#help,#sett,#bigShow,#write,#hist,#said,#card,#yn');n++)appBack();
+  tourEnd();if(scr!=='conv')go('conv');
+  if($('#write')&&navigator.onLine!==false)writeClose();
+  if(CV.on&&CV.paused)cvMe();else if(!CV.on)cvStart();
+}
 let lang=(()=>{const l=localStorage.getItem('ss.lang');if(LANGS.includes(l))return l;const n=(navigator.language||'').slice(0,2);return n==='ru'?'ru':n==='en'?'en':'uk'})();
 const uiL=()=>LANGS.includes(settings.uiLang)?settings.uiLang:lang;
 const u=k=>{const v=S[lang][k];return v!==undefined?v:S.uk[k]};      // язык фраз — для собеседника и озвучки
@@ -2002,13 +2019,13 @@ function drawTileEdit(m){
 <script>
 'use strict';/* ======================= ⚙️ Настройки: вид и общие страницы — в sett.js, здесь — только пункты SeeSay ======================= */
 const ST={
-uk:{tools:'Інструменти',kin:'Близькі й картка',vo:'Голос і фрази',convS:'Мікрофон, розмір субтитрів, історія',sndS:'Які звуки помічати і як повідомляти',magS:'Камера, читання тексту вголос',call:'Дзвінок і повідомлення',noNum:'Номери поки не вказані',cardS:'Ім’я, ліки, алергія',voS:'Який голос, швидкість, перевірка',fq:'Часті фрази',fqS:'Скільки запам’ятовувати й показувати',tch:'Натискання',tchS:'Дотик або утримання, вібрація, звук',
+uk:{wg:'Кнопка на головному екрані телефона',wgN:'Одне натискання на віджет — і застосунок відкривається одразу на «Розмові»: мікрофон увімкнено, мовлення співрозмовника видно текстом.',wgLook:'Вигляд віджета',wgL:['Темний','Синій','Світлий'],wgAdd:'Додати віджет',wgS:['➕ Малий: лише значок','➕ Середній: значок і підпис','➕ Широкий: значок і підпис поруч'],wgH:'Якщо запитання не з’явилося: утримуйте палець на порожньому місці головного екрана → «Віджети» → «Бачу і кажу».',tools:'Інструменти',kin:'Близькі й картка',vo:'Голос і фрази',convS:'Мікрофон, розмір субтитрів, історія',sndS:'Які звуки помічати і як повідомляти',magS:'Камера, читання тексту вголос',call:'Дзвінок і повідомлення',noNum:'Номери поки не вказані',cardS:'Ім’я, ліки, алергія',voS:'Який голос, швидкість, перевірка',fq:'Часті фрази',fqS:'Скільки запам’ятовувати й показувати',tch:'Натискання',tchS:'Дотик або утримання, вібрація, звук',
   plN:'Цією мовою телефон озвучує фрази й розпізнає мовлення. Мова меню: Екран → Вигляд.',res:'Відкривати там, де закінчили',resN:'Під час запуску',sg:['Гучні звуки','Свої звуки','Як повідомляти','Коли слухати'],smin:'Звук триває не менше',svib:'Вібрація',svibN:'Свій ритм для кожного звуку',imp:'З інших застосунків',loadQ:'Замінити все даними з файлу?',
   who:'Прості інструменти на щодень для людей, які погано чують або не можуть говорити, та для їхніх близьких.',warn:'Це не медичний виріб і не слуховий апарат. Перевірка слуху не замінює обстеження в лікаря.'},
-ru:{tools:'Инструменты',kin:'Близкие и карточка',vo:'Голос и фразы',convS:'Микрофон, размер субтитров, история',sndS:'Какие звуки замечать и как сообщать',magS:'Камера, чтение текста вслух',call:'Звонок и сообщение',noNum:'Номера пока не указаны',cardS:'Имя, лекарства, аллергия',voS:'Какой голос, скорость, проверка',fq:'Частые фразы',fqS:'Сколько запоминать и показывать',tch:'Нажатия',tchS:'Касание или удержание, вибрация, звук',
+ru:{wg:'Кнопка на главном экране телефона',wgN:'Одно нажатие на виджет — и приложение открывается сразу на «Разговоре»: микрофон включён, речь собеседника видна текстом.',wgLook:'Вид виджета',wgL:['Тёмный','Синий','Светлый'],wgAdd:'Добавить виджет',wgS:['➕ Малый: только значок','➕ Средний: значок и подпись','➕ Широкий: значок и подпись рядом'],wgH:'Если вопрос не появился: удерживайте палец на пустом месте главного экрана → «Виджеты» → «Бачу і кажу».',tools:'Инструменты',kin:'Близкие и карточка',vo:'Голос и фразы',convS:'Микрофон, размер субтитров, история',sndS:'Какие звуки замечать и как сообщать',magS:'Камера, чтение текста вслух',call:'Звонок и сообщение',noNum:'Номера пока не указаны',cardS:'Имя, лекарства, аллергия',voS:'Какой голос, скорость, проверка',fq:'Частые фразы',fqS:'Сколько запоминать и показывать',tch:'Нажатия',tchS:'Касание или удержание, вибрация, звук',
   plN:'На этом языке телефон озвучивает фразы и распознаёт речь. Язык меню: Экран → Вид.',res:'Открывать там, где закончили',resN:'При запуске',sg:['Громкие звуки','Свои звуки','Как сообщать','Когда слушать'],smin:'Звук длится не меньше',svib:'Вибрация',svibN:'Свой ритм для каждого звука',imp:'Из других приложений',loadQ:'Заменить всё данными из файла?',
   who:'Простые инструменты на каждый день для людей, которые плохо слышат или не могут говорить, и для их близких.',warn:'Это не медицинское изделие и не слуховой аппарат. Проверка слуха не заменяет обследование у врача.'},
-en:{tools:'Tools',kin:'Loved ones and card',vo:'Voice and phrases',convS:'Microphone, caption size, history',sndS:'Which sounds to notice and how to tell you',magS:'Camera, reading text aloud',call:'Call and message',noNum:'No numbers yet',cardS:'Name, medicines, allergy',voS:'Which voice, speed, test',fq:'Frequent phrases',fqS:'How many to remember and show',tch:'Pressing',tchS:'Tap or hold, vibration, sound',
+en:{wg:'Button on the phone’s home screen',wgN:'One tap on the widget opens the app right on Conversation: the microphone is on and the other person’s speech appears as text.',wgLook:'Widget look',wgL:['Dark','Blue','Light'],wgAdd:'Add the widget',wgS:['➕ Small: icon only','➕ Medium: icon and label','➕ Wide: icon beside the label'],wgH:'If no question appeared: hold your finger on an empty spot of the home screen → “Widgets” → “Бачу і кажу”.',tools:'Tools',kin:'Loved ones and card',vo:'Voice and phrases',convS:'Microphone, caption size, history',sndS:'Which sounds to notice and how to tell you',magS:'Camera, reading text aloud',call:'Call and message',noNum:'No numbers yet',cardS:'Name, medicines, allergy',voS:'Which voice, speed, test',fq:'Frequent phrases',fqS:'How many to remember and show',tch:'Pressing',tchS:'Tap or hold, vibration, sound',
   plN:'The phone speaks phrases and recognises speech in this language. Menu language: Screen → Look.',res:'Open where you stopped',resN:'At start',sg:['Loud sounds','Your own sounds','How to tell you','When to listen'],smin:'The sound lasts at least',svib:'Vibration',svibN:'Its own rhythm for each sound',imp:'From other apps',loadQ:'Replace everything with the data from the file?',
   who:'Simple everyday tools for people who are hard of hearing or cannot speak, and for their loved ones.',warn:'This is not a medical device and not a hearing aid. The hearing check does not replace an examination by a doctor.'}};
 // Строка заголовка окна: значок (на узком экране скрыт), название, справа «✕ Закрыть»
@@ -2043,6 +2060,11 @@ const SB={
     F.sel(b,'setHist',uh('s_hist'),[[0,uh('h_0')],[50,uh('h_50')],[200,uh('h_200')]],()=>+settings.hist||0,v=>{settings.hist=+v;if(!+v){try{localStorage.removeItem('ss.conv')}catch(_){}}changed()});
     const c=F.chk(b,'setClipAuto',uh('s_clipauto'),()=>settings.clipAuto,v=>{settings.clipAuto=v;changed();
       if(v&&navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{const x=clipClean(t);if(x)try{localStorage.setItem('ss.clipLast',clipHash(x))}catch(_){}}).catch(()=>{})});
+      if(window.NATIVE){const s=ST[uiL()];   // віджет Android
+        F.grp(b,s.wg);F.note(b,s.wgN);
+        F.grp(b,s.wgLook);b.append(SETT.seg(['dark','blue','light'].map((k,i)=>[k,s.wgL[i]]),()=>settings.widgetLook,v=>{settings.widgetLook=v;saveSettings()},'setWidgetLook'));
+        F.grp(b,s.wgAdd);['small','medium','wide'].forEach((size,i)=>F.btn(b,'widgetAdd_'+size,s.wgS[i],()=>{quickSync();NATIVE.plugin.widgetPin({size}).catch(()=>{});hp.textContent=s.wgH;hp.hidden=false}));const hp=h('p','st-n','');hp.id='widgetNote';hp.hidden=true;b.append(hp);
+      }
   },
   snd(b){
     const sec=uh('sec'),S=ST[uiL()];
@@ -2145,6 +2167,7 @@ function setLang(nl){
   draftLoad();tyModelC=null;lexLoad(nl);KB.say.undo=KB.conv.undo=null;
   if(CV.rec){cvStopRec();if(CV.on&&!CV.paused)cvRun()}
   render();brwCheck();
+  quickSync();
 }
 /* 💾 Копия данных: все ключи ss. (app:'seesay') */
 async function backupSave(){
@@ -2257,6 +2280,7 @@ applyTheme();draftLoad();lexLoad(lang);drawIab();
   if(open)try{history.replaceState(null,'',location.pathname)}catch(_){}
   if(!settings.profile){scr='home';render();setupOpen(open)}
   else{startScreen(open);setTimeout(brwCheck,400)}
+  quickSync();widgetOpen();
 })();
 addEventListener('resize',()=>{const s=$('#main .kbw');if(s){const T=scr==='conv'?KB.conv:KB.say;kbRefresh(T)}document.querySelectorAll('.kbw').forEach(w=>kbLetters(w,'.k'));if(scr==='today')dayFit()});
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_listen">Conversation</string>
+    <string name="widget_listen_desc">One tap: the app opens on Conversation and shows the other person’s speech as text at once</string>
+    <string name="widget_listen_small">Conversation (small)</string>
+    <string name="widget_listen_wide">Conversation (wide)</string>
+</resources>

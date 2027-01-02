@@ -4,4 +4,10 @@
     <string name="title_activity_main">Бачу і кажу</string>
     <string name="package_name">io.github.bispalov.seesay</string>
     <string name="custom_url_scheme">io.github.bispalov.seesay</string>
+    <!-- Назва віджета у списку віджетів телефона (мова телефона); підпис на самому віджеті — мовою меню -->
+    <string name="widget_listen">Розмова</string>
+    <string name="widget_listen_desc">Одне натискання: застосунок відкривається на «Розмові» й одразу показує мовлення співрозмовника текстом</string>
+    <string name="widget_listen_small">Розмова (малий)</string>
+    <string name="widget_listen_wide">Розмова (широкий)</string>
 </resources>
+

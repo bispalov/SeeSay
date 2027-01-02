@@ -1,8 +1,10 @@
 package io.github.bispalov.seesay;
 
 import android.Manifest;
+import android.appwidget.AppWidgetManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -58,6 +60,7 @@ import java.util.ArrayList;
  *  getInfo      — версія APK (versionCode = номер релізу vN), чи є в телефоні розпізнавання;
  *  saveFile     — зберегти файл у «Завантаження» (зображення — у «Галерею», Pictures/SeeSay);
  *  share, readClipboard, writeClipboard, keepAwake, openUrl, print;
+ *  quickConf, takeOpen, widgetPin — віджет «Розмова» (TalkWidget);
  *  downloadApk, canInstall, openInstallSettings, install — оновлення із застосунку.
  */
 @CapacitorPlugin(
@@ -297,6 +300,42 @@ public class SeeSayNativePlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() { srDestroy(); feedStop(); unmuteNow(); super.handleOnDestroy(); }
+
+    // ---------------------------------------------------------------- віджет «Розмова»
+
+    /** Мова меню й вигляд для віджета (див. QuickConf). */
+    @PluginMethod
+    public void quickConf(PluginCall call) {
+        QuickConf.prefs(getContext()).edit()
+            .putString("ui", call.getString("ui", "uk"))
+            .putString("look", call.getString("look", "dark"))
+            .commit();   // одразу на диск: віджет можуть натиснути, коли застосунок уже вивантажено
+        try { TalkWidget.refresh(getContext()); } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    /** Що відкрити після натискання на віджет: open=conv — лише один раз. */
+    @PluginMethod
+    public void takeOpen(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("open", MainActivity.talk ? "conv" : "");
+        MainActivity.talk = false;
+        call.resolve(r);
+    }
+
+    /** Попросити телефон поставити віджет (size: small / medium / wide); ok=false — телефон так не вміє, віджет додають вручну. */
+    @PluginMethod
+    public void widgetPin(PluginCall call) {
+        boolean ok = false;
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(getContext());
+            ok = m != null && m.isRequestPinAppWidgetSupported()
+                && m.requestPinAppWidget(new ComponentName(getContext(), TalkWidget.ofSize(call.getString("size", ""))), null, null);
+        } catch (Exception ignored) {}
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        call.resolve(r);
+    }
 
     // ---------------------------------------------------------------- версія, файли, дрібниці
 

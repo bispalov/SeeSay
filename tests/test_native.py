@@ -22,6 +22,7 @@ const P={
  keepAwake:async a=>{log.push(['keepAwake',a])},openUrl:async a=>{log.push(['openUrl',a])},print:async a=>{log.push(['print',a])},
  canInstall:async()=>({allowed:!window.__noInst}),openInstallSettings:async()=>{log.push(['openInstallSettings'])},
  downloadApk:async a=>{log.push(['downloadApk',a]);(L.progress||[]).forEach(f=>f({p:.5}));return{path:'x'}},install:async a=>{log.push(['install'])},
+ quickConf:async a=>{log.push(['quickConf',a])},takeOpen:async()=>{const o=window.__open||'';window.__open='';return{open:o}},widgetPin:async a=>{log.push(['widgetPin',a]);return{ok:false}},
  speak:async a=>{log.push(['speak',a]);if(window.__ttsHang)return new Promise(()=>{});(L.onRangeStart||[]).forEach(f=>f({start:0,end:3}))},
  stop:async()=>{log.push(['ttsStop'])},
  getSupportedVoices:async()=>({voices:[{voiceURI:'de',name:'d',lang:'de-DE'},{voiceURI:'uk-net',name:'Ukrainian',lang:'uk-UA',localService:false},{voiceURI:'uk-loc',name:'Ukrainian',lang:'uk-UA',localService:true},{voiceURI:'ru1',name:'Russian',lang:'ru-RU',localService:true},{voiceURI:'en1',name:'English',lang:'en-US',localService:true}]}),
@@ -62,7 +63,7 @@ def ck(n, ok, x=''):
 REL = {'tag_name': 'v51', 'body': 'Нове: перевірка', 'assets': [{'name': NAME + '.apk', 'size': 5 << 20, 'browser_download_url': 'bad'},
        {'name': NAME + '-v51.apk', 'size': 5 << 20, 'browser_download_url': 'https://github.com/bispalov/x/releases/download/v51/a.apk'}]}
 
-def page(b, errs, native=True, ls=None, path='index.html', loc=None):
+def page(b, errs, native=True, ls=None, path='index.html', loc=None, opened=False):
     c = b.new_context(locale=loc, viewport={'width': 360, 'height': 640}, service_workers='block', user_agent=UA)
     def route(r):
         u = r.request.url
@@ -72,6 +73,7 @@ def page(b, errs, native=True, ls=None, path='index.html', loc=None):
     c.route('**/*', route); pg = c.new_page(); pg.set_default_timeout(8000)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     d = dict(LS); d.update(ls or {}); d = {k: v for k, v in d.items() if v is not None}
+    if opened: pg.add_init_script("window.__open='conv'")
     pg.add_init_script('if(!sessionStorage.__i){' + ''.join(f'localStorage.setItem({json.dumps(k)},{json.dumps(v)});' for k, v in d.items()) + 'sessionStorage.__i=1}' + (STUB if native else '') + REC)
     pg.goto(BASE + path); pg.wait_for_timeout(700)
     return pg
@@ -83,6 +85,24 @@ with sync_playwright() as p:
     ck('NATIVE є, застосунок запустився', ev("!!window.NATIVE&&document.body.innerText.length>20"))
     ck('немає плашки «відкрито у вбудованому браузері»', ev("!document.querySelector('#iab')&&!/; wv\\)/.test(navigator.userAgent)"))
     ck('service worker в APK не реєструється', ev("navigator.serviceWorker.controller===null"))
+
+    # --- віджет «Розмова» ---
+    Q = "__calls.filter(x=>x[0]==='quickConf')"
+    ck('мова й вигляд передано під час запуску', ev(Q + ".pop()[1]") == {'ui': 'uk', 'look': 'dark'}, ev(Q))
+    for l in ('uk', 'ru', 'en'):
+        ev(f"setLang('{l}');settOpen('conv')"); W(100)
+        ck(l + ': кнопки віджета в налаштуваннях', pg.is_visible('#widgetAdd_small') and not pg.is_visible('#widgetNote') and 'undefined' not in pg.inner_text('#sett'))
+        pg.click('#setWidgetLook [data-v=light]'); ck(l + ': вигляд віджета передано', ev("(a=>a.look==='light'&&a.ui==='" + l + "')(" + Q + ".pop()[1])")); pg.click('#setWidgetLook [data-v=dark]')
+        ev("document.documentElement.style.setProperty('--ts',1.3)"); pg.set_viewport_size({'width': 240, 'height': 480}); ck(l + ': 240 px і дуже великий текст — вміщається', ev("[...document.querySelectorAll('#sett button')].every(b=>b.scrollWidth<=b.clientWidth+1)&&(e=>e.scrollWidth<=e.clientWidth)(document.querySelector('#sett'))")); pg.set_viewport_size({'width': 360, 'height': 640}); ev("applyText()")
+        pg.click('#widgetAdd_wide'); W(50); ck(l + ': запит і підказка, як додати вручну', ev("__calls.some(x=>x[0]==='widgetPin'&&x[1].size==='wide')") and len(pg.inner_text('#widgetNote')) > 40); ev("closeSett();__calls.splice(0)")
+    ev("setLang('uk');go('home');widgetOpen()"); W(100); ck('без натискання на віджет нічого не відкривається', ev("scr") == 'home')
+    for st in ('listen', 'write', 'none'):
+        ev(f"settings.cvStart='{st}';go('home');settOpen('view');window.__open='conv';widgetOpen()"); W(150)
+        ck(f'віджет → «Розмова», мікрофон увімкнено ({st})', ev("scr==='conv'&&CV.on&&!!CV.rec&&!document.querySelector('#sett,#write')"), ev("[scr,CV.on,!!CV.rec]"))
+    ev("cvMe();window.__open='conv';widgetOpen()"); W(150); ck('на паузі — слухає знову', ev("CV.on&&!CV.paused&&!!CV.rec"))
+    n0 = ev("__n('srStart')"); ev("window.__open='conv';widgetOpen()"); W(150); ck('уже слухає — не перериває', ev("__n('srStart')") == n0)
+    ev("go('home');sosOpen();window.__open='conv';widgetOpen()"); W(150); ck('🆘 не перекриває', ev("scr==='home'&&!!document.querySelector('#sos')"))
+    ev("sosClose();settings.cvStart=DEF.cvStart;saveSettings();__calls.length=0")
 
     # --- одна фраза ---
     ev("__mk({continuous:false,maxAlternatives:3})"); W(30)
@@ -224,6 +244,15 @@ with sync_playwright() as p:
     ck('«Назад» з «Розмови» — на головний екран', ev("NATIVE.back()&&scr==='home'"))
     ck('на головному екрані «Назад» згортає', ev("NATIVE.back()===false"))
     ck('без помилок JavaScript (APK)', not errs, errs[:3])
+
+    # --- віджет «Розмова»: застосунок був закритий ---
+    for name, prof, want in (('холодний запуск', 'hoh', True), ('перша настройка ще не пройдена', None, False)):
+        s = {'theme': 'dark', 'cvStart': 'none'}
+        if prof: s['profile'] = prof
+        q = page(b, errs, ls={'ss.settings': json.dumps(s)}, opened=True); q.wait_for_timeout(200)
+        ck('віджет, ' + name, q.evaluate("scr==='conv'&&CV.on&&!!CV.rec") == want and q.evaluate("!!SETT.wizOn") == (not want))
+        if not want: ck('віджет: після настройки відкриється «Розмова»', q.evaluate("SU.open") == 'conv')
+        q.context.close()
 
     # --- сайт / PWA: усе як було ---
     # мову взято з телефона, у сховищі її ще немає: «Оновлення» — тією ж мовою, що й меню

@@ -32,6 +32,25 @@ const adb = c => execSync('adb shell ' + c).toString();
   // розпізнавання: мікрофон емулятора мовчить, тож важливо, що модуль відповідає подіями, а не зависає
   await step('speech one phrase', `new Promise(ok=>{const E=[],r=new webkitSpeechRecognition();r.lang='en-US';r.interimResults=true;for(const k of ['start','end','error','nomatch','result'])r['on'+k]=e=>{E.push(k+(e.error?':'+e.error:''));if(k==='end')ok(E)};r.start();setTimeout(()=>{E.push('stop()');r.stop()},9000);setTimeout(()=>ok(E.concat('NO END')),20000)})`, v => v.includes('end'), 25000);
   await step('speech abort', `new Promise(ok=>{const E=[],r=new webkitSpeechRecognition();r.continuous=true;for(const k of ['start','end','error'])r['on'+k]=e=>{E.push(k+(e.error?':'+e.error:''));if(k==='end')ok(E)};r.start();setTimeout(()=>r.abort(),1500);setTimeout(()=>ok(E.concat('NO END')),6000)})`, v => v[v.length - 1] === 'end');
+  // Віджет «Розмова»: «Розмова» з увімкненим мікрофоном (знімки екрана — в Artifacts запуску)
+  const shot = n => { try { execSync(`adb exec-out screencap -p > shot-${n}.png`) } catch (_) {} };
+  const top = () => { try { return adb("dumpsys activity activities | grep -i topResumedActivity") } catch (_) { return '' } };
+  const xml = () => { try { adb('uiautomator dump /sdcard/u.xml'); return adb('cat /sdcard/u.xml') } catch (_) { return '' } };
+  const tap = (x, re) => { const a = (x.match(/<node [^>]*>/g) || []).find(n => re.test(n)), b = a && a.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (b) adb(`input tap ${(+b[1] + +b[3]) >> 1} ${(+b[2] + +b[4]) >> 1}`); return !!b };
+  const chk = (name, ok, info) => { if (!ok) fails++; log(ok ? ' OK ' : ' FAIL ', name, String(info == null ? '' : info).replace(/\s+/g, ' ').slice(0, 300)) };
+  const texts = x => [...x.matchAll(/ text="([^"]+)"/g)].map(m => m[1]).join(' | ');
+  const wid = /content-desc="Розмова: слухати й показувати текст"/;
+  let x = '';
+  for (const [size, look] of [['small', 'dark'], ['medium', 'blue'], ['wide', 'light']]) {
+    await step('widget: pin ' + size, `(settings.widgetLook='${look}',saveSettings(),NATIVE.plugin.widgetPin({size:'${size}'}))`, v => v.ok === true); await sleep(2500);
+    x = xml(); if (!tap(x, /text="(Add to home screen|Add automatically|Add)"/i)) { log(' INFO ', 'pin dialog: no Add button', texts(x).slice(0, 300)); adb('input keyevent 4') }
+    await sleep(2000); adb('input keyevent 3'); await sleep(2500); shot('home-' + look); x = xml(); chk('widget is on the home screen: ' + size, wid.test(x), (x.match(/content-desc="Розмова:/g) || []).length);
+    if (size === 'wide') { chk('tap on the widget', tap(x, wid)); await sleep(3000); shot('talk'); chk('tap on the widget opens the app', /MainActivity/.test(top()), top());
+      await step('widget opens Conversation with the microphone on (warm)', `[scr,CV.on,!!CV.rec]`, v => v[0] === 'conv' && v[1]); await ev(`go('home')`) }
+    else { adb('am start -n io.github.bispalov.seesay/.MainActivity'); await sleep(2500) }
+  }
+  await step('widget look: dark for all', `(settings.cvStart='none',settings.widgetLook='dark',saveSettings(),1)`); adb('input keyevent 3'); await sleep(2500); shot('home-all');
+  adb('am start -n io.github.bispalov.seesay/.MainActivity'); await sleep(3000);
   await step('update page: check answers', `(async()=>{settOpen('upd');await NATIVE.upd.check(true);return (document.querySelector('#updMsg')||{}).textContent+'|'+!!document.querySelector('#updGo')})()`, v => v.length > 6, 30000);
   await step('Back: page → list → closed', `[NATIVE.back(),!!document.querySelector('#sett .st-gr'),NATIVE.back(),!!document.querySelector('#sett')]`, v => v.join() === 'true,true,true,false');
   await step('SeeSay: captions keep listening through silence', `(async()=>{go('conv');if(!CV.on)cvStart();await new Promise(r=>setTimeout(r,14000));const r=[CV.on,CV.st,!!CV.rec];cvStopAll();go('home');return r})()`, null, 25000);
@@ -45,5 +64,15 @@ const adb = c => execSync('adb shell ' + c).toString();
   await step('Back closes settings, app stays', "[!!document.querySelector('#sett'),document.visibilityState]", v => v[0] === false && v[1] === 'visible');
   adb('input keyevent 4'); await sleep(2500);
   await step('Back on home minimizes', `document.visibilityState`, v => v === 'hidden');
+  // застосунок закрито системою → натискання на віджет: холодний запуск одразу на «Розмові»
+  const old = adb('pidof io.github.bispalov.seesay || true').trim(); adb('am kill io.github.bispalov.seesay'); await sleep(3000);
+  chk('app process is gone before the cold start', !!old && !adb('pidof io.github.bispalov.seesay || true').trim(), old);
+  adb('input keyevent 3'); await sleep(2000); x = xml();   // віджети можуть бути на сусідній сторінці робочого столу
+  const [W0, H0] = adb('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
+  for (let k = 0; k < 3 && !wid.test(x); k++) { adb(`input swipe ${W0 * .85 | 0} ${H0 * .55 | 0} ${W0 * .15 | 0} ${H0 * .55 | 0} 150`); await sleep(1500); x = xml() }
+  chk('tap on the widget (cold)', tap(x, wid)); await sleep(12000); shot('cold');
+  const pid = adb('pidof io.github.bispalov.seesay || true').trim(); execSync('adb forward tcp:9222 localabstract:webview_devtools_remote_' + pid);
+  const ev2 = await cdp(); const r2 = await ev2(`[scr,CV.on,settings.cvStart]`);
+  chk('widget opens Conversation with the microphone on (cold)', r2[0] === 'conv' && r2[1] === true && r2[2] === 'none', JSON.stringify(r2));
   log('DONE fails=' + fails); process.exit(fails ? 1 : 0);
 })().catch(e => { log(' FAIL FATAL', e.message); process.exit(1) });
